@@ -7,6 +7,8 @@ import { useProfile } from "@/lib/profile";
 import { useNow, useMyBookings } from "@/lib/use-bookings";
 import { siteConfig } from "@/config/site";
 import TripCard from "./TripCard";
+import { ButtonLink } from "@/components/common/Button";
+import LoadingState from "@/components/common/LoadingState";
 
 const quick = [
   { href: "/customer/trips", label: "My Trips", icon: CarFront },
@@ -19,7 +21,7 @@ export default function Overview() {
   const bookings = useMyBookings();
   const profile = useProfile();
   const now = useNow();
-  if (now === 0) return <div className="panel h-40 animate-pulse" aria-busy="true" />;
+  if (now === 0) return <LoadingState height="h-40" />;
 
   const rows = bookings.map((b) => ({ b, status: getTripStatus(b, now) }));
   const counts = countByTab(rows.map((r) => r.status));
@@ -38,7 +40,7 @@ export default function Overview() {
         <h1 className="text-2xl font-extrabold tracking-tight">
           {profile.name ? `Welcome back, ${profile.name.split(" ")[0]}` : "Welcome back"}
         </h1>
-        <Link href={siteConfig.routes.booking} className="btn btn-solid btn-pill"><Plus size={16} aria-hidden="true" /> Book a cab</Link>
+        <ButtonLink href={siteConfig.routes.booking}><Plus size={16} aria-hidden="true" /> Book a cab</ButtonLink>
       </div>
 
       {unpaid.length > 0 && (
@@ -46,9 +48,9 @@ export default function Overview() {
           <span>
             <strong>{unpaid.length}</strong> {unpaid.length === 1 ? "booking is" : "bookings are"} waiting for payment.
           </span>
-          <Link href={unpaid.length === 1 ? `/payment/${unpaid[0].b.reference}` : "/customer/trips"} className="btn btn-solid btn-pill">
+          <ButtonLink href={unpaid.length === 1 ? `/payment/${unpaid[0].b.reference}` : "/customer/trips"}>
             {unpaid.length === 1 ? "Complete payment" : "View bookings"}
-          </Link>
+          </ButtonLink>
         </div>
       )}
 

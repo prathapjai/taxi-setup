@@ -1,4 +1,5 @@
 import { ChevronDown, type LucideIcon } from "lucide-react";
+import { FormError } from "./FormError";
 
 type FieldProps = {
   label: string;
@@ -44,11 +45,7 @@ export default function Field({
         )}
       </span>
 
-      {error && (
-        <span role="alert" className="field-error">
-          {error}
-        </span>
-      )}
+      <FormError as="span">{error}</FormError>
     </label>
   );
 }

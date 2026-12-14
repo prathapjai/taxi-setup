@@ -24,13 +24,16 @@ import {
 import { useNow, useMyBookings } from "@/lib/use-bookings";
 import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
 import CancelDialog from "./CancelDialog";
+import { Button, ButtonLink } from "@/components/common/Button";
+import LoadingState from "@/components/common/LoadingState";
+import { Chip } from "@/components/common/Chip";
 
 export default function TripDetails({ reference }: { reference: string }) {
   const bookings = useMyBookings();
   const now = useNow(); // 0 until the browser is running
   const [cancelling, setCancelling] = useState(false);
 
-  if (now === 0) return <div className="panel h-64 animate-pulse" aria-busy="true" />;
+  if (now === 0) return <LoadingState height="h-64" />;
 
   const b = findBooking(bookings, normalizeReference(reference), now);
   if (!b)
@@ -69,7 +72,7 @@ export default function TripDetails({ reference }: { reference: string }) {
             </h1>
             <p className="mt-1 font-mono text-sm text-muted-foreground">{b.reference}</p>
           </div>
-          <span className={`chip ${statusChip[status]}`}>{statusLabel[status]}</span>
+          <Chip tone={statusChip[status]}>{statusLabel[status]}</Chip>
         </div>
       </div>
 
@@ -80,9 +83,9 @@ export default function TripDetails({ reference }: { reference: string }) {
             {status === "payment_failed" ? "Your payment failed. " : ""}
             Pay <strong>{formatINR(b.dueNow ?? b.total)}</strong> to confirm this booking.
           </span>
-          <Link href={`/payment/${b.reference}`} className="btn btn-solid btn-pill">
+          <ButtonLink href={`/payment/${b.reference}`}>
             {status === "payment_failed" ? "Retry payment" : "Complete payment"}
-          </Link>
+          </ButtonLink>
         </div>
       )}
       {status === "payment_expired" && (
@@ -156,18 +159,18 @@ export default function TripDetails({ reference }: { reference: string }) {
       {/* ---- actions ---- */}
       <div className="flex flex-wrap gap-3">
         {status !== "payment_expired" && (
-          <Link href={`${siteConfig.routes.trackRide}?ref=${b.reference}`} className="btn btn-solid btn-pill">
+          <ButtonLink href={`${siteConfig.routes.trackRide}?ref=${b.reference}`}>
             <MapPin size={16} aria-hidden="true" /> Track ride
-          </Link>
+          </ButtonLink>
         )}
         {paid && (
-          <Link href={`/customer/invoice/${b.reference}`} className="btn btn-outline btn-pill">
+          <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline">
             <FileText size={16} aria-hidden="true" /> Invoice
-          </Link>
+          </ButtonLink>
         )}
-        <Link href="/customer/support" className="btn btn-outline btn-pill">Need help?</Link>
+        <ButtonLink href="/customer/support" variant="outline">Need help?</ButtonLink>
         {canCancel && (
-          <button type="button" onClick={() => setCancelling(true)} className="btn btn-danger btn-pill">Cancel booking</button>
+          <Button onClick={() => setCancelling(true)} variant="danger">Cancel booking</Button>
         )}
       </div>
 

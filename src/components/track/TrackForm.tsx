@@ -19,6 +19,8 @@ import { useNow, useStoredBookings } from "@/lib/use-bookings";
 import DriverCard from "./DriverCard";
 import StatusTimeline from "./StatusTimeline";
 import { formatINR } from "@/lib/utils/format-currency";
+import { Button, ButtonLink } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 export default function TrackForm() {
   const uid = useId();
@@ -89,19 +91,19 @@ export default function TrackForm() {
               className="font-mono uppercase placeholder:normal-case"
             />
           </div>
-          <button
+          <Button
             type="submit"
             aria-label="Track booking"
-            className="btn btn-solid size-12 shrink-0 rounded-xl"
+            size="none" className="size-12 shrink-0 rounded-xl"
           >
             <Search size={18} aria-hidden="true" />
-          </button>
+          </Button>
         </form>
 
         {error && (
-          <p id={`${uid}-err`} role="alert" className="field-error text-left">
+          <FormError id={`${uid}-err`} className="text-left">
             {error}
-          </p>
+          </FormError>
         )}
 
         <div className="mt-6 flex items-center justify-center gap-8 text-sm font-semibold">
@@ -187,9 +189,9 @@ function TrackResult({
       {unpaid && (
         <p role="status" className="panel flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
           <span>Complete your payment to confirm this booking.</span>
-          <Link href={`/payment/${booking.reference}`} className="btn btn-solid btn-pill">
+          <ButtonLink href={`/payment/${booking.reference}`}>
             Pay now
-          </Link>
+          </ButtonLink>
         </p>
       )}
 

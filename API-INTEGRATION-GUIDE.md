@@ -43,7 +43,7 @@ TanStack Query rules:
 ## 3. Folder tree (src/)
 
     app/            routes only (thin pages) + app/api route handlers
-    components/     shared UI: common/ (Loading, Error, Empty, StatusBadge, PageHeader, KeyValues), layout/, ui/, home/, ...
+    components/     shared UI: common/ (Button, Chip, Panel, Field, FormError, Loading, Error, Empty, StatusBadge, PageHeader, KeyValues; see common/README.md), layout/, ui/, home/, ...
     features/<x>/   every feature has the same shape:
       api/          <x>.service.ts (browser)  <x>.server.ts (server pages)  <x>.queries.ts   (paths come from shared/endpoints)
       hooks/        thin useQuery / useMutation wrappers

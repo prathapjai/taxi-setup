@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Luggage, Snowflake, Users } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { fleetData } from "./fleetData";
+import { Chip } from "@/components/common/Chip";
 
 export default function FleetSection() {
   return (
@@ -31,7 +32,7 @@ export default function FleetSection() {
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="text-lg font-bold leading-7">{name}</h3>
-                    <span className="chip chip-highlight">{price}</span>
+                    <Chip tone="highlight">{price}</Chip>
                   </div>
 
                   <p className="mt-1 text-xs text-body">{models}</p>

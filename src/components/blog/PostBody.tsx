@@ -1,8 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, Lightbulb } from "lucide-react";
 import type { PostBlock } from "@/content/blog";
 import { slugify } from "@/lib/blog";
+import { ButtonLink } from "@/components/common/Button";
 
 /** Turns the `body` list of a post into styled article content. */
 export default function PostBody({ blocks }: { blocks: PostBlock[] }) {
@@ -128,10 +128,10 @@ export default function PostBody({ blocks }: { blocks: PostBlock[] }) {
           case "cta":
             return (
               <div key={i} className="mt-8 flex justify-center">
-                <Link href={block.href} className="btn btn-accent btn-pill h-12 px-6">
+                <ButtonLink href={block.href} variant="accent" className="h-12 px-6">
                   {block.label}
                   <ArrowRight size={16} aria-hidden="true" />
-                </Link>
+                </ButtonLink>
               </div>
             );
 

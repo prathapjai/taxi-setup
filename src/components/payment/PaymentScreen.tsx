@@ -9,11 +9,13 @@ import { siteConfig } from "@/config/site";
 import { paymentConfig } from "@/config/env";
 import { formatPickup, pickupMs } from "@/lib/trips";
 import DemoGateway from "./DemoGateway";
+import { ButtonLink } from "@/components/common/Button";
+import LoadingState from "@/components/common/LoadingState";
 
 export default function PaymentScreen({ reference }: { reference: string }) {
   const bookings = useStoredBookings();
   const now = useNow();
-  if (now === 0) return <div className="panel h-72 animate-pulse" aria-busy="true" />;
+  if (now === 0) return <LoadingState height="h-72" />;
 
   const b = bookings.find((x) => x.reference === normalizeReference(reference));
   if (!b)
@@ -43,7 +45,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
     return (
       <section className="panel p-8 text-center">
         <h1 className="text-2xl font-extrabold">This booking was cancelled</h1>
-        <Link href="/customer/trips" className="btn btn-solid btn-pill mt-5">Go to My Trips</Link>
+        <ButtonLink href="/customer/trips" className="mt-5">Go to My Trips</ButtonLink>
       </section>
     );
 
@@ -55,7 +57,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
         <p className="mt-2 text-sm text-muted-foreground">
           The pickup time has passed and no payment was taken, so this booking can no longer be paid for.
         </p>
-        <Link href={siteConfig.routes.booking} className="btn btn-solid btn-pill mt-5">Book a new cab</Link>
+        <ButtonLink href={siteConfig.routes.booking} className="mt-5">Book a new cab</ButtonLink>
       </section>
     );
 
@@ -83,9 +85,9 @@ export default function PaymentScreen({ reference }: { reference: string }) {
         <Row2 label="Paid now" value={formatINR(b.paidNow)} id={b.paymentId} />
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={`/track-ride?ref=${b.reference}`} className="btn btn-solid btn-pill">Track booking</Link>
-          <Link href="/customer/trips" className="btn btn-outline btn-pill">My Trips</Link>
-          <Link href={`/customer/invoice/${b.reference}`} className="btn btn-outline btn-pill"><FileText size={15} aria-hidden="true" /> Receipt</Link>
+          <ButtonLink href={`/track-ride?ref=${b.reference}`}>Track booking</ButtonLink>
+          <ButtonLink href="/customer/trips" variant="outline">My Trips</ButtonLink>
+          <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline"><FileText size={15} aria-hidden="true" /> Receipt</ButtonLink>
         </div>
       </section>
     );

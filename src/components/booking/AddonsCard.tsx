@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react";
 import { addons } from "@/config/addons";
 import { addonCost } from "@/lib/booking";
 import { formatINR } from "@/lib/utils/format-currency";
+import { Chip } from "@/components/common/Chip";
 
 type AddonsCardProps = {
   selected: string[];
@@ -44,7 +45,7 @@ export default function AddonsCard({
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold sm:text-base">
                 {addon.label}
                 {addon.popular && (
-                  <span className="chip chip-highlight">Most Popular</span>
+                  <Chip tone="highlight">Most Popular</Chip>
                 )}
               </span>
               <span className="shrink-0 text-right text-sm font-bold sm:text-base">

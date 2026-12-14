@@ -5,6 +5,7 @@ import { Mail, MapPin, Plus, User, Users } from "lucide-react";
 import Field from "@/components/common/Field";
 import { countryCodes } from "@/config/addons";
 import { type ContactErrors, type ContactValues } from "@/lib/booking";
+import { FormError } from "@/components/common/FormError";
 
 type ContactCardProps = {
   values: ContactValues;
@@ -183,7 +184,7 @@ export default function ContactCard({
               {...bind("instructions")}
             />
           </div>
-          {errors.instructions && <span role="alert" className="field-error">{errors.instructions}</span>}
+          {errors.instructions && <FormError as="span">{errors.instructions}</FormError>}
           <p className="mt-1 text-right text-xs text-muted-foreground">
             {values.instructions.length}/{LIMITS.instructionsMax}
           </p>

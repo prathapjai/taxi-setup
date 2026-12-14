@@ -1,5 +1,6 @@
 import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
 import { cancelBooking, paymentStatusOf, type StoredBooking } from "@/lib/bookings";
+import type { ChipTone } from "@/components/common/Chip";
 
 const HOUR = 3_600_000;
 export const TRIP_LENGTH_MS = 3 * HOUR; // demo: a trip is treated as finished 3 hrs after pickup
@@ -44,13 +45,14 @@ export const statusLabel: Record<TripStatus, string> = {
 };
 
 /** Which global chip class each status uses (see globals.css). */
-export const statusChip: Record<TripStatus, string> = {
-  payment_pending: "chip-highlight",
-  payment_failed: "chip-danger",
-  payment_expired: "chip-muted",
-  finding: "chip-highlight",
-  completed: "chip-soft",
-  cancelled: "chip-muted",
+/** The <Chip> tone for each status. */
+export const statusChip: Record<TripStatus, ChipTone> = {
+  payment_pending: "highlight",
+  payment_failed: "danger",
+  payment_expired: "muted",
+  finding: "highlight",
+  completed: "soft",
+  cancelled: "muted",
 };
 
 /** Expired (never paid) bookings sit with the cancelled ones. */

@@ -4,6 +4,8 @@ import { siteConfig } from "@/config/site";
 import type { StoredBooking } from "@/lib/bookings";
 import { formatINR } from "@/lib/utils/format-currency";
 import { formatPickup, isOpen, needsPayment, statusChip, statusLabel, type TripStatus } from "@/lib/trips";
+import { Button, ButtonLink } from "@/components/common/Button";
+import { Chip } from "@/components/common/Chip";
 
 type Props = { booking: StoredBooking; status: TripStatus; onCancel?: () => void };
 
@@ -16,7 +18,7 @@ export default function TripCard({ booking: b, status, onCancel }: Props) {
         <Link href={`/customer/trips/${b.reference}`} className="font-mono text-sm font-semibold hover:underline">
           {b.reference}
         </Link>
-        <span className={`chip ${statusChip[status]}`}>{statusLabel[status]}</span>
+        <Chip tone={statusChip[status]}>{statusLabel[status]}</Chip>
       </div>
 
       <h3 className="mt-3 text-lg font-bold">
@@ -52,27 +54,27 @@ export default function TripCard({ booking: b, status, onCancel }: Props) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         {unpaid && (
-          <Link href={`/payment/${b.reference}`} className="btn btn-solid btn-pill">
+          <ButtonLink href={`/payment/${b.reference}`}>
             {status === "payment_failed" ? "Retry payment" : "Complete payment"}
-          </Link>
+          </ButtonLink>
         )}
-        <Link href={`/customer/trips/${b.reference}`} className="btn btn-outline btn-pill">Details</Link>
+        <ButtonLink href={`/customer/trips/${b.reference}`} variant="outline">Details</ButtonLink>
         {status === "payment_expired" ? (
-          <Link href={siteConfig.routes.booking} className="btn btn-solid btn-pill">Book again</Link>
+          <ButtonLink href={siteConfig.routes.booking}>Book again</ButtonLink>
         ) : (
-          <Link href={`${siteConfig.routes.trackRide}?ref=${b.reference}`} className={`btn btn-pill ${unpaid ? "btn-outline" : "btn-solid"}`}>
+          <ButtonLink href={`${siteConfig.routes.trackRide}?ref=${b.reference}`} variant={unpaid ? "outline" : "solid"}>
             Track <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          </ButtonLink>
         )}
         {status !== "payment_expired" && (
-          <Link href={`/customer/invoice/${b.reference}`} className="btn btn-outline btn-pill">
+          <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline">
             <FileText size={15} aria-hidden="true" /> Invoice
-          </Link>
+          </ButtonLink>
         )}
         {onCancel && isOpen(status) && (
-          <button type="button" onClick={onCancel} className="btn btn-danger btn-pill">
+          <Button onClick={onCancel} variant="danger">
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </li>

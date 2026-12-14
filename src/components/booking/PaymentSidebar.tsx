@@ -6,6 +6,7 @@ import { FREE_CANCELLATION_HOURS, PART_PAY_PERCENT } from "@/config/addons";
 import { payNow, type PaymentOption, type Totals } from "@/lib/booking";
 import { paymentConfig } from "@/config/env";
 import { formatINR } from "@/lib/utils/format-currency";
+import { Button } from "@/components/common/Button";
 
 type PaymentSidebarProps = {
   className?: string;
@@ -115,13 +116,13 @@ export default function PaymentSidebar({
                 aria-label="Coupon code"
                 className="h-12 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-xs font-semibold uppercase outline-none placeholder:text-subtle focus:border-brand"
               />
-              <button
-                type="button"
+              <Button
+               
                 onClick={() => onApplyCoupon(code)}
-                className="btn btn-solid h-12 rounded-xl px-5 text-sm"
+                size="none" className="h-12 rounded-xl px-5 text-sm"
               >
                 APPLY
-              </button>
+              </Button>
             </div>
           )}
 
@@ -135,10 +136,10 @@ export default function PaymentSidebar({
           )}
         </div>
 
-        <button type="submit" className="btn btn-accent btn-cta mt-5 uppercase">
+        <Button type="submit" variant="accent" size="cta" className="mt-5 uppercase">
           Proceed
           <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           {`Pay ${formatINR(payNow(payment, totals))} now`}
         </p>

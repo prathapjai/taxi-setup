@@ -11,6 +11,7 @@ import PostCover from "@/components/blog/PostCover";
 import PostFaq from "@/components/blog/PostFaq";
 import { formatPostDate } from "@/lib/utils/format-date";
 import { categoryUrl, getAllPosts, getAuthor, getCategoryName, getPost, getRelatedPosts, postUrl, readingMinutes } from "@/lib/blog";
+import { ButtonLink } from "@/components/common/Button";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -129,10 +130,10 @@ export default async function PostPage({ params }: PageProps) {
                       Get a guaranteed all-inclusive fare in seconds.
                     </p>
                   </div>
-                  <Link href="/#booking" className="btn btn-accent btn-pill h-12 w-fit px-6">
+                  <ButtonLink href="/#booking" variant="accent" className="h-12 w-fit px-6">
                     Book a cab
                     <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
+                  </ButtonLink>
                 </div>
               </div>
             </div>

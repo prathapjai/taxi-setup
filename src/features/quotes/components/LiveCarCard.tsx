@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Route, UserRound } from "lucide-react";
 import { cars } from "@/config/cars";
 import type { QuoteOption } from "@/features/quotes/utils/read-options";
 import { rupees } from "@/features/quotes/utils/read-options";
+import { ButtonLink } from "@/components/common/Button";
 
 type Props = {
   option: QuoteOption;
@@ -62,9 +62,9 @@ export default function LiveCarCard({ option: o, href }: Props) {
         {o.tax !== null && <p className="mt-1 text-xs text-muted-foreground">Includes {rupees(o.tax)} charges and taxes</p>}
 
         {href ? (
-          <Link href={href} className="btn btn-solid mt-4 h-11 w-full rounded-lg px-8 text-sm uppercase tracking-wide lg:w-40">
+          <ButtonLink href={href} size="none" className="mt-4 h-11 w-full rounded-lg px-8 text-sm uppercase tracking-wide lg:w-40">
             Select Car
-          </Link>
+          </ButtonLink>
         ) : (
           <span className="mt-4 text-xs text-muted-foreground">Cannot book this option right now</span>
         )}

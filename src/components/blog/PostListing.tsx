@@ -4,6 +4,7 @@ import { filterPosts, paginate, parsePage } from "@/lib/blog";
 import { firstParam } from "@/lib/utils/search-params";
 import BlogPagination from "./BlogPagination";
 import PostCard from "./PostCard";
+import { ButtonLink } from "@/components/common/Button";
 
 type PostListingProps = {
   category?: CategorySlug;
@@ -46,9 +47,9 @@ export default async function PostListing({
           <p className="mt-2 text-sm text-muted-foreground">
             Try a different word, or browse all posts.
           </p>
-          <Link href="/blog" className="btn btn-solid btn-pill mt-5 h-11">
+          <ButtonLink href="/blog" className="mt-5 h-11">
             View all posts
-          </Link>
+          </ButtonLink>
         </div>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2">

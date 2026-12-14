@@ -9,6 +9,8 @@ import { isObj } from "@/lib/utils/pick";
 import { useCreateBooking } from "../hooks/use-bookings";
 import { passengerSchema, toBookingInput, type PassengerValues } from "../schemas/passenger.schema";
 import { readBooking } from "../utils/read-booking";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 /** Creates the booking from a quote. The server decides the fare and the reference. */
 export default function PassengerForm({ quoteId, vehicleCategoryId }: { quoteId: string; vehicleCategoryId: string }) {
@@ -55,28 +57,28 @@ export default function PassengerForm({ quoteId, vehicleCategoryId }: { quoteId:
         <div>
           <label className="field-label" htmlFor="bk-name">Passenger name</label>
           <input id="bk-name" className="field-control" maxLength={80} {...register("passengerName")} />
-          {errors.passengerName && <p className="field-error">{errors.passengerName.message}</p>}
+          {errors.passengerName && <FormError>{errors.passengerName.message}</FormError>}
         </div>
         <div>
           <label className="field-label" htmlFor="bk-mob">Passenger mobile</label>
           <input id="bk-mob" className="field-control" placeholder="+919876543210" {...register("passengerMobile")} />
-          {errors.passengerMobile && <p className="field-error">{errors.passengerMobile.message}</p>}
+          {errors.passengerMobile && <FormError>{errors.passengerMobile.message}</FormError>}
         </div>
         <div className="sm:col-span-2">
           <label className="field-label" htmlFor="bk-mail">Email</label>
           <input id="bk-mail" type="email" className="field-control" {...register("passengerEmail")} />
-          {errors.passengerEmail && <p className="field-error">{errors.passengerEmail.message}</p>}
+          {errors.passengerEmail && <FormError>{errors.passengerEmail.message}</FormError>}
         </div>
         <div className="sm:col-span-2">
           <label className="field-label" htmlFor="bk-notes">Special instructions</label>
           <textarea id="bk-notes" className="field-control" rows={3} maxLength={300} placeholder="e.g. Flight AI 540, lands 06:40" {...register("specialNotes")} />
-          {errors.specialNotes && <p className="field-error">{errors.specialNotes.message}</p>}
+          {errors.specialNotes && <FormError>{errors.specialNotes.message}</FormError>}
         </div>
       </div>
-      {notice && <p role="alert" className="field-error">{notice}</p>}
-      <button type="submit" className="btn btn-solid btn-cta" disabled={create.isPending}>
+      {notice && <FormError>{notice}</FormError>}
+      <Button type="submit" size="cta" disabled={create.isPending}>
         {create.isPending ? "Booking..." : "Confirm booking and pay"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -21,6 +21,7 @@ import {
   tripTabs,
   type TripType,
 } from "@/config/booking";
+import { Button } from "@/components/common/Button";
 
 /* ------------------------------------------------------------------ */
 /* Types + helpers                                                     */
@@ -402,10 +403,10 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           )}
         </div>
 
-        <button type="submit" className="btn btn-accent btn-cta mt-6">
+        <Button type="submit" variant="accent" size="cta" className="mt-6">
           Search Cabs
           <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        </Button>
 
         <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
           Transparent platform-calculated fare · Free cancellation up to 6 hrs before pickup

@@ -5,6 +5,8 @@ import { errorMessage } from "@/shared/api/api-error";
 import { buildPayload, initialValues, type FieldSpec, type Values } from "@/features/admin/schemas/form";
 import { cell, type Row } from "@/features/admin/utils/rows";
 import { useAdminQuery } from "../hooks/use-admin";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 type Props = {
   spec: FieldSpec[];
@@ -30,7 +32,7 @@ function RefSelect({ f, value, onChange }: { f: FieldSpec; value: string; onChan
           </option>
         ))}
       </select>
-      {error && <span className="field-error">{error}</span>}
+      {error && <FormError as="span">{error}</FormError>}
     </>
   );
 }
@@ -123,24 +125,24 @@ export function EntityForm({ spec, row, submitLabel, onSubmit, onDone, onCancel 
               </>
             )}
             {f.hint && <p className="mt-1 text-xs text-muted-foreground">{f.hint}</p>}
-            {errors[f.name] && <p className="field-error">{errors[f.name]}</p>}
+            {errors[f.name] && <FormError>{errors[f.name]}</FormError>}
           </div>
         );
       })}
 
       {apiError && (
-        <p className="field-error sm:col-span-2" role="alert">
+        <FormError className="sm:col-span-2">
           {apiError}
-        </p>
+        </FormError>
       )}
       <div className="flex gap-2 sm:col-span-2">
-        <button type="submit" className="btn btn-solid" disabled={busy}>
+        <Button type="submit" size="none" disabled={busy}>
           {busy ? "Saving..." : submitLabel}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" className="btn btn-outline" onClick={onCancel}>
+          <Button variant="outline" size="none" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>

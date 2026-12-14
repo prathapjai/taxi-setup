@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { formatINR } from "@/lib/utils/format-currency";
+import { ButtonLink } from "@/components/common/Button";
 
 type BookingSuccessProps = {
   reference: string;
@@ -59,15 +59,15 @@ export default function BookingSuccess({
       </p>
 
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Link
+        <ButtonLink
           href={`${siteConfig.routes.trackRide}?ref=${encodeURIComponent(reference)}`}
-          className="btn btn-outline btn-pill h-11"
+          variant="outline" className="h-11"
         >
           Track ride
-        </Link>
-        <Link href="/" className="btn btn-solid btn-pill h-11">
+        </ButtonLink>
+        <ButtonLink href="/" className="h-11">
           Back to home
-        </Link>
+        </ButtonLink>
       </div>
     </section>
   );

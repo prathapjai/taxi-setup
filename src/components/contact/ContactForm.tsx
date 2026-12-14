@@ -8,6 +8,8 @@ import {
   type ContactMessageErrors,
 } from "@/lib/contact";
 import { serverFieldErrors, useSendContactMessage } from "@/features/contact";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 const labelClass = "text-sm font-medium";
 const inputClass =
@@ -80,16 +82,16 @@ export default function ContactForm() {
         <p className="mt-2 text-sm text-muted-foreground">
           Thanks for reaching out. Our team will get back to you soon.
         </p>
-        <button
-          type="button"
+        <Button
+         
           onClick={() => {
             setValues({ name: "", email: "", message: "" });
             setStatus("idle");
           }}
-          className="btn btn-outline btn-pill mt-6 h-11"
+          variant="outline" className="mt-6 h-11"
         >
           Send another message
-        </button>
+        </Button>
       </section>
     );
   }
@@ -123,9 +125,9 @@ export default function ContactForm() {
             className={`${inputClass} h-10`}
           />
           {errors.name && (
-            <p id={`${uid}-name-err`} role="alert" className="field-error">
+            <FormError id={`${uid}-name-err`}>
               {errors.name}
-            </p>
+            </FormError>
           )}
         </div>
 
@@ -145,9 +147,9 @@ export default function ContactForm() {
             className={`${inputClass} h-10`}
           />
           {errors.email && (
-            <p id={`${uid}-email-err`} role="alert" className="field-error">
+            <FormError id={`${uid}-email-err`}>
               {errors.email}
-            </p>
+            </FormError>
           )}
         </div>
 
@@ -166,9 +168,9 @@ export default function ContactForm() {
             className={`${inputClass} min-h-32 resize-y py-2`}
           />
           {errors.message && (
-            <p id={`${uid}-message-err`} role="alert" className="field-error">
+            <FormError id={`${uid}-message-err`}>
               {errors.message}
-            </p>
+            </FormError>
           )}
         </div>
 
@@ -193,14 +195,14 @@ export default function ContactForm() {
         </p>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={status === "sending"}
-        className="btn btn-solid btn-pill mt-6 h-11 disabled:opacity-70"
+        className="mt-6 h-11 disabled:opacity-70"
       >
         {status === "sending" ? "Sending…" : "Send message"}
         <Send size={16} aria-hidden="true" />
-      </button>
+      </Button>
     </form>
   );
 }

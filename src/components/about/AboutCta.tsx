@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ButtonLink } from "@/components/common/Button";
 
 /** Dark call-to-action panel + the "FAQ or contact us" line underneath. */
 export default function AboutCta() {
@@ -13,10 +14,10 @@ export default function AboutCta() {
           </p>
         </div>
 
-        <Link href="/" className="btn btn-accent btn-pill h-12 w-fit px-6">
+        <ButtonLink href="/" variant="accent" className="h-12 w-fit px-6">
           Book a Cab
           <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        </ButtonLink>
       </div>
 
       <p className="mt-8 text-sm text-muted-foreground">

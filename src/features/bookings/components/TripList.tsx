@@ -10,6 +10,8 @@ import { useBookings } from "../hooks/use-bookings";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
 import { formatWhen, rupees, statusText } from "../utils/read-booking";
 import { humanize } from "@/lib/utils/format-text";
+import { Button } from "@/components/common/Button";
+import { Chip } from "@/components/common/Chip";
 
 const LABELS: Record<TripFilter, string> = { upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled" };
 
@@ -23,9 +25,9 @@ export default function TripList() {
       <h1 className="text-2xl font-extrabold">My Trips</h1>
       <div role="tablist" className="flex gap-2">
         {TRIP_FILTERS.map((key) => (
-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`btn btn-pill h-10 ${tab === key ? "btn-solid" : "btn-outline"}`}>
+          <Button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} variant={tab === key ? "solid" : "outline"} className="h-10">
             {LABELS[key]}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -46,7 +48,7 @@ export default function TripList() {
                   <p className="text-sm text-muted-foreground">{formatWhen(t.pickupAt)}{t.vehicle ? ` · ${t.vehicle}` : ""}</p>
                 </div>
                 <div className="text-right">
-                  <span className="chip chip-soft">{statusText(t.status)}</span>
+                  <Chip tone="soft">{statusText(t.status)}</Chip>
                   <p className="mt-1 font-bold">{rupees(t.total)}</p>
                 </div>
               </div>

@@ -4,6 +4,8 @@ import { DataTable } from "@/features/admin/components/DataTable";
 import { useAdminQuery } from "@/features/admin";
 import { PAYMENT_STATUSES } from "@/config/statuses";
 import { humanize } from "@/lib/utils/format-text";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 export default function Page() {
   const [status, setStatus] = useState("");
@@ -26,10 +28,10 @@ export default function Page() {
           <label className="field-label" htmlFor="p-ref">Booking reference</label>
           <input id="p-ref" className="field-control" value={reference} onChange={(e) => setReference(e.target.value)} />
         </div>
-        <button className="btn btn-outline" onClick={() => setApplied(reference.trim())}>Search</button>
+        <Button variant="outline" size="none" onClick={() => setApplied(reference.trim())}>Search</Button>
       </div>
       <div className="panel p-4">
-        {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <p className="field-error">{error}</p> : (
+        {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <FormError>{error}</FormError> : (
           <DataTable rows={rows} preferred={["reference", "bookingReference", "status", "amount", "method", "createdAt"]} />
         )}
       </div>

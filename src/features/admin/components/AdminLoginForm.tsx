@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { errorMessage } from "@/shared/api/api-error";
 import { useAdminLogin } from "../hooks/use-admin";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 export function AdminLoginForm() {
   const [identifier, setIdentifier] = useState("");
@@ -35,13 +37,13 @@ export function AdminLoginForm() {
         <input id="adm-pw" type="password" className="field-control" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
       {login.isError && (
-        <p className="field-error" role="alert">
+        <FormError>
           {errorMessage(login.error, "Login failed.")}
-        </p>
+        </FormError>
       )}
-      <button type="submit" className="btn btn-solid w-full" disabled={login.isPending || !identifier || !password}>
+      <Button type="submit" size="none" className="w-full" disabled={login.isPending || !identifier || !password}>
         {login.isPending ? "Signing in..." : "Sign in"}
-      </button>
+      </Button>
     </form>
   );
 }

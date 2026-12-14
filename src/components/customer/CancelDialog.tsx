@@ -5,6 +5,7 @@ import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import type { StoredBooking } from "@/lib/bookings";
 import { formatINR } from "@/lib/utils/format-currency";
 import { getRefund } from "@/lib/trips";
+import { Button } from "@/components/common/Button";
 
 type CancelDialogProps = {
   booking: StoredBooking | null; // null = closed
@@ -39,12 +40,12 @@ export default function CancelDialog({ booking, now, onClose, onConfirm }: Cance
             <p className="rounded-xl bg-muted p-3 text-sm text-body">{message}</p>
 
             <DialogFooter>
-              <button type="button" onClick={onClose} className="btn btn-outline btn-pill">
+              <Button onClick={onClose} variant="outline">
                 Keep booking
-              </button>
-              <button type="button" onClick={() => onConfirm(booking)} className="btn btn-danger btn-pill">
+              </Button>
+              <Button onClick={() => onConfirm(booking)} variant="danger">
                 Yes, cancel
-              </button>
+              </Button>
             </DialogFooter>
           </>
         )}

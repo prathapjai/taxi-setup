@@ -5,6 +5,7 @@ import { customiseOptions, otherServices, perks, whyUs } from "@/content/route-d
 import { siteConfig } from "@/config/site";
 import type { RoutePage } from "@/lib/routes";
 import TripLink from "./TripLink";
+import { buttonClass } from "@/components/common/Button";
 
 /** Fill {from} / {to} / {airport} in the shared wording. */
 const fill = (text: string, page: RoutePage) =>
@@ -66,7 +67,7 @@ export function WhyUs({ page }: { page: RoutePage }) {
             A booking journey built around transparency and trust, from quote to drop. Book on the website or the
             GoCabxi app for iOS and Android.
           </p>
-          <TripLink trip="one-way" className="btn btn-accent btn-pill mt-6 h-11 px-6">
+          <TripLink trip="one-way" className={buttonClass({ variant: "accent", className: "mt-6 h-11 px-6" })}>
             Check fares <ArrowRight size={16} aria-hidden="true" />
           </TripLink>
         </div>

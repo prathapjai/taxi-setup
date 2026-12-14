@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { logout, useSession } from "@/lib/auth";
 import { saveProfile, useProfile } from "@/lib/profile";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 export default function ProfileForm() {
   const profile = useProfile();
@@ -47,28 +49,28 @@ export default function ProfileForm() {
         <div className="field-control" data-invalid={errors.name ? "" : undefined}>
           <input id="p-name" name="name" defaultValue={profile.name} autoComplete="name" />
         </div>
-        {errors.name && <span role="alert" className="field-error">{errors.name}</span>}
+        {errors.name && <FormError as="span">{errors.name}</FormError>}
       </div>
       <div>
         <label htmlFor="p-email" className="field-label">Email (optional)</label>
         <div className="field-control" data-invalid={errors.email ? "" : undefined}>
           <input id="p-email" name="email" type="email" defaultValue={profile.email} autoComplete="email" />
         </div>
-        {errors.email && <span role="alert" className="field-error">{errors.email}</span>}
+        {errors.email && <FormError as="span">{errors.email}</FormError>}
       </div>
-      <button type="submit" className="btn btn-solid btn-pill">Save changes</button>
+      <Button type="submit">Save changes</Button>
       {saved && <p role="status" className="text-sm text-brand-text">Profile saved.</p>}
       </form>
-      <button
-        type="button"
+      <Button
+        variant="danger"
         onClick={() => {
           logout();
           router.replace("/login");
         }}
-        className="btn btn-pill mt-6 border border-destructive text-destructive hover:bg-destructive/10 md:hidden"
+        className="mt-6 md:hidden"
       >
         Logout
-      </button>
+      </Button>
     </>
   );
 }

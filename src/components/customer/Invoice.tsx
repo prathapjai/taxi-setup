@@ -8,12 +8,14 @@ import { useProfile } from "@/lib/profile";
 import { formatINR } from "@/lib/utils/format-currency";
 import { formatPickup, getFareBreakup } from "@/lib/trips";
 import { GST_RATE } from "@/config/addons";
+import { Button, ButtonLink } from "@/components/common/Button";
+import LoadingState from "@/components/common/LoadingState";
 
 export default function Invoice({ reference }: { reference: string }) {
   const bookings = useMyBookings();
   const profile = useProfile();
   const now = useNow();
-  if (now === 0) return <div className="panel h-64 animate-pulse" aria-busy="true" />;
+  if (now === 0) return <LoadingState height="h-64" />;
 
   const ref = normalizeReference(reference);
   const b = findBooking(bookings, ref, now);
@@ -31,8 +33,8 @@ export default function Invoice({ reference }: { reference: string }) {
         <h1 className="text-xl font-extrabold">Invoice not available yet</h1>
         <p className="mt-2 text-muted-foreground">Your invoice is created once the payment for <span className="font-mono">{b.reference}</span> is received.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          {!b.cancelledAt && <Link href={`/payment/${b.reference}`} className="btn btn-solid btn-pill">Complete payment</Link>}
-          <Link href="/customer/trips" className="btn btn-outline btn-pill">Back to My Trips</Link>
+          {!b.cancelledAt && <ButtonLink href={`/payment/${b.reference}`}>Complete payment</ButtonLink>}
+          <ButtonLink href="/customer/trips" variant="outline">Back to My Trips</ButtonLink>
         </div>
       </section>
     );
@@ -43,7 +45,7 @@ export default function Invoice({ reference }: { reference: string }) {
     <div className="max-w-2xl">
       <div className="mb-4 flex items-center justify-between print:hidden">
         <h1 className="text-2xl font-extrabold tracking-tight">Invoice</h1>
-        <button type="button" onClick={() => window.print()} className="btn btn-solid btn-pill"><Printer size={16} aria-hidden="true" /> Print / Save PDF</button>
+        <Button onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Print / Save PDF</Button>
       </div>
 
       <article className="panel p-6 text-sm sm:p-8">

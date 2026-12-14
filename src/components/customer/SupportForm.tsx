@@ -7,6 +7,8 @@ import { validateContactMessage, type ContactMessageErrors } from "@/lib/contact
 import { useSendContactMessage } from "@/features/contact";
 import { useProfile } from "@/lib/profile";
 import { useMyBookings } from "@/lib/use-bookings";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 const topics = ["Change or cancel a booking", "Payment or refund", "Driver or vehicle", "Invoice", "Something else"];
 type Status = "idle" | "sending" | "sent" | "error";
@@ -57,7 +59,7 @@ export default function SupportForm() {
         <CircleCheck size={40} className="mx-auto text-brand-text" aria-hidden="true" />
         <h2 className="mt-3 text-lg font-bold">Request sent</h2>
         <p className="mt-1 text-sm text-muted-foreground">Our team will reply to your email soon.</p>
-        <button type="button" onClick={() => setStatus("idle")} className="btn btn-outline btn-pill mt-5">Send another request</button>
+        <Button onClick={() => setStatus("idle")} variant="outline" className="mt-5">Send another request</Button>
       </section>
     );
 
@@ -93,17 +95,17 @@ export default function SupportForm() {
         <div className="field-control">
           <textarea id={`${uid}-m`} name="message" rows={4} maxLength={1800} aria-invalid={errors.message ? true : undefined} className="h-auto min-h-28 py-2" />
         </div>
-        {errors.message && <span role="alert" className="field-error">{errors.message}</span>}
+        {errors.message && <FormError as="span">{errors.message}</FormError>}
       </div>
 
       {status === "error" && (
         <p role="alert" className="mt-4 text-sm text-destructive">We couldn’t send your request. Please try again or call us.</p>
       )}
 
-      <button type="submit" disabled={status === "sending"} className="btn btn-solid btn-pill mt-5 disabled:opacity-70">
+      <Button type="submit" disabled={status === "sending"} className="mt-5 disabled:opacity-70">
         {status === "sending" ? "Sending…" : "Send request"}
         <Send size={16} aria-hidden="true" />
-      </button>
+      </Button>
     </form>
   );
 }

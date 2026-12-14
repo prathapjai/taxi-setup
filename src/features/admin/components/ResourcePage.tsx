@@ -8,6 +8,7 @@ import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
 import { DataTable } from "@/features/admin/components/DataTable";
 import { EntityForm } from "@/features/admin/components/EntityForm";
+import { Button } from "@/components/common/Button";
 
 type Props = {
   title: string;
@@ -35,9 +36,9 @@ export function ResourcePage({ title, path, spec, preferred, idField = "id", can
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">{title}</h1>
         {canCreate && editing === null && (
-          <button className="btn btn-solid" onClick={() => setEditing("new")}>
+          <Button size="none" onClick={() => setEditing("new")}>
             Add new
-          </button>
+          </Button>
         )}
       </div>
       {note && <p className="text-sm text-muted-foreground">{note}</p>}

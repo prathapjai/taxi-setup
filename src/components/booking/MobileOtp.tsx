@@ -5,6 +5,8 @@ import { BadgeCheck } from "lucide-react";
 import { OTP_CONFIG } from "@/config/auth";
 import { otpMessage } from "@/lib/otp";
 import type { useOtp } from "@/lib/use-otp";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 type MobileOtpProps = {
   otp: ReturnType<typeof useOtp>;
@@ -51,9 +53,9 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
   if (!otp.sent)
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={send} disabled={!canSend} className="btn btn-outline btn-pill disabled:opacity-60">
+        <Button onClick={send} disabled={!canSend} variant="outline" className="disabled:opacity-60">
           Send OTP
-        </button>
+        </Button>
         <p className="text-xs text-muted-foreground">Verify your mobile number to continue. We’ll text you a {OTP_CONFIG.length}-digit code.</p>
       </div>
     );
@@ -85,10 +87,10 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
             aria-describedby={error ? `${uid}-err` : undefined}
           />
         </div>
-        <button type="button" onClick={submit} className="btn btn-solid btn-pill h-12">Verify</button>
+        <Button onClick={submit} className="h-12">Verify</Button>
       </div>
 
-      {error && <span id={`${uid}-err`} role="alert" className="field-error">{error}</span>}
+      {error && <FormError as="span" id={`${uid}-err`}>{error}</FormError>}
 
       {/* Demo mode only: remove this line when a real SMS provider is connected. */}
       <p className="mt-2 text-xs text-muted-foreground">Demo mode: use code {OTP_CONFIG.demoCode}.</p>

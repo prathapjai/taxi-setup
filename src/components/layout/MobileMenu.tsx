@@ -8,6 +8,7 @@ import Logo from "@/components/common/Logo";
 import { siteConfig } from "@/config/site";
 import AccountLink from "./AccountLink";
 import NavLinks from "./NavLinks";
+import { ButtonLink } from "@/components/common/Button";
 
 export default function MobileMenu() {
   const pathname = usePathname();
@@ -94,14 +95,14 @@ export default function MobileMenu() {
             </nav>
 
             <div className="shrink-0 px-4 pb-4 pt-2">
-              <Link
+              <ButtonLink
                 href={routes.trackRide}
                 onClick={close}
-                className="btn btn-solid btn-pill h-11 w-full"
+                className="h-11 w-full"
               >
                 <MapPin size={16} aria-hidden="true" />
                 Track Ride
-              </Link>
+              </ButtonLink>
 
               <a
                 href={phone.href}

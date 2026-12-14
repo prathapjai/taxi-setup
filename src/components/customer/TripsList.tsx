@@ -8,6 +8,8 @@ import { formatINR } from "@/lib/utils/format-currency";
 import { siteConfig } from "@/config/site";
 import CancelDialog from "./CancelDialog";
 import TripCard from "./TripCard";
+import LoadingState from "@/components/common/LoadingState";
+import { Chip } from "@/components/common/Chip";
 
 const tabs: { id: TripTab; label: string }[] = [
   { id: "upcoming", label: "Upcoming" },
@@ -22,7 +24,7 @@ export default function TripsList() {
   const [confirming, setConfirming] = useState<string | null>(null); // reference being cancelled
   const [notice, setNotice] = useState("");
 
-  if (now === 0) return <div className="panel h-40 animate-pulse" aria-busy="true" />;
+  if (now === 0) return <LoadingState height="h-40" />;
 
   const all = bookings.map((b) => ({ b, status: getTripStatus(b, now) }));
   const counts = countByTab(all.map((r) => r.status));
@@ -58,7 +60,7 @@ export default function TripsList() {
             className="booking-tab"
           >
             {t.label}
-            <span className="chip chip-soft px-2 py-0">{counts[t.id]}</span>
+            <Chip tone="soft" className="px-2 py-0">{counts[t.id]}</Chip>
           </button>
         ))}
       </div>

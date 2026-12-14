@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { getSiblingRoutes, routeUrl, type RoutePage } from "@/lib/routes";
+import { ButtonLink } from "@/components/common/Button";
 
 /** FAQ: heading left, bordered accordion right (first answer open). */
 export function RouteFaq({ page }: { page: RoutePage }) {
@@ -76,9 +77,9 @@ export function RouteCta({ page }: { page: RoutePage }) {
               Lock a guaranteed, all-inclusive fare in seconds. Free cancellation up to {FREE_CANCELLATION_HOURS} hours before pickup.
             </p>
           </div>
-          <Link href="#booking" className="btn btn-accent btn-pill h-12 shrink-0 px-6">
+          <ButtonLink href="#booking" variant="accent" className="h-12 shrink-0 px-6">
             Book {r.from} to {r.to} <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </section>

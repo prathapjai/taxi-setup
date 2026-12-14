@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Apple, Play, Smartphone } from "lucide-react";
 import { appFeatures, storeLinks } from "./appDownloadData";
+import { Chip } from "@/components/common/Chip";
 
 export default function AppDownload() {
   return (
@@ -13,14 +14,14 @@ export default function AppDownload() {
 
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
-              <span className="chip chip-dark">
+              <Chip tone="dark">
                 <Smartphone
                   size={14}
                   className="text-highlight"
                   aria-hidden="true"
                 />
                 GoCabxi App
-              </span>
+              </Chip>
 
               <h2 className="section-title">
                 Book faster with the GoCabxi app

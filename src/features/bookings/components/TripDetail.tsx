@@ -8,6 +8,9 @@ import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
 import { useBooking, useCancelBooking } from "../hooks/use-bookings";
 import { canCancel, canPay, formatWhen, rupees, statusText } from "../utils/read-booking";
+import { Button, ButtonLink } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
+import { Chip } from "@/components/common/Chip";
 
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
@@ -39,16 +42,16 @@ export default function TripDetail({ reference }: { reference: string }) {
             <p className="text-sm text-muted-foreground">{formatWhen(b.pickupAt)}{b.vehicle ? ` · ${b.vehicle}` : ""}</p>
           </div>
           <div className="text-right">
-            <span className="chip chip-soft">{statusText(b.status)}</span>
+            <Chip tone="soft">{statusText(b.status)}</Chip>
             <p className="mt-1 text-lg font-bold">{rupees(b.total)}</p>
           </div>
         </div>
 
         {/* Vendor-led rule: driver details are shown only when the API provides them. */}
         <div className="mt-4 flex flex-wrap gap-3">
-          {canPay(b.status) && <Link href={`/pay/${encodeURIComponent(reference)}`} className="btn btn-solid btn-pill">Pay now</Link>}
+          {canPay(b.status) && <ButtonLink href={`/pay/${encodeURIComponent(reference)}`}>Pay now</ButtonLink>}
           {canCancel(b.status) && !confirming && (
-            <button type="button" className="btn btn-outline btn-pill text-destructive" onClick={() => setConfirming(true)}>Cancel booking</button>
+            <Button variant="outline" className="text-destructive" onClick={() => setConfirming(true)}>Cancel booking</Button>
           )}
         </div>
 
@@ -58,10 +61,10 @@ export default function TripDetail({ reference }: { reference: string }) {
             <p className="text-sm text-muted-foreground">Refunds follow the cancellation policy and are decided by the server.</p>
             <label htmlFor="cx-reason" className="field-label mt-3">Reason (optional)</label>
             <input id="cx-reason" className="field-control" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />
-            {cancel.isError && <p role="alert" className="field-error">{errorMessage(cancel.error)}</p>}
+            {cancel.isError && <FormError>{errorMessage(cancel.error)}</FormError>}
             <div className="mt-3 flex gap-2">
-              <button type="button" className="btn btn-danger btn-pill" disabled={cancel.isPending} onClick={doCancel}>{cancel.isPending ? "Cancelling..." : "Yes, cancel"}</button>
-              <button type="button" className="btn btn-outline btn-pill" onClick={() => setConfirming(false)}>Keep booking</button>
+              <Button variant="danger" disabled={cancel.isPending} onClick={doCancel}>{cancel.isPending ? "Cancelling..." : "Yes, cancel"}</Button>
+              <Button variant="outline" onClick={() => setConfirming(false)}>Keep booking</Button>
             </div>
           </div>
         )}

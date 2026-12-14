@@ -5,6 +5,7 @@ import { EntityForm } from "@/features/admin/components/EntityForm";
 import { KeyValues } from "@/components/common/KeyValues";
 import { statusFields } from "@/features/admin/schemas/specs";
 import { useAdminAction, useAdminQuery } from "@/features/admin";
+import { FormError } from "@/components/common/FormError";
 
 export default function Page({ params }: { params: Promise<{ reference: string }> }) {
   const { reference } = use(params);
@@ -18,7 +19,7 @@ export default function Page({ params }: { params: Promise<{ reference: string }
       <h1 className="text-xl font-semibold">Booking {reference}</h1>
 
       <div className="panel p-4">
-        {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <p className="field-error">{error}</p> : <KeyValues data={data} />}
+        {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <FormError>{error}</FormError> : <KeyValues data={data} />}
       </div>
 
       <div className="panel p-4">

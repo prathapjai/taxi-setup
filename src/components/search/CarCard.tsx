@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ChevronDown, Route, Star, Tag, UserRound } from "lucide-react";
 import type { TripType } from "@/config/booking";
 import { getInclusionLists } from "@/lib/inclusions";
 import { formatINR } from "@/lib/utils/format-currency";
 import { type Quote } from "@/lib/search";
+import { ButtonLink } from "@/components/common/Button";
 
 type CarCardProps = {
   quote: Quote;
@@ -132,12 +132,12 @@ export default function CarCard({ quote, href, tripType }: CarCardProps) {
           + {formatINR(taxes)} Charges and Taxes
         </p>
 
-        <Link
+        <ButtonLink
           href={href}
-          className="btn btn-solid mt-4 h-11 w-full rounded-lg px-8 text-sm uppercase tracking-wide lg:w-40"
+          size="none" className="mt-4 h-11 w-full rounded-lg px-8 text-sm uppercase tracking-wide lg:w-40"
         >
           Select Car
-        </Link>
+        </ButtonLink>
       </div>
     </article>
   );

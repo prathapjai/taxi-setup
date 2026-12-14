@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import AccountLink from "./AccountLink";
 import MobileMenu from "./MobileMenu";
 import NavLinks from "./NavLinks";
+import { ButtonLink } from "@/components/common/Button";
 
 export default function Header() {
   const { phone, routes } = siteConfig;
@@ -38,10 +39,10 @@ export default function Header() {
             {phone.label}
           </a>
 
-          <Link href={routes.trackRide} className="btn btn-outline btn-pill">
+          <ButtonLink href={routes.trackRide} variant="outline">
             <MapPin size={16} aria-hidden="true" />
             Track Ride
-          </Link>
+          </ButtonLink>
         </div>
 
         <div className="lg:hidden">

@@ -12,6 +12,8 @@ import { useStartPayment, useVerifyPayment } from "../hooks/use-payment";
 import type { RazorpayResponse } from "../types/payment.types";
 import { readOrder } from "../utils/read-order";
 import { loadCheckout } from "../utils/razorpay";
+import { Button, ButtonLink } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 /**
  * Pay for a booking. Order of events:
@@ -95,8 +97,8 @@ export default function PaymentPanel({ reference }: { reference: string }) {
         </p>
         <p className="mt-3 text-sm">We will show your driver and vehicle as soon as a service provider accepts.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="btn btn-solid btn-pill">View booking</Link>
-          <Link href="/customer/live-trips" className="btn btn-outline btn-pill">My Trips</Link>
+          <ButtonLink href={`/customer/live-trips/${encodeURIComponent(reference)}`}>View booking</ButtonLink>
+          <ButtonLink href="/customer/live-trips" variant="outline">My Trips</ButtonLink>
         </div>
       </section>
     );
@@ -105,7 +107,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
     return (
       <section className="panel p-8 text-center">
         <h1 className="text-2xl font-extrabold">This booking was cancelled</h1>
-        <Link href="/customer/live-trips" className="btn btn-solid btn-pill mt-5">My Trips</Link>
+        <ButtonLink href="/customer/live-trips" className="mt-5">My Trips</ButtonLink>
       </section>
     );
 
@@ -120,13 +122,13 @@ export default function PaymentPanel({ reference }: { reference: string }) {
         <Row label="Car" value={b.vehicle ?? "-"} />
         <Row label="Total" value={rupees(b.total)} />
       </dl>
-      {message && <p role="alert" className="field-error mt-4">{message}</p>}
+      {message && <FormError className="mt-4">{message}</FormError>}
       {debug !== null && (
         <pre className="mt-3 overflow-x-auto rounded-lg bg-muted p-3 text-xs">{JSON.stringify(debug, null, 2)}</pre>
       )}
-      <button type="button" onClick={pay} disabled={busy} className="btn btn-solid btn-cta mt-5">
+      <Button onClick={pay} disabled={busy} size="cta" className="mt-5">
         {busy ? "Opening payment..." : "Pay now"}
-      </button>
+      </Button>
       <p className="mt-4 text-center text-sm"><Link href="/customer/live-trips" className="link-body">Pay later from My Trips</Link></p>
     </section>
   );

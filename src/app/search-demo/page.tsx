@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import BenefitsBar from "@/components/search/BenefitsBar";
 import CarCard from "@/components/search/CarCard";
 import SearchHeader from "@/components/search/SearchHeader";
 import { getQuotes, parseSearch, type RawParams } from "@/lib/search";
+import { ButtonLink } from "@/components/common/Button";
 
 export const metadata: Metadata = {
   title: "Select Car (demo fares) | GoCabxi",
@@ -35,9 +35,9 @@ async function Results({ searchParams }: PageProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Please fill in the booking form again to see available cabs.
         </p>
-        <Link href="/" className="btn btn-solid btn-pill mt-6 h-11">
+        <ButtonLink href="/" className="mt-6 h-11">
           Back to booking
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -64,9 +64,9 @@ async function Results({ searchParams }: PageProps) {
             <p className="mt-1 text-sm text-muted-foreground">
               Try a different date, time or route.
             </p>
-            <Link href="/" className="btn btn-solid btn-pill mt-4 h-11">
+            <ButtonLink href="/" className="mt-4 h-11">
               Change trip details
-            </Link>
+            </ButtonLink>
           </div>
         )}
 

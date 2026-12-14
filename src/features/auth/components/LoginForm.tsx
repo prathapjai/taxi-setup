@@ -14,6 +14,8 @@ import { readProfile, saveProfile } from "@/lib/profile";
 import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "../schemas/login.schema";
 import { authQueries } from "../api/auth.queries";
 import { useResendTimer, useSendOtp, useVerifyOtp, userName } from "../hooks/use-otp-login";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
 
 export default function LoginForm() {
   const uid = useId();
@@ -89,11 +91,11 @@ export default function LoginForm() {
               <input id={`${uid}-m`} inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="9876543210"
                 {...numberForm.register("mobile", { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, ""); setServerError(""); } })} />
             </div>
-            {numberError && <span role="alert" className="field-error">{numberError}</span>}
+            {numberError && <FormError as="span">{numberError}</FormError>}
           </div>
-          <button type="submit" className="btn btn-solid btn-cta" disabled={send.isPending}>
+          <Button type="submit" size="cta" disabled={send.isPending}>
             {send.isPending ? "Sending..." : "Send code"}
-          </button>
+          </Button>
         </form>
       ) : (
         <form onSubmit={codeForm.handleSubmit(onVerify)} noValidate className="mt-6 space-y-4">
@@ -103,7 +105,7 @@ export default function LoginForm() {
               <input id={`${uid}-o`} inputMode="numeric" autoComplete="one-time-code" maxLength={OTP_CONFIG.length} placeholder="123456"
                 {...codeForm.register("code", { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, ""); setServerError(""); } })} />
             </div>
-            {codeError && <span role="alert" className="field-error">{codeError}</span>}
+            {codeError && <FormError as="span">{codeError}</FormError>}
           </div>
 
           <div>
@@ -113,9 +115,9 @@ export default function LoginForm() {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-solid btn-cta" disabled={verify.isPending}>
+          <Button type="submit" size="cta" disabled={verify.isPending}>
             {verify.isPending ? "Checking..." : "Verify & continue"}
-          </button>
+          </Button>
 
           <p className="text-center text-sm">
             {timer.secondsLeft > 0 ? (

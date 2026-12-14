@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Bell, CarFront, LayoutDashboard, LifeBuoy, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { logout, useSession } from "@/lib/auth";
+import LoadingState from "@/components/common/LoadingState";
 
 const links: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/customer", label: "Overview", icon: LayoutDashboard },
@@ -29,7 +30,7 @@ export default function CustomerShell({ children }: { children: React.ReactNode 
   if (!session)
     return (
       <div className="site-container py-10">
-        <div className="panel h-48 animate-pulse" aria-busy="true" />
+        <LoadingState height="h-48" />
       </div>
     );
 

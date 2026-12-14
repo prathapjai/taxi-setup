@@ -6,6 +6,7 @@ import {
   categoryUrl,
   postUrl,
 } from "@/lib/blog";
+import { Button } from "@/components/common/Button";
 
 function SideHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -39,13 +40,13 @@ export default function BlogSidebar() {
             placeholder="Search …"
             className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-sm outline-none placeholder:text-subtle focus:border-brand"
           />
-          <button
+          <Button
             type="submit"
-            className="btn btn-accent h-11 rounded-lg px-4 text-sm"
+            variant="accent" size="none" className="h-11 rounded-lg px-4 text-sm"
           >
             <Search size={16} aria-hidden="true" />
             Search
-          </button>
+          </Button>
         </form>
       </section>
 
