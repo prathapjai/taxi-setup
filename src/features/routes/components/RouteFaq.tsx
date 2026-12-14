@@ -3,6 +3,7 @@ import { ArrowRight, Plus, X } from "lucide-react";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { getSiblingRoutes, routeUrl, type RoutePage } from "@/features/routes/utils/routes";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 /** FAQ: heading left, bordered accordion right (first answer open). */
 export function RouteFaq({ page }: { page: RoutePage }) {
@@ -23,8 +24,8 @@ export function RouteFaq({ page }: { page: RoutePage }) {
             <details key={q} open={i === 0} className="group rounded-xl border bg-card px-5 py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold focus-ring [&::-webkit-details-marker]:hidden">
                 {q}
-                <Plus size={18} className="shrink-0 text-brand-text group-open:hidden" aria-hidden="true" />
-                <X size={18} className="hidden shrink-0 text-brand-text group-open:block" aria-hidden="true" />
+                <Icon icon={Plus} size="lg" className="shrink-0 text-brand-text group-open:hidden" />
+                <Icon icon={X} size="lg" className="hidden shrink-0 text-brand-text group-open:block" />
               </summary>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">{a}</p>
             </details>
@@ -78,7 +79,7 @@ export function RouteCta({ page }: { page: RoutePage }) {
             </p>
           </div>
           <ButtonLink href="#booking" variant="accent" className="h-12 shrink-0 px-6">
-            Book {r.from} to {r.to} <ArrowRight size={16} aria-hidden="true" />
+            Book {r.from} to {r.to} <Icon icon={ArrowRight} />
           </ButtonLink>
         </div>
       </div>

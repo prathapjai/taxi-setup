@@ -4,6 +4,7 @@ import { ArrowRight, Luggage, Snowflake, Users } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { fleetData } from "./fleetData";
 import { Chip } from "@/components/common/Chip";
+import { Icon } from "@/components/icons";
 
 export default function FleetSection() {
   return (
@@ -39,22 +40,22 @@ export default function FleetSection() {
 
                   <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-body">
                     <li className="flex items-center gap-1.5">
-                      <Users size={16} aria-hidden="true" />
+                      <Icon icon={Users} />
                       {seats} seats
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <Luggage size={16} aria-hidden="true" />
+                      <Icon icon={Luggage} />
                       {bags} bags
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <Snowflake size={16} aria-hidden="true" />
+                      <Icon icon={Snowflake} />
                       AC
                     </li>
                   </ul>
 
                   <Link href={href} className="feature-card-link mt-auto pt-5">
                     Book {name}
-                    <ArrowRight size={16} aria-hidden="true" />
+                    <Icon icon={ArrowRight} />
                   </Link>
                 </div>
               </article>

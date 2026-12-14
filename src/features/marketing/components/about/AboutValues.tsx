@@ -1,4 +1,5 @@
 import { aboutValues } from "./aboutData";
+import { IconTile } from "@/components/icons";
 
 export default function AboutValues() {
   return (
@@ -8,11 +9,9 @@ export default function AboutValues() {
       </h2>
 
       <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {aboutValues.map(({ title, description, icon: Icon }) => (
+        {aboutValues.map(({ title, description, icon }) => (
           <li key={title} className="panel p-6">
-            <div className="icon-tile icon-tile-soft">
-              <Icon size={20} aria-hidden="true" />
-            </div>
+            <IconTile icon={icon} />
             <h3 className="mt-4 text-base font-semibold">{title}</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
           </li>

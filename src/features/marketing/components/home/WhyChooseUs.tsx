@@ -1,5 +1,6 @@
 import SectionHeading from "@/components/common/SectionHeading";
 import { reasonsData } from "./whyChooseUsData";
+import { IconTile } from "@/components/icons";
 
 export default function WhyChooseUs() {
   return (
@@ -12,11 +13,9 @@ export default function WhyChooseUs() {
         />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {reasonsData.map(({ title, description, icon: Icon }) => (
+          {reasonsData.map(({ title, description, icon }) => (
             <article key={title} className="feature-card">
-              <div className="icon-tile icon-tile-brand">
-                <Icon size={21} aria-hidden="true" />
-              </div>
+              <IconTile icon={icon} tone="brand" iconSize={21} />
 
               <h3 className="feature-card-title">{title}</h3>
               <p className="feature-card-text">{description}</p>

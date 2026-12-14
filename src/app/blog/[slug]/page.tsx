@@ -12,6 +12,7 @@ import PostFaq from "@/features/blog/components/PostFaq";
 import { formatPostDate } from "@/shared/utils/format-date";
 import { categoryUrl, getAllPosts, getAuthor, getCategoryName, getPost, getRelatedPosts, postUrl, readingMinutes } from "@/features/blog/utils/blog";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -109,7 +110,7 @@ export default async function PostPage({ params }: PageProps) {
                     </span>
                   )}
                   <span className="flex items-center gap-1.5">
-                    <Clock3 size={14} aria-hidden="true" />
+                    <Icon icon={Clock3} size="sm" />
                     {readingMinutes(post)} min read
                   </span>
                 </p>
@@ -132,7 +133,7 @@ export default async function PostPage({ params }: PageProps) {
                   </div>
                   <ButtonLink href="/#booking" variant="accent" className="h-12 w-fit px-6">
                     Book a cab
-                    <ArrowRight size={16} aria-hidden="true" />
+                    <Icon icon={ArrowRight} />
                   </ButtonLink>
                 </div>
               </div>

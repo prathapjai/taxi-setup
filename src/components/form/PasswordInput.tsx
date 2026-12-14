@@ -5,6 +5,7 @@ import { useId, useState, type InputHTMLAttributes } from "react";
 import { useController, type FieldValues } from "react-hook-form";
 import { FormField, describedBy } from "./FormField";
 import type { ControlProps } from "./types";
+import { Icon } from "@/components/icons";
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "value" | "defaultValue" | "onChange" | "type" | "id">;
 
@@ -51,7 +52,7 @@ export function PasswordInput<T extends FieldValues>({
           aria-pressed={visible}
           className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:text-foreground focus-ring"
         >
-          {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+          {visible ? <Icon icon={EyeOff} /> : <Icon icon={Eye} />}
         </button>
       }
     >

@@ -1,9 +1,10 @@
 // components/form/FormField.tsx: the label, box, icon, hint and error around ONE input. Every form input uses it,
 // so all forms look and behave the same. Styling: the .field-* classes in app/globals.css.
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/utils/cn";
 import { FormError } from "@/components/common/FormError";
+import { Icon, type IconComponent } from "@/components/icons";
 
 export type FormFieldProps = {
   /** The input's id (the label points at it; the error and hint ids are made from it). */
@@ -15,7 +16,7 @@ export type FormFieldProps = {
   required?: boolean;
   hint?: ReactNode;
   error?: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   iconClassName?: string;
   /** Shows the dropdown arrow (for <select>). */
   select?: boolean;
@@ -41,7 +42,7 @@ export function FormField({
   required,
   hint,
   error,
-  icon: Icon,
+  icon: ItemIcon,
   iconClassName,
   select,
   end,
@@ -56,13 +57,13 @@ export function FormField({
       </label>
       <div
         className="field-control"
-        data-icon={Icon ? "" : undefined}
+        data-icon={ItemIcon ? "" : undefined}
         data-select={select ? "" : undefined}
         data-invalid={error ? "" : undefined}
       >
-        {Icon && <Icon size={16} aria-hidden="true" className={cn("field-icon field-icon-start", iconClassName)} />}
+        {ItemIcon && <Icon icon={ItemIcon} className={cn("field-icon field-icon-start", iconClassName)} />}
         {children}
-        {select && <ChevronDown size={16} aria-hidden="true" className="field-icon field-icon-end" />}
+        {select && <Icon icon={ChevronDown} className="field-icon field-icon-end" />}
         {end}
       </div>
       {hint && !error && (

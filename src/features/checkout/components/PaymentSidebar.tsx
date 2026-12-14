@@ -7,6 +7,7 @@ import { payNow, type PaymentOption, type Totals } from "@/features/checkout/uti
 import { paymentConfig } from "@/config/env";
 import { formatINR } from "@/shared/utils/format-currency";
 import { Button } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 type PaymentSidebarProps = {
   className?: string;
@@ -48,7 +49,7 @@ export default function PaymentSidebar({
     <aside className={`space-y-4 ${className}`} aria-label="Payment">
       <p className="flex items-center gap-3 rounded-lg bg-highlight/15 px-4 py-3 text-sm">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-highlight text-on-brand">
-          <Clock3 size={15} aria-hidden="true" />
+          <Icon icon={Clock3} size={15} />
         </span>
         <span>
           Free cancellation till <strong>{FREE_CANCELLATION_HOURS} hrs</strong>{" "}
@@ -138,7 +139,7 @@ export default function PaymentSidebar({
 
         <Button type="submit" variant="accent" size="cta" className="mt-5 uppercase">
           Proceed
-          <ArrowRight size={18} aria-hidden="true" />
+          <Icon icon={ArrowRight} size="lg" />
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           {`Pay ${formatINR(payNow(payment, totals))} now`}
@@ -147,11 +148,7 @@ export default function PaymentSidebar({
         <details className="group mt-4">
           <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-brand-text underline underline-offset-2 focus-ring [&::-webkit-details-marker]:hidden">
             View Fare Break up
-            <ChevronDown
-              size={16}
-              className="transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
+            <Icon icon={ChevronDown} className="transition-transform group-open:rotate-180" />
           </summary>
 
           <dl className="mt-3 space-y-2 text-sm">

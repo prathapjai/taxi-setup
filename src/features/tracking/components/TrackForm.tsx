@@ -13,6 +13,7 @@ import StatusTimeline from "./StatusTimeline";
 import { formatINR } from "@/shared/utils/format-currency";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { TextInput } from "@/components/form";
+import { Icon, IconTile } from "@/components/icons";
 
 export default function TrackForm() {
   const { control, submit, trySample, queried, booking, notFound, now } = useTrackBooking();
@@ -21,9 +22,7 @@ export default function TrackForm() {
   return (
     <div>
       <section className="panel p-6 text-center sm:p-8">
-        <div className="icon-tile icon-tile-soft mx-auto size-14 rounded-2xl">
-          <MapPin size={26} aria-hidden="true" />
-        </div>
+        <IconTile icon={MapPin} size="lg" className="mx-auto" />
 
         <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
           Track your booking
@@ -54,7 +53,7 @@ export default function TrackForm() {
             aria-label="Track booking"
             size="none" className="size-12 shrink-0 rounded-xl"
           >
-            <Search size={18} aria-hidden="true" />
+            <Icon icon={Search} size="lg" />
           </Button>
         </form>
 
@@ -64,7 +63,7 @@ export default function TrackForm() {
             className="link-body inline-flex items-center gap-2"
           >
             Book a new cab
-            <ArrowRight size={16} aria-hidden="true" />
+            <Icon icon={ArrowRight} />
           </Link>
           <Link href={siteConfig.routes.myTrips} className="link-body">
             My Trips

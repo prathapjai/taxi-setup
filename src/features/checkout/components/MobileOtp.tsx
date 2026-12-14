@@ -6,6 +6,7 @@ import { OTP_CONFIG } from "@/config/auth";
 import { useOtpEntry, type useOtp } from "@/features/checkout/hooks/use-otp";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
+import { Icon } from "@/components/icons";
 
 type MobileOtpProps = {
   otp: ReturnType<typeof useOtp>;
@@ -26,7 +27,7 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
   if (verified)
     return (
       <p role="status" className="flex items-center gap-2 text-sm font-semibold text-brand-text">
-        <BadgeCheck size={18} aria-hidden="true" /> {label} is verified
+        <Icon icon={BadgeCheck} size="lg" /> {label} is verified
       </p>
     );
 

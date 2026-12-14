@@ -1,6 +1,7 @@
 import { Headset, IndianRupee, ShieldCheck } from "lucide-react";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { paymentConfig } from "@/config/env";
+import { Icon } from "@/components/icons";
 
 // Driven by settings so the claims always match what checkout really does.
 const payment =
@@ -21,9 +22,9 @@ const benefits = [
 export default function BenefitsBar() {
   return (
     <ul className="grid grid-cols-1 gap-4 rounded-xl bg-brand-dark px-6 py-4 text-white sm:grid-cols-3">
-      {benefits.map(({ title, text, icon: Icon }) => (
+      {benefits.map(({ title, text, icon: ItemIcon }) => (
         <li key={title} className="flex items-center gap-3 sm:justify-center">
-          <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
+          <Icon icon={ItemIcon} size={30} strokeWidth={1.6} />
           <span className="text-xs font-semibold leading-4">
             {title}
             <br />

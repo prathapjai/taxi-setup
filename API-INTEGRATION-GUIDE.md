@@ -68,6 +68,7 @@ TanStack Query rules:
       marketing/    static sections: components/{home,about,legal,sitemap}
     components/     UI shared by every feature, no business logic
       form/         react-hook-form inputs: TextInput, PasswordInput, TextArea, DatePicker, Select, Checkbox (see form/README.md)
+      icons/        Icon (one size scale, aria-hidden by default), IconTile, createIcon + custom icons (see icons/README.md)
       common/       Button, Chip, Panel, FormError, Loading/Error/EmptyState, StatusBadge, PageHeader, KeyValues...
                     (see components/common/README.md)
       ui/           shadcn primitives
@@ -101,6 +102,9 @@ When the rules depend on screen state (the selected tab, which optional boxes ar
 builder and call it in the hook: `zodResolver(searchFormSchema(tab, cities))`. A schema may also transform (trim, number,
 date-time with offset), so its output is what gets sent. Inputs: always the shared ones in `components/form` (TextInput, PasswordInput, TextArea, DatePicker, Select,
 Checkbox; they take `control` + `name` and show the schema's error). `shared/utils/focus-first-invalid` is the onInvalid handler.
+Icons rule: draw every icon with `<Icon icon={Phone} size="xl" />` or `<IconTile icon={Phone} />` from `components/icons`,
+not `<Phone size={20} aria-hidden="true" />`. Give `label` only when no text says what the icon means. A glyph lucide lacks
+goes in `components/icons/custom-icons.tsx` via `createIcon`.
 API-backed features have an `index.ts`; import from it, e.g. `import { useAdminQuery } from "@/features/admin"`.
 
 ## 4. Error handling (guideline error table)

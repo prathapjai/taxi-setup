@@ -4,6 +4,7 @@ import { Mail, MessageSquare, Phone, type LucideIcon } from "lucide-react";
 import PageHeading from "@/features/customer/components/PageHeading";
 import SupportForm from "@/features/customer/components/SupportForm";
 import { siteConfig } from "@/config/site";
+import { IconTile } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Support | GoCabxi" };
 
@@ -19,10 +20,10 @@ export default function SupportPage() {
       <PageHeading title="Support" description="Quote your booking reference so we can help faster." />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        {cards.map(({ href, title, text, icon: Icon, external }) => {
+        {cards.map(({ href, title, text, icon: ItemIcon, external }) => {
           const body = (
             <>
-              <span className="icon-tile icon-tile-soft"><Icon size={20} aria-hidden="true" /></span>
+              <IconTile icon={ItemIcon} />
               <strong>{title}</strong>
               <span className="text-sm text-body">{text}</span>
             </>

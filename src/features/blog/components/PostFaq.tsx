@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { Icon } from "@/components/icons";
 
 type Faq = { q: string; a: string };
 
@@ -15,7 +16,7 @@ export default function PostFaq({ faqs }: { faqs: Faq[] }) {
           <details key={q} className="faq-item">
             <summary className="faq-summary">
               {q}
-              <ChevronDown size={16} className="faq-chevron" aria-hidden="true" />
+              <Icon icon={ChevronDown} className="faq-chevron" />
             </summary>
             <p className="faq-answer">{a}</p>
           </details>

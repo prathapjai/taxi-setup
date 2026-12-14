@@ -18,6 +18,7 @@ import CancelDialog from "./CancelDialog";
 import { Button, ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";
 import { Chip } from "@/components/common/Chip";
+import { Icon } from "@/components/icons";
 
 export default function TripDetails({ reference }: { reference: string }) {
   const { ready, now, trip, cancelTarget, askCancel, closeCancel, confirmCancel } = useCustomerTrip(reference);
@@ -37,7 +38,7 @@ export default function TripDetails({ reference }: { reference: string }) {
     <div className="space-y-5">
       <div>
         <Link href={siteConfig.routes.myTrips} className="link-body inline-flex items-center gap-1 text-sm">
-          <ArrowLeft size={16} aria-hidden="true" /> My Trips
+          <Icon icon={ArrowLeft} /> My Trips
         </Link>
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
@@ -135,12 +136,12 @@ export default function TripDetails({ reference }: { reference: string }) {
       <div className="flex flex-wrap gap-3">
         {status !== "payment_expired" && (
           <ButtonLink href={`${siteConfig.routes.trackRide}?ref=${b.reference}`}>
-            <MapPin size={16} aria-hidden="true" /> Track ride
+            <Icon icon={MapPin} /> Track ride
           </ButtonLink>
         )}
         {paid && (
           <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline">
-            <FileText size={16} aria-hidden="true" /> Invoice
+            <Icon icon={FileText} /> Invoice
           </ButtonLink>
         )}
         <ButtonLink href="/customer/support" variant="outline">Need help?</ButtonLink>

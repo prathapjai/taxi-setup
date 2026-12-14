@@ -5,6 +5,7 @@ import { Smartphone } from "lucide-react";
 import { useLoginForm } from "../hooks/use-login-form";
 import { Button } from "@/components/common/Button";
 import { TextInput, digitsOnly } from "@/components/form";
+import { IconTile } from "@/components/icons";
 
 export default function LoginForm() {
   const f = useLoginForm();
@@ -12,9 +13,7 @@ export default function LoginForm() {
 
   return (
     <section className="panel mx-auto w-full max-w-[440px] p-6 sm:p-8">
-      <div className="icon-tile icon-tile-soft mx-auto size-14 rounded-2xl">
-        <Smartphone size={26} aria-hidden="true" />
-      </div>
+      <IconTile icon={Smartphone} size="lg" className="mx-auto" />
       <h1 className="mt-5 text-center text-2xl font-extrabold tracking-tight">Login or register</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         {stage === "code" ? `Enter the ${OTP_CONFIG.length}-digit code sent to ${DEFAULT_COUNTRY_CODE} ${mobile}.` : "Enter your mobile number to get a one-time code."}

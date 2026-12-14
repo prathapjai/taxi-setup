@@ -3,6 +3,7 @@ import { terms } from "@/config/addons";
 import { getInclusionLists } from "@/features/search/utils/inclusions";
 import type { TripType } from "@/config/booking";
 import type { Quote } from "@/features/search/utils/search";
+import { Icon } from "@/components/icons";
 
 export default function InclusionsCard({
   quote,
@@ -30,11 +31,7 @@ export default function InclusionsCard({
           <ul className="space-y-2.5 text-sm">
             {included.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
-                <Check
-                  size={16}
-                  className="mt-0.5 shrink-0 text-brand-text"
-                  aria-hidden="true"
-                />
+                <Icon icon={Check} className="mt-0.5 shrink-0 text-brand-text" />
                 {item}
               </li>
             ))}
@@ -52,11 +49,7 @@ export default function InclusionsCard({
           <ul className="space-y-2.5 text-sm">
             {excluded.map((item) => (
               <li key={item} className="flex items-start gap-2.5">
-                <X
-                  size={16}
-                  className="mt-0.5 shrink-0 text-destructive"
-                  aria-hidden="true"
-                />
+                <Icon icon={X} className="mt-0.5 shrink-0 text-destructive" />
                 {item}
               </li>
             ))}
@@ -67,11 +60,7 @@ export default function InclusionsCard({
       <details className="group border-t">
         <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-medium focus-ring sm:px-6 [&::-webkit-details-marker]:hidden">
           Read Terms and Conditions
-          <ChevronDown
-            size={16}
-            className="transition-transform group-open:rotate-180"
-            aria-hidden="true"
-          />
+          <Icon icon={ChevronDown} className="transition-transform group-open:rotate-180" />
         </summary>
         <ul className="list-disc space-y-1.5 px-9 pb-5 text-xs leading-5 text-muted-foreground sm:px-10">
           {terms.map((t) => (

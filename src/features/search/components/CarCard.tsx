@@ -5,6 +5,7 @@ import { getInclusionLists } from "@/features/search/utils/inclusions";
 import { formatINR } from "@/shared/utils/format-currency";
 import { type Quote } from "@/features/search/utils/search";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 type CarCardProps = {
   quote: Quote;
@@ -48,11 +49,7 @@ export default function CarCard({ quote, href, tripType }: CarCardProps) {
           </span>
           <span className="chip bg-foreground text-background">
             {car.rating}
-            <Star
-              size={11}
-              className="fill-highlight text-highlight"
-              aria-label="rating"
-            />
+            <Icon icon={Star} size={11} label="rating" className="fill-highlight text-highlight" />
           </span>
         </div>
 
@@ -62,19 +59,11 @@ export default function CarCard({ quote, href, tripType }: CarCardProps) {
 
         <ul className="mt-4 space-y-2.5 text-sm">
           <li className="flex items-center gap-3">
-            <UserRound
-              size={18}
-              className="shrink-0 text-brand-text"
-              aria-hidden="true"
-            />
+            <Icon icon={UserRound} size="lg" className="shrink-0 text-brand-text" />
             Driver allowance included
           </li>
           <li className="flex items-center gap-3">
-            <Route
-              size={18}
-              className="shrink-0 text-brand-text"
-              aria-hidden="true"
-            />
+            <Icon icon={Route} size="lg" className="shrink-0 text-brand-text" />
             <span>
               <strong>{includedKm} kms</strong> included | Post limit:{" "}
               <strong>{formatINR(postLimitPerKm)}/km</strong>
@@ -85,11 +74,7 @@ export default function CarCard({ quote, href, tripType }: CarCardProps) {
         <details className="group mt-3">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-brand-text focus-ring [&::-webkit-details-marker]:hidden">
             Inclusions and Exclusions
-            <ChevronDown
-              size={14}
-              className="transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
+            <Icon icon={ChevronDown} size="sm" className="transition-transform group-open:rotate-180" />
           </summary>
 
           <div className="mt-3 grid gap-4 text-xs sm:grid-cols-2">
@@ -117,7 +102,7 @@ export default function CarCard({ quote, href, tripType }: CarCardProps) {
       <div className="flex flex-col items-start border-t pt-4 sm:col-span-2 lg:col-span-1 lg:items-end lg:border-t-0 lg:pt-0 lg:text-right">
         {discountPercent > 0 && listPrice && (
           <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-text">
-            <Tag size={14} aria-hidden="true" />
+            <Icon icon={Tag} size="sm" />
             {discountPercent}% OFF
             <s className="font-medium text-muted-foreground">
               {formatINR(listPrice)}

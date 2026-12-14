@@ -5,6 +5,7 @@ import { Quote, Star } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { initials } from "@/shared/utils/format-text";
 import { testimonialsData } from "./testimonialsData";
+import { Icon } from "@/components/icons";
 
 export default function Testimonials() {
   const [mounted, setMounted] = useState(false);
@@ -25,7 +26,7 @@ export default function Testimonials() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {testimonialsData.map(({ name, route, rating, quote }) => (
               <figure key={name} className="feature-card flex h-full flex-col">
-                <Quote size={26} strokeWidth={2.5} aria-hidden="true" />
+                <Icon icon={Quote} size={26} strokeWidth={2.5} />
 
                 <div
                   role="img"
@@ -33,10 +34,9 @@ export default function Testimonials() {
                   className="mt-3 flex gap-0.5"
                 >
                   {Array.from({ length: 5 }, (_, i) => (
-                    <Star
+                    <Icon
+                      icon={Star}
                       key={i}
-                      size={16}
-                      aria-hidden="true"
                       className={i < rating ? "fill-highlight" : ""}
                     />
                   ))}
@@ -134,17 +134,16 @@ function SwiperTestimonials() {
       {testimonialsData.map(({ name, route, rating, quote }) => (
         <SwiperSlide key={name} className="h-auto">
           <figure className="feature-card flex h-full flex-col">
-            <Quote size={26} strokeWidth={2.5} aria-hidden="true" />
+            <Icon icon={Quote} size={26} strokeWidth={2.5} />
             <div
               role="img"
               aria-label={`${rating} out of 5 stars`}
               className="mt-3 flex gap-0.5"
             >
               {Array.from({ length: 5 }, (_, i) => (
-                <Star
+                <Icon
+                  icon={Star}
                   key={i}
-                  size={16}
-                  aria-hidden="true"
                   className={i < rating ? "fill-highlight" : ""}
                 />
               ))}

@@ -8,6 +8,7 @@ import { formatPickup } from "@/features/trips/utils/trips";
 import { GST_RATE } from "@/config/addons";
 import { Button, ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";
+import { Icon } from "@/components/icons";
 
 export default function Invoice({ reference }: { reference: string }) {
   const { ready, booking: b, profile, paid, breakup } = useInvoice(reference);
@@ -38,7 +39,7 @@ export default function Invoice({ reference }: { reference: string }) {
     <div className="max-w-2xl">
       <div className="mb-4 flex items-center justify-between print:hidden">
         <h1 className="text-2xl font-extrabold tracking-tight">Invoice</h1>
-        <Button onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> Print / Save PDF</Button>
+        <Button onClick={() => window.print()}><Icon icon={Printer} /> Print / Save PDF</Button>
       </div>
 
       <article className="panel p-6 text-sm sm:p-8">

@@ -6,6 +6,7 @@ import { formatINR } from "@/shared/utils/format-currency";
 import { formatPickup, isOpen, needsPayment, statusChip, statusLabel, type TripStatus } from "@/features/trips/utils/trips";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
+import { Icon } from "@/components/icons";
 
 type Props = { booking: StoredBooking; status: TripStatus; onCancel?: () => void };
 
@@ -26,8 +27,8 @@ export default function TripCard({ booking: b, status, onCancel }: Props) {
       </h3>
 
       <dl className="mt-3 grid gap-2 text-sm text-body sm:grid-cols-2">
-        <div className="flex items-center gap-2"><Calendar size={15} className="text-subtle" aria-hidden="true" /><dt className="sr-only">Pickup</dt><dd>{formatPickup(b.pickupAt)}</dd></div>
-        <div className="flex items-center gap-2"><MapPin size={15} className="text-subtle" aria-hidden="true" /><dt className="sr-only">From</dt><dd>{b.pickupLocation}</dd></div>
+        <div className="flex items-center gap-2"><Icon icon={Calendar} size={15} className="text-subtle" /><dt className="sr-only">Pickup</dt><dd>{formatPickup(b.pickupAt)}</dd></div>
+        <div className="flex items-center gap-2"><Icon icon={MapPin} size={15} className="text-subtle" /><dt className="sr-only">From</dt><dd>{b.pickupLocation}</dd></div>
         <div><dt className="inline text-muted-foreground">Car: </dt><dd className="inline">{b.carName}</dd></div>
         <div><dt className="inline text-muted-foreground">Paid: </dt><dd className="inline">{formatINR(b.paidNow)} of {formatINR(b.total)}</dd></div>
       </dl>
@@ -63,12 +64,12 @@ export default function TripCard({ booking: b, status, onCancel }: Props) {
           <ButtonLink href={siteConfig.routes.booking}>Book again</ButtonLink>
         ) : (
           <ButtonLink href={`${siteConfig.routes.trackRide}?ref=${b.reference}`} variant={unpaid ? "outline" : "solid"}>
-            Track <ArrowRight size={15} aria-hidden="true" />
+            Track <Icon icon={ArrowRight} size={15} />
           </ButtonLink>
         )}
         {status !== "payment_expired" && (
           <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline">
-            <FileText size={15} aria-hidden="true" /> Invoice
+            <Icon icon={FileText} size={15} /> Invoice
           </ButtonLink>
         )}
         {onCancel && isOpen(status) && (

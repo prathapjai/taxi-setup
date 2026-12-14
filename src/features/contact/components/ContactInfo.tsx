@@ -1,17 +1,16 @@
 import { contactItems } from "./contactData";
+import { IconTile } from "@/components/icons";
 
 export default function ContactInfo() {
   return (
     <ul className="grid grid-cols-1 content-start gap-4 sm:grid-cols-2">
       {contactItems.map((item) => {
-        const { title, value, icon: Icon } = item;
+        const { title, value, icon } = item;
         const href = "href" in item ? item.href : undefined;
 
         const body = (
           <>
-            <div className="icon-tile icon-tile-soft">
-              <Icon size={20} aria-hidden="true" />
-            </div>
+            <IconTile icon={icon} />
             <h2 className="mt-4 text-sm font-semibold">{title}</h2>
             <p className="mt-1 break-words text-sm text-muted-foreground">
               {value}

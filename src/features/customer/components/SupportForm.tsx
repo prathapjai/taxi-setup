@@ -8,6 +8,7 @@ import { useProfile } from "@/shared/auth/profile";
 import { useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
 import { Button } from "@/components/common/Button";
 import { Select, TextArea, TextInput } from "@/components/form";
+import { Icon } from "@/components/icons";
 
 
 /** Sends a support request through the /api/contact route (same checks, same honeypot) via the contact feature. */
@@ -21,7 +22,7 @@ export default function SupportForm() {
   if (status === "sent")
     return (
       <section className="panel p-6 text-center" aria-live="polite">
-        <CircleCheck size={40} className="mx-auto text-brand-text" aria-hidden="true" />
+        <Icon icon={CircleCheck} size={40} className="mx-auto text-brand-text" />
         <h2 className="mt-3 text-lg font-bold">Request sent</h2>
         <p className="mt-1 text-sm text-muted-foreground">Our team will reply to your email soon.</p>
         <Button onClick={reset} variant="outline" className="mt-5">Send another request</Button>
@@ -53,7 +54,7 @@ export default function SupportForm() {
 
       <Button type="submit" disabled={status === "sending"} className="mt-5 disabled:opacity-70">
         {status === "sending" ? "Sending…" : "Send request"}
-        <Send size={16} aria-hidden="true" />
+        <Icon icon={Send} />
       </Button>
     </form>
   );

@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { faqData } from "./faqData";
+import { Icon } from "@/components/icons";
 
 // Helps Google show these questions as rich results.
 const faqJsonLd = {
@@ -24,11 +25,7 @@ export default function FaqSection() {
             <details key={question} className="faq-item">
               <summary className="faq-summary">
                 {question}
-                <ChevronDown
-                  size={16}
-                  className="faq-chevron"
-                  aria-hidden="true"
-                />
+                <Icon icon={ChevronDown} className="faq-chevron" />
               </summary>
               <p className="faq-answer">{answer}</p>
             </details>

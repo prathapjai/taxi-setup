@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 export default function CtaBanner() {
   return (
@@ -19,7 +20,7 @@ export default function CtaBanner() {
               variant="highlight" className="flex h-12 w-full items-center justify-center gap-2 px-6 sm:w-auto"
             >
               Book a Cab
-              <ArrowRight size={16} aria-hidden="true" />
+              <Icon icon={ArrowRight} />
             </ButtonLink>
 
             <ButtonLink
@@ -27,7 +28,7 @@ export default function CtaBanner() {
               variant="light" className="flex h-12 w-full items-center justify-center gap-2 px-6 sm:w-auto"
             >
               Explore Routes
-              <ChevronRight size={16} aria-hidden="true" />
+              <Icon icon={ChevronRight} />
             </ButtonLink>
           </div>
         </div>

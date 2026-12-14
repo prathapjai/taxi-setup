@@ -5,6 +5,7 @@ import Logo from "@/components/common/Logo";
 import { footerGroups, footerTrustItems } from "@/config/footer";
 import { siteConfig } from "@/config/site";
 import CopyrightYear from "./CopyrightYear";
+import { Icon } from "@/components/icons";
 
 export default function Footer() {
   const { phone } = siteConfig;
@@ -23,16 +24,15 @@ export default function Footer() {
             </p>
 
             <ul className="mt-4 space-y-2.5">
-              {footerTrustItems.map(({ label, Icon }) => (
+              {footerTrustItems.map(({ label, Icon: ItemIcon }) => (
                 <li
                   key={label}
                   className="flex items-center gap-2 text-sm text-body"
                 >
                   <Icon
-                    size={16}
+                    icon={ItemIcon}
                     strokeWidth={1.8}
                     className="shrink-0 text-brand-text"
-                    aria-hidden="true"
                   />
                   <span>{label}</span>
                 </li>
@@ -75,7 +75,7 @@ export default function Footer() {
             href={phone.href}
             className="link-muted inline-flex items-center gap-2 self-start text-xs sm:self-auto"
           >
-            <Phone size={14} aria-hidden="true" />
+            <Icon icon={Phone} size="sm" />
             <span>{phone.label}</span>
           </a>
         </div>

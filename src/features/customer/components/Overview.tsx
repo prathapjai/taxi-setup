@@ -7,6 +7,7 @@ import { siteConfig } from "@/config/site";
 import TripCard from "./TripCard";
 import { ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";
+import { Icon, IconTile } from "@/components/icons";
 
 const quick = [
   { href: "/customer/trips", label: "My Trips", icon: CarFront },
@@ -31,7 +32,7 @@ export default function Overview() {
         <h1 className="text-2xl font-extrabold tracking-tight">
           {profile.name ? `Welcome back, ${profile.name.split(" ")[0]}` : "Welcome back"}
         </h1>
-        <ButtonLink href={siteConfig.routes.booking}><Plus size={16} aria-hidden="true" /> Book a cab</ButtonLink>
+        <ButtonLink href={siteConfig.routes.booking}><Icon icon={Plus} /> Book a cab</ButtonLink>
       </div>
 
       {unpaid.length > 0 && (
@@ -64,9 +65,9 @@ export default function Overview() {
       </section>
 
       <nav aria-label="Quick links" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {quick.map(({ href, label, icon: Icon }) => (
+        {quick.map(({ href, label, icon: ItemIcon }) => (
           <Link key={href} href={href} className="panel flex flex-col items-center gap-2 p-4 text-sm font-semibold transition-colors hover:border-brand">
-            <span className="icon-tile icon-tile-soft"><Icon size={20} aria-hidden="true" /></span>
+            <IconTile icon={ItemIcon} />
             {label}
           </Link>
         ))}

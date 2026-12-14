@@ -1,5 +1,6 @@
 import SectionHeading from "@/components/common/SectionHeading";
 import { howItWorksSteps } from "./howItWorksData";
+import { IconTile } from "@/components/icons";
 
 export default function HowItWorks() {
   return (
@@ -12,12 +13,10 @@ export default function HowItWorks() {
         />
 
         <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {howItWorksSteps.map(({ title, description, icon: Icon }, index) => (
+          {howItWorksSteps.map(({ title, description, icon }, index) => (
             <li key={title} className="step-card">
               <div className="flex items-start justify-between">
-                <div className="icon-tile icon-tile-soft">
-                  <Icon size={20} aria-hidden="true" />
-                </div>
+                <IconTile icon={icon} />
                 <span className="step-number" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>

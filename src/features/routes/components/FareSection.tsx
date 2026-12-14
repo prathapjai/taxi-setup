@@ -2,6 +2,7 @@ import { Bus, Car, CarFront } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { formatINR } from "@/shared/utils/format-currency";
 import type { RouteCab, RoutePage } from "@/features/routes/utils/routes";
+import { Icon } from "@/components/icons";
 
 const icons = { sedan: Car, suv: CarFront, bus: Bus } as const;
 
@@ -16,11 +17,11 @@ export function FareCards({ page }: { page: RoutePage }) {
 
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {page.cabs.map((cab: RouteCab) => {
-            const Icon = icons[cab.icon];
+            const ItemIcon = icons[cab.icon];
             return (
               <li key={cab.id} className="flex flex-col overflow-hidden rounded-2xl bg-card text-card-foreground">
                 <div className="flex h-28 items-center justify-center bg-brand-light text-on-brand">
-                  <Icon size={64} strokeWidth={1.4} aria-hidden="true" />
+                  <Icon icon={ItemIcon} size={64} strokeWidth={1.4} />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-extrabold">{cab.label}</h3>

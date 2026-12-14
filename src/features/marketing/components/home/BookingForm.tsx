@@ -6,6 +6,7 @@ import { airports, tripTabs } from "@/config/booking";
 import { useSearchForm } from "@/features/search/hooks/use-search-form";
 import { DatePicker, Select, TextInput } from "@/components/form";
 import { Button } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
@@ -59,7 +60,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
         className="booking-tabs"
         onKeyDown={onTabKeyDown}
       >
-        {tripTabs.map(({ id, label, icon: Icon }) => (
+        {tripTabs.map(({ id, label, icon: ItemIcon }) => (
           <button
             key={id}
             id={`${uid}-tab-${id}`}
@@ -71,7 +72,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
             onClick={() => f.selectTab(id)}
             className="booking-tab"
           >
-            <Icon size={16} aria-hidden="true" />
+            <Icon icon={ItemIcon} />
             {label}
           </button>
         ))}
@@ -103,7 +104,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
                   aria-label="Swap pickup and drop"
                   className="swap-btn right-3 top-[80px] -translate-y-1/2 sm:left-1/2 sm:right-auto sm:top-12 sm:-translate-x-1/2"
                 >
-                  <ArrowLeftRight size={16} className="rotate-90 sm:rotate-0" aria-hidden="true" />
+                  <Icon icon={ArrowLeftRight} className="rotate-90 sm:rotate-0" />
                 </button>
 
                 <TextInput
@@ -177,7 +178,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
 
         <Button type="submit" variant="accent" size="cta" className="mt-6">
           Search Cabs
-          <ArrowRight size={18} aria-hidden="true" />
+          <Icon icon={ArrowRight} size="lg" />
         </Button>
 
         <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">

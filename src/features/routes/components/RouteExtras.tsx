@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import type { RoutePage } from "@/features/routes/utils/routes";
 import TripLink from "./TripLink";
 import { buttonClass } from "@/components/common/Button";
+import { Icon, IconTile } from "@/components/icons";
 
 /** Fill {from} / {to} / {airport} in the shared wording. */
 const fill = (text: string, page: RoutePage) =>
@@ -27,11 +28,9 @@ export function Customise({ page }: { page: RoutePage }) {
         />
 
         <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {customiseOptions.map(({ title, text, icon: Icon }) => (
+          {customiseOptions.map(({ title, text, icon: ItemIcon }) => (
             <li key={title} className="flex gap-4 rounded-xl bg-surface-dark-foreground/10 p-5">
-              <span className="icon-tile icon-tile-brand size-10">
-                <Icon size={20} aria-hidden="true" />
-              </span>
+              <IconTile icon={ItemIcon} tone="brand" size="sm" />
               <div>
                 <h3 className="font-bold">{title}</h3>
                 <p className="mt-1 text-sm leading-6 text-surface-dark-foreground/75">{fill(text, page)}</p>
@@ -68,16 +67,14 @@ export function WhyUs({ page }: { page: RoutePage }) {
             GoCabxi app for iOS and Android.
           </p>
           <TripLink trip="one-way" className={buttonClass({ variant: "accent", className: "mt-6 h-11 px-6" })}>
-            Check fares <ArrowRight size={16} aria-hidden="true" />
+            Check fares <Icon icon={ArrowRight} />
           </TripLink>
         </div>
 
         <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-          {whyUs.map(({ title, text, icon: Icon }) => (
+          {whyUs.map(({ title, text, icon: ItemIcon }) => (
             <li key={title} className="flex gap-3">
-              <span className="icon-tile icon-tile-soft size-10">
-                <Icon size={20} aria-hidden="true" />
-              </span>
+              <IconTile icon={ItemIcon} size="sm" />
               <div>
                 <h3 className="font-bold">{title}</h3>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">{text}</p>
@@ -95,11 +92,9 @@ export function Perks({ page }: { page: RoutePage }) {
   return (
     <section className="section bg-muted">
       <div className="site-container grid gap-8 md:grid-cols-3">
-        {perks.map(({ title, text, icon: Icon }) => (
+        {perks.map(({ title, text, icon: ItemIcon }) => (
           <div key={title}>
-            <span className="icon-tile icon-tile-brand size-14 rounded-xl">
-              <Icon size={24} aria-hidden="true" />
-            </span>
+            <IconTile icon={ItemIcon} tone="brand" size="lg" iconSize="2xl" className="rounded-xl" />
             <h3 className="mt-5 text-xl font-extrabold">{title}</h3>
             <p className="mt-2 text-sm leading-6 text-body">{fill(text, page)}</p>
           </div>
@@ -120,9 +115,7 @@ export function OtherServices({ page }: { page: RoutePage }) {
         <ul className="grid gap-5 md:grid-cols-3">
           {otherServices.map((s) => (
             <li key={s.title} className="flex flex-col rounded-2xl bg-card p-6 text-card-foreground">
-              <span className="icon-tile icon-tile-brand">
-                <s.icon size={20} aria-hidden="true" />
-              </span>
+              <IconTile icon={s.icon} tone="brand" />
               <h3 className="mt-4 text-lg font-extrabold">{fill(s.title, page)}</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-body">{fill(s.text, page)}</p>
               {"trip" in s && s.trip ? (

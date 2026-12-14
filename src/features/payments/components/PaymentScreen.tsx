@@ -10,6 +10,7 @@ import { formatPickup } from "@/features/trips/utils/trips";
 import DemoGateway from "./DemoGateway";
 import { ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";
+import { Icon } from "@/components/icons";
 
 export default function PaymentScreen({ reference }: { reference: string }) {
   const pay = useDemoPayment(reference);
@@ -61,7 +62,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
   if (status === "paid")
     return (
       <section className="panel p-6 text-center sm:p-8" aria-live="polite">
-        <CircleCheck size={48} className="mx-auto text-brand-text" aria-hidden="true" />
+        <Icon icon={CircleCheck} size="4xl" className="mx-auto text-brand-text" />
         <h1 className="mt-4 text-2xl font-extrabold">Payment successful</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Booking <strong className="font-mono text-foreground">{b.reference}</strong> is confirmed.
@@ -72,7 +73,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
           <p className="font-semibold text-brand-text">Finding your service provider...</p>
           <p className="mt-1 text-sm text-body">We’ll show your driver and vehicle as soon as a provider accepts.</p>
           <p className="mt-3 flex items-center gap-2 text-sm">
-            <UserRound size={16} className="text-subtle" aria-hidden="true" />
+            <Icon icon={UserRound} className="text-subtle" />
             Driver &amp; vehicle: <strong>Not assigned</strong>
           </p>
         </div>
@@ -83,7 +84,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <ButtonLink href={`/track-ride?ref=${b.reference}`}>Track booking</ButtonLink>
           <ButtonLink href="/customer/trips" variant="outline">My Trips</ButtonLink>
-          <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline"><FileText size={15} aria-hidden="true" /> Receipt</ButtonLink>
+          <ButtonLink href={`/customer/invoice/${b.reference}`} variant="outline"><Icon icon={FileText} size={15} /> Receipt</ButtonLink>
         </div>
       </section>
     );
@@ -94,7 +95,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
     <section className="panel p-6 sm:p-8">
       {failed ? (
         <div role="alert" className="mb-5 flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-          <CircleX size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <Icon icon={CircleX} size="xl" className="mt-0.5 shrink-0" />
           <div>
             <p className="font-semibold">Payment failed</p>
             <p>Your payment didn’t go through. Your booking is saved, so you can try again.</p>

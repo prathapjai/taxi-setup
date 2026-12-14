@@ -6,6 +6,7 @@ import { CircleCheck, Send } from "lucide-react";
 import { useContactForm } from "@/features/contact";
 import { Button } from "@/components/common/Button";
 import { TextArea, TextInput } from "@/components/form";
+import { Icon } from "@/components/icons";
 
 export default function ContactForm() {
   const uid = useId();
@@ -15,11 +16,7 @@ export default function ContactForm() {
   if (status === "sent") {
     return (
       <section className="panel p-6 text-center sm:p-8" aria-live="polite">
-        <CircleCheck
-          size={44}
-          className="mx-auto text-brand-text"
-          aria-hidden="true"
-        />
+        <Icon icon={CircleCheck} size={44} className="mx-auto text-brand-text" />
         <h2 className="mt-4 text-lg font-bold">Message sent</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Thanks for reaching out. Our team will get back to you soon.
@@ -73,7 +70,7 @@ export default function ContactForm() {
         className="mt-6 h-11 disabled:opacity-70"
       >
         {status === "sending" ? "Sending…" : "Send message"}
-        <Send size={16} aria-hidden="true" />
+        <Icon icon={Send} />
       </Button>
     </form>
   );

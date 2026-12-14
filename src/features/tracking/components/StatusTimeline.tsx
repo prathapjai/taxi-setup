@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { trackingSteps } from "@/features/tracking/utils/tracking";
+import { Icon } from "@/components/icons";
 
 /** The spec's 7-step status chain. `current` = index of the active step (-1 = none yet). Used by Track and Trip details. */
 export default function StatusTimeline({ current }: { current: number }) {
@@ -34,7 +35,7 @@ export default function StatusTimeline({ current }: { current: number }) {
                       : "bg-muted text-muted-foreground"
                 }`}
               >
-                {done ? <Check size={16} aria-hidden="true" /> : i + 1}
+                {done ? <Icon icon={Check} /> : i + 1}
               </span>
 
               <div className={done || active ? "" : "text-muted-foreground"}>

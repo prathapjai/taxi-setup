@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import { aboutParagraphs, aboutStats } from "./aboutData";
+import { Icon } from "@/components/icons";
 
 /** Intro paragraphs + the four headline numbers. */
 export default function AboutContent() {
@@ -18,7 +19,7 @@ export default function AboutContent() {
           <li key={label} className="panel px-4 py-5 text-center">
             <p className="flex items-center justify-center gap-1 text-2xl font-extrabold">
               {value}
-              {star && <Star size={18} className="fill-current" aria-label="stars" />}
+              {star && <Icon icon={Star} size="lg" label="stars" className="fill-current" />}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{label}</p>
           </li>

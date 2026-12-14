@@ -3,6 +3,7 @@
 import { ShieldCheck } from "lucide-react";
 import { formatINR } from "@/shared/utils/format-currency";
 import { Button } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 type Props = {
   amount: number;
@@ -26,7 +27,7 @@ export default function DemoGateway({ amount, retry, onSuccess, onFailure }: Pro
   return (
     <div className="rounded-xl border border-dashed border-input bg-muted p-4">
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        <ShieldCheck size={14} aria-hidden="true" /> Demo payment gateway · no money is charged
+        <Icon icon={ShieldCheck} size="sm" /> Demo payment gateway · no money is charged
       </p>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row">
         <Button onClick={onSuccess} size="cta" className="sm:flex-1">

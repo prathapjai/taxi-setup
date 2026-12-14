@@ -1,5 +1,6 @@
 import { UserRound } from "lucide-react";
 import type { StoredBooking } from "@/features/trips/utils/bookings";
+import { Icon } from "@/components/icons";
 
 /**
  * Vendor-led rule: with no `driver` this always says "Not assigned".
@@ -13,7 +14,7 @@ export default function DriverCard({ driver }: { driver?: StoredBooking["driver"
       </h2>
       <div className="mt-4 flex items-center gap-4">
         <span className="avatar size-12" aria-hidden="true">
-          <UserRound size={22} />
+          <Icon icon={UserRound} size={22} />
         </span>
         {driver ? (
           <div className="text-sm">

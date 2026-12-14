@@ -9,6 +9,7 @@ import { errorMessage } from "@/shared/api/api-error";
 import { usePayBooking } from "../hooks/use-pay-booking";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
+import { Icon } from "@/components/icons";
 
 /** Pay for a booking; the steps are in usePayBooking. */
 export default function PaymentPanel({ reference }: { reference: string }) {
@@ -21,7 +22,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
   if (paid)
     return (
       <section className="panel p-6 text-center sm:p-8" aria-live="polite">
-        <CircleCheck size={48} className="mx-auto text-brand-text" aria-hidden="true" />
+        <Icon icon={CircleCheck} size="4xl" className="mx-auto text-brand-text" />
         <h1 className="mt-4 text-2xl font-extrabold">{statusText(b.status)}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Booking <strong className="font-mono text-foreground">{b.reference ?? reference}</strong>

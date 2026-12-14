@@ -6,6 +6,7 @@ import AccountLink from "./AccountLink";
 import MobileMenu from "./MobileMenu";
 import NavLinks from "./NavLinks";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 export default function Header() {
   const { phone, routes } = siteConfig;
@@ -35,12 +36,12 @@ export default function Header() {
             href={phone.href}
             className="link-muted flex items-center gap-2 whitespace-nowrap text-sm"
           >
-            <Phone size={16} aria-hidden="true" />
+            <Icon icon={Phone} />
             {phone.label}
           </a>
 
           <ButtonLink href={routes.trackRide} variant="outline">
-            <MapPin size={16} aria-hidden="true" />
+            <Icon icon={MapPin} />
             Track Ride
           </ButtonLink>
         </div>

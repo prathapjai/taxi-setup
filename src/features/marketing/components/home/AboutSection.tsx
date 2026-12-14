@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 export default function AboutSection() {
   return (
@@ -33,7 +34,7 @@ export default function AboutSection() {
 
           <ButtonLink href="/#" className="mt-6 h-11">
             Read more about us
-            <ArrowRight size={16} aria-hidden="true" />
+            <Icon icon={ArrowRight} />
           </ButtonLink>
         </div>
       </div>

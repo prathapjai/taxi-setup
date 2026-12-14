@@ -2,6 +2,7 @@ import { CircleCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { formatINR } from "@/shared/utils/format-currency";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 type BookingSuccessProps = {
   reference: string;
@@ -24,11 +25,7 @@ export default function BookingSuccess({
       className="panel mx-auto max-w-xl p-8 text-center"
       aria-live="polite"
     >
-      <CircleCheck
-        size={48}
-        className="mx-auto text-brand-text"
-        aria-hidden="true"
-      />
+      <Icon icon={CircleCheck} size="4xl" className="mx-auto text-brand-text" />
       <h1 className="mt-4 text-2xl font-extrabold">Booking request received</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Booking reference{" "}

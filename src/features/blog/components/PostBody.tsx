@@ -3,6 +3,7 @@ import { ArrowRight, Lightbulb } from "lucide-react";
 import type { PostBlock } from "@/content/blog";
 import { slugify } from "@/features/blog/utils/blog";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 /** Turns the `body` list of a post into styled article content. */
 export default function PostBody({ blocks }: { blocks: PostBlock[] }) {
@@ -49,7 +50,7 @@ export default function PostBody({ blocks }: { blocks: PostBlock[] }) {
           case "tip":
             return (
               <aside key={i} className="mt-8 flex gap-3 rounded-xl bg-brand-light p-5 text-sm leading-6">
-                <Lightbulb size={20} className="mt-0.5 shrink-0 text-brand-text" aria-hidden="true" />
+                <Icon icon={Lightbulb} size="xl" className="mt-0.5 shrink-0 text-brand-text" />
                 <p>
                   {block.title && <strong className="block text-brand-text">{block.title}</strong>}
                   {block.text}
@@ -130,7 +131,7 @@ export default function PostBody({ blocks }: { blocks: PostBlock[] }) {
               <div key={i} className="mt-8 flex justify-center">
                 <ButtonLink href={block.href} variant="accent" className="h-12 px-6">
                   {block.label}
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <Icon icon={ArrowRight} />
                 </ButtonLink>
               </div>
             );

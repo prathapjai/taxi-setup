@@ -9,6 +9,7 @@ import { siteConfig } from "@/config/site";
 import AccountLink from "./AccountLink";
 import NavLinks from "./NavLinks";
 import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 export default function MobileMenu() {
   const pathname = usePathname();
@@ -46,7 +47,7 @@ export default function MobileMenu() {
         aria-controls="mobile-navigation"
         className="icon-btn"
       >
-        <Menu size={25} aria-hidden="true" />
+        <Icon icon={Menu} size={25} />
       </button>
 
       {isOpen && (
@@ -73,7 +74,7 @@ export default function MobileMenu() {
                 aria-label="Close navigation menu"
                 className="icon-btn"
               >
-                <X size={23} aria-hidden="true" />
+                <Icon icon={X} size={23} />
               </button>
             </div>
 
@@ -100,7 +101,7 @@ export default function MobileMenu() {
                 onClick={close}
                 className="h-11 w-full"
               >
-                <MapPin size={16} aria-hidden="true" />
+                <Icon icon={MapPin} />
                 Track Ride
               </ButtonLink>
 
@@ -108,7 +109,7 @@ export default function MobileMenu() {
                 href={phone.href}
                 className="link-muted mt-3 flex items-center justify-center gap-2 py-2 text-sm"
               >
-                <Phone size={15} aria-hidden="true" />
+                <Icon icon={Phone} size={15} />
                 {phone.label}
               </a>
             </div>

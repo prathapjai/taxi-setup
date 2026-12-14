@@ -7,6 +7,7 @@ import {
   postUrl,
 } from "@/features/blog/utils/blog";
 import { Button } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 function SideHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -44,7 +45,7 @@ export default function BlogSidebar() {
             type="submit"
             variant="accent" size="none" className="h-11 rounded-lg px-4 text-sm"
           >
-            <Search size={16} aria-hidden="true" />
+            <Icon icon={Search} />
             Search
           </Button>
         </form>

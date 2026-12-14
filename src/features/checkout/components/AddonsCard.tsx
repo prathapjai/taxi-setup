@@ -5,6 +5,7 @@ import { addons } from "@/config/addons";
 import { addonCost } from "@/features/checkout/utils/booking";
 import { formatINR } from "@/shared/utils/format-currency";
 import { Chip } from "@/components/common/Chip";
+import { Icon } from "@/components/icons";
 
 type AddonsCardProps = {
   selected: string[];
@@ -24,7 +25,7 @@ export default function AddonsCard({
           id="addons-heading"
           className="flex items-center gap-2 text-xl font-extrabold text-brand-text"
         >
-          <Sparkles size={20} aria-hidden="true" />
+          <Icon icon={Sparkles} size="xl" />
           Personalize Your Journey
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">

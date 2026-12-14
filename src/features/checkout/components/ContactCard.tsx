@@ -5,6 +5,7 @@ import { Mail, MapPin, Plus, User, Users } from "lucide-react";
 import { countryCodes } from "@/config/addons";
 import type { ContactValues } from "@/features/checkout/utils/booking";
 import { Select, TextArea, TextInput, digitsOnly, type ControlProps } from "@/components/form";
+import { Icon } from "@/components/icons";
 
 type ContactCardProps = {
   /** The checkout form's control (useCheckout). */
@@ -65,11 +66,11 @@ export default function ContactCard({
 
         <div className="flex flex-wrap items-end gap-3">
           <button type="button" onClick={onToggleAlt} aria-expanded={showAlt} className="chip chip-soft h-12 px-4 focus-ring">
-            <Plus size={14} aria-hidden="true" />
+            <Icon icon={Plus} size="sm" />
             Alternate email
           </button>
           <button type="button" onClick={onToggleGst} aria-expanded={showGst} className="chip chip-soft h-12 px-4 focus-ring">
-            <Plus size={14} aria-hidden="true" />
+            <Icon icon={Plus} size="sm" />
             Add GST
           </button>
         </div>

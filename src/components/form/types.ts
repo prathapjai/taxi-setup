@@ -1,5 +1,5 @@
 // Props every react-hook-form input shares.
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/components/icons";
 import type { ReactNode } from "react";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
@@ -16,7 +16,7 @@ export type ControlProps<T extends FieldValues> = {
   hideLabel?: boolean;
   required?: boolean;
   hint?: ReactNode;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   iconClassName?: string;
   /** Shown instead of the field's own validation message (e.g. an error from the server). */
   error?: string;

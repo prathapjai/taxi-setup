@@ -2,6 +2,7 @@ import Image from "next/image";
 import { CarFront } from "lucide-react";
 import { getCategoryName } from "@/features/blog/utils/blog";
 import type { Post } from "@/content/blog";
+import { Icon } from "@/components/icons";
 
 export default function PostCover({
   post,
@@ -52,7 +53,7 @@ export default function PostCover({
         </>
       ) : (
         <>
-          <CarFront size={34} aria-hidden="true" />
+          <Icon icon={CarFront} size={34} />
           <p className="mt-3 text-xl font-extrabold">
             {getCategoryName(post.category)}
           </p>
