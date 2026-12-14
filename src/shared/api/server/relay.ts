@@ -1,10 +1,10 @@
 // shared/api/server/relay.ts: small helpers every API route uses.
 // Rule: the browser only ever sees a short, safe message. Details go to the server log.
 // SERVER ONLY.
-import { hasSession, type Scope } from "@/lib/auth/session";
+import { hasSession, type Scope } from "@/shared/auth/session";
 import { APP_CONFIG } from "@/config/app.config";
 import { defaultMessage } from "../api-error";
-import { isObj, type Json } from "@/lib/utils/pick";
+import { isObj, type Json } from "@/shared/utils/pick";
 
 export const GENERIC = "Something went wrong. Please try again.";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { LoadStatus } from "@/types/common.types";
+import type { LoadStatus } from "@/shared/types/common.types";
 import { cityQueries } from "../api/cities.queries";
 import type { City } from "../types/city.types";
 

@@ -1,8 +1,11 @@
-// features/admin/rows.ts: turns whatever list the API returns into table rows.
+// features/admin/utils/rows.ts: turns whatever list the API returns into table rows.
 // The API docs do not show list shapes, so this accepts a plain array OR an object that
 // holds the array under a common name (items, data, results, rows).
 // Pure code, no React.
-import { isObj } from "@/lib/utils/pick";
+import { isObj } from "@/shared/utils/pick";
+import { cell, isScalar } from "@/shared/utils/format-value";
+
+export { cell };
 
 
 export type Row = Record<string, unknown>;
@@ -19,8 +22,6 @@ export function extractRows(data: unknown): Row[] {
   return [];
 }
 
-const isScalar = (v: unknown) => v === null || ["string", "number", "boolean"].includes(typeof v);
-
 /** Columns to show: the preferred ones that exist, then other simple fields, up to `max`. */
 export function pickColumns(rows: Row[], preferred: string[], max = 7): string[] {
   if (rows.length === 0) return [];
@@ -34,19 +35,6 @@ export function pickColumns(rows: Row[], preferred: string[], max = 7): string[]
     if (rows.every((r) => isScalar(r[k]) || r[k] === undefined)) columns.push(k);
   }
   return columns.slice(0, max);
-}
-
-/** One value as text for a table cell. */
-export function cell(v: unknown): string {
-  if (v === null || v === undefined || v === "") return "-";
-  if (typeof v === "boolean") return v ? "Yes" : "No";
-  if (typeof v === "number" || typeof v === "string") return String(v);
-  if (Array.isArray(v)) return v.length ? v.map((x) => (isScalar(x) ? String(x) : cell(x))).join(", ") : "-";
-  if (isObj(v)) {
-    for (const k of ["name", "label", "reference", "title", "id"]) if (typeof v[k] === "string") return v[k] as string;
-    return JSON.stringify(v).slice(0, 60);
-  }
-  return String(v);
 }
 
 export function countBy(rows: Row[], key: string): Record<string, number> {

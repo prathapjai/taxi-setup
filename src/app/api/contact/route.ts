@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { validateContactMessage } from "@/lib/contact";
+import { validateContactMessage } from "@/features/contact/utils/contact";
 
 /**
  * Receives the contact form. The browser already validated the fields, but the

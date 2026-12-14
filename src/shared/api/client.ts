@@ -15,7 +15,7 @@ import type {
   QueryParams,
   RequestOptions,
   UploadOptions,
-} from "@/types/api.types";
+} from "@/shared/types/api.types";
 import { ApiError, defaultMessage, messageFromBody } from "./api-error";
 
 /** "bookings" + { filter: "upcoming" } -> "bookings?filter=upcoming". Empty values are left out. */

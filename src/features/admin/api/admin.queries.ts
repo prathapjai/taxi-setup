@@ -1,6 +1,6 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
-import type { QueryParams } from "@/types/api.types";
+import type { QueryParams } from "@/shared/types/api.types";
 import { adminGet, adminLogin, adminPatch, adminPost } from "./admin.service";
 
 export type AdminSaveInput = { method: "POST" | "PATCH"; path: string; body: unknown };

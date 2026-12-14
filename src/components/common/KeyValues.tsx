@@ -1,5 +1,5 @@
-import { cell } from "@/features/admin/utils/rows";
-import { labelFromKey } from "@/lib/utils/format-text";
+import { cell } from "@/shared/utils/format-value";
+import { labelFromKey } from "@/shared/utils/format-text";
 
 /** Shows one record as "Label: value" lines. Nested objects/lists are shown as text. */
 export function KeyValues({ data }: { data: unknown }) {

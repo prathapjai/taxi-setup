@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { routeFacts } from "@/content/routes";
-import { buildRoutePage, routeUrl } from "@/lib/routes";
-import { formatINR } from "@/lib/utils/format-currency";
+import { buildRoutePage, routeUrl } from "@/features/routes/utils/routes";
+import { formatINR } from "@/shared/utils/format-currency";
 
 export const metadata: Metadata = {
   title: "Popular Cab Routes | GoCabxi",

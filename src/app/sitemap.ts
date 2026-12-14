@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { categories } from "@/content/blog";
 import { routeFacts } from "@/content/routes";
-import { categoryUrl, getAllPosts, postUrl } from "@/lib/blog";
-import { routeUrl } from "@/lib/routes";
+import { categoryUrl, getAllPosts, postUrl } from "@/features/blog/utils/blog";
+import { routeUrl } from "@/features/routes/utils/routes";
 
 /**
  * The machine-readable sitemap Google reads at /sitemap.xml.

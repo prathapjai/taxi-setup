@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { LOGIN_PATHS } from "@/config/auth";
-import { useAuthStatus, type AuthScope } from "@/lib/auth/token-store";
+import { useAuthStatus, type AuthScope } from "@/shared/auth/token-store";
 
 type Props = {
   children: ReactNode;

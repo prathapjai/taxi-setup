@@ -3,14 +3,14 @@
 // The old demo-fare version is kept at /search-demo.
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import BenefitsBar from "@/components/search/BenefitsBar";
+import BenefitsBar from "@/features/search/components/BenefitsBar";
 import LiveCarCard from "@/features/quotes/components/LiveCarCard";
-import SearchHeader from "@/components/search/SearchHeader";
+import SearchHeader from "@/features/search/components/SearchHeader";
 import { fetchCities } from "@/features/cities/api/cities.server";
 import { requestQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId } from "@/features/quotes/utils/read-options";
 import { buildQuoteRequest } from "@/features/quotes/utils/build-quote-request";
-import { parseSearch, type RawParams } from "@/lib/search";
+import { parseSearch, type RawParams } from "@/features/search/utils/search";
 import { ButtonLink } from "@/components/common/Button";
 
 export const metadata: Metadata = { title: "Select Car | GoCabxi", robots: { index: false } };

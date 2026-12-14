@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import TripDetails from "@/components/customer/TripDetails";
+import TripDetails from "@/features/customer/components/TripDetails";
 
 type PageProps = { params: Promise<{ reference: string }> };
 

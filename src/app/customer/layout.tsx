@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CustomerShell from "@/components/customer/CustomerShell";
+import CustomerShell from "@/features/customer/components/CustomerShell";
 
 export const metadata: Metadata = {
   title: "My account | GoCabxi",

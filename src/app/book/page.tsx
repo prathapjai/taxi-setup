@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import BookForm from "@/features/bookings/components/PassengerForm";
 import { fetchQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId, rupees } from "@/features/quotes/utils/read-options";
-import { firstParam } from "@/lib/utils/search-params";
+import { firstParam } from "@/shared/utils/search-params";
 import RequireAuth from "@/features/auth/components/RequireAuth";
 import { ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";

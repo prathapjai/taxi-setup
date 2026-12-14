@@ -1,5 +1,5 @@
 // Shown while a request is running (guideline: every data screen needs a loading state).
-import { cn } from "@/lib/utils/cn";
+import { cn } from "@/shared/utils/cn";
 
 /** A grey pulsing card. `height` is a Tailwind height class, e.g. "h-64". */
 export default function LoadingState({ height = "h-40", className }: { height?: string; className?: string }) {

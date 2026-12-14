@@ -4,7 +4,7 @@
 import { cookies } from "next/headers";
 import { SESSION_COOKIES } from "@/config/auth";
 import { GOCABXI_API } from "@/shared/endpoints";
-import { clearSession, pickTokens, setSession, type Scope } from "@/lib/auth/session";
+import { clearSession, pickTokens, setSession, type Scope } from "@/shared/auth/session";
 
 type Options = {
   /** false for public calls (login, cities, quotes): no token is sent and no refresh is tried. */

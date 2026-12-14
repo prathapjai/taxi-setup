@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Notifications from "@/components/customer/Notifications";
-import PageHeading from "@/components/customer/PageHeading";
+import Notifications from "@/features/customer/components/Notifications";
+import PageHeading from "@/features/customer/components/PageHeading";
 
 export const metadata: Metadata = { title: "Notifications | GoCabxi" };
 

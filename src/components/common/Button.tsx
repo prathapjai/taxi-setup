@@ -6,7 +6,7 @@
 //   <ButtonLink href="/#booking">Search again</ButtonLink>    a link that looks like a button
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils/cn";
+import { cn } from "@/shared/utils/cn";
 
 export type ButtonVariant = "solid" | "outline" | "danger" | "accent" | "highlight" | "light";
 /** pill = compact rounded button; cta = full-width main action; none = only the colours (size it with className). */

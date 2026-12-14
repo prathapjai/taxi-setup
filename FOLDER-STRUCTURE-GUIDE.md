@@ -5,7 +5,7 @@ Built from `FRONTEND DEVELOPMENT ENGINEERING GUIDELINES`. Read this first.
 ## 1. Honest status
 - Folder structure, code, and logic tests (apiClient + services: 55 checks) are done.
 - NOT yet run: `npm install`, `next build`, the live API, or a browser. Run the steps in section 6 and send me any error text.
-- The API docs show request shapes only, so response field names are read with tolerant readers (`src/lib/utils/pick.ts`). If a screen shows "-", send me the raw JSON and I will pin the names.
+- The API docs show request shapes only, so response field names are read with tolerant readers (`src/shared/utils/pick.ts`). If a screen shows "-", send me the raw JSON and I will pin the names.
 - `/search` shows fares only after a pricing rule exists (Admin > Pricing).
 
 ## 2. The one rule
@@ -21,7 +21,7 @@ The browser calls it **directly**; this repo is moving away from its own `/api` 
               -> https://api.gocabxi.com/api/v1/...            (paths in shared/endpoints -> GOCABXI_API)
 
 **Done so far: auth.** Customer OTP login (request, verify), `me`, logout and token refresh, and the admin password
-login, all call the API directly. The tokens are kept in the browser (`lib/auth/token-store.ts`, localStorage key
+login, all call the API directly. The tokens are kept in the browser (`shared/auth/token-store.ts`, localStorage key
 `gocabxi:tokens`), one pair for the customer and one for the admin. Pages that need a login wrap their content in
 `<RequireAuth>` (`features/auth/components/RequireAuth.tsx`).
 
@@ -38,41 +38,58 @@ TanStack Query rules:
 - **Refreshing after a change**: a mutation lists the keys it makes stale in `meta: { invalidates: [...] }`.
   One handler in `shared/api/query-client.ts` refreshes them; `mutateAsync` waits until the fresh data has loaded.
 - **Errors**: `error` is typed as `ApiError` everywhere. Lists retry only network and 5xx errors; mutations never retry.
-- **Logout** removes the customer's cached data (`lib/auth`), so a shared device never shows the previous person's trips.
+- **Logout** removes the customer's cached data (`shared/auth`), so a shared device never shows the previous person's trips.
 
 ## 3. Folder tree (src/)
 
-    app/            routes only (thin pages) + app/api route handlers
-    components/     shared UI: common/ (Button, Chip, Panel, Field, FormError, Loading, Error, Empty, StatusBadge, PageHeader, KeyValues; see common/README.md), layout/, ui/, home/, ...
-    features/<x>/   every feature has the same shape:
+    app/            routes only: thin pages that render a feature's components + app/api route handlers
+    features/<x>/   everything for one business area. Same shape everywhere, folders only when needed:
       api/          <x>.service.ts (browser)  <x>.server.ts (server pages)  <x>.queries.ts   (paths come from shared/endpoints)
-      hooks/        thin useQuery / useMutation wrappers
-      components/  types/  schemas/  utils/   (as needed)
-      index.ts      the feature's public exports
+      hooks/        useQuery / useMutation wrappers and other React hooks of this feature
+      components/   the feature's UI
+      utils/        the feature's logic and data helpers (no React)
+      types/  schemas/  data/  server/
+      index.ts      public exports (API-backed features)
     features/
+      auth/         OTP send/verify mutations, `me` query, resend timer, LoginForm, RequireAuth
+      admin/        resource query + save/action/login mutations, schemas (form specs), server/allowlist, components
       cities/       list query (long staleTime) + server fetch for /search
       quotes/       server only: api/quotes.server.ts, utils (build request, read options), components/LiveCarCard
-      auth/         OTP send/verify mutations, `me` query, resend timer, LoginForm
-      bookings/     list/detail queries (select -> LiveBooking), create (Idempotency-Key) and cancel mutations, components
-      payments/     start/verify mutations (verify refreshes bookings), utils/razorpay, components/PaymentPanel
-      contact/      send mutation used by the contact and support forms
-      admin/        resource query + save/action/login mutations, schemas (form specs), server/allowlist, components
-    hooks/          use-debounce
-    shared/         code every feature uses for talking to the API
+      bookings/     API bookings: list/detail queries, create (Idempotency-Key) and cancel mutations, components
+      payments/     start/verify mutations, utils/razorpay, components (PaymentPanel; demo PaymentScreen, DemoGateway)
+      contact/      send mutation, utils/contact (validation), components (ContactForm, ContactInfo)
+      checkout/     the /booking page: components (CheckoutForm, ContactCard, MobileOtp...), utils (booking, otp), hooks/use-otp
+      search/       the /search page: components (CarCard, SearchHeader, BenefitsBar), utils (search, inclusions)
+      trips/        trips saved in this browser (demo): utils (bookings, trips), hooks/use-stored-bookings
+      customer/     the /customer account area: components (Overview, TripsList, TripDetails, Invoice, ProfileForm...)
+      tracking/     /track-ride: components (TrackForm, StatusTimeline, DriverCard), utils/tracking
+      routes/       city-to-city route pages: components (RouteHero, FareSection...), utils/routes
+      blog/         components (PostListing, PostBody...), utils/blog (reads content/posts)
+      marketing/    static sections: components/{home,about,legal,sitemap}
+    components/     UI shared by every feature, no business logic
+      common/       Button, Chip, Panel, Field, FormError, Loading/Error/EmptyState, StatusBadge, PageHeader, KeyValues...
+                    (see components/common/README.md)
+      ui/           shadcn primitives
+      layout/       Header, Footer, MobileMenu, NavLinks
+      providers/    TripProvider (one-way / round-trip choice shared by header, home form and route pages)
+    shared/         non-UI code every feature uses
       api/          gocabxi-client.ts (direct API: gocabxi.get/post/put/patch/delete/upload), client.ts (old /api routes: api.*),
                     api-error.ts, query-client.ts, query-keys.ts
         server/     server-client.ts, relay.ts (server only; for the old /api routes until they are removed)
       endpoints/    gocabxi.ts (GOCABXI_API: direct API paths), app-routes.ts (API_ROUTES: old /api routes), index.ts
-    lib/
-      auth/         session (cookies), index (client session helpers)
-      utils/        shared helpers, one file per topic: format-currency (rupees, formatINR), format-date (dates, times,
+      auth/         token-store (API tokens), end-session, tokens, session (cookies), index (demo session), profile
+      utils/        helpers, one file per topic: format-currency (rupees, formatINR), format-date (dates, times,
                     toLocalISO), format-text (initials, humanize, labelFromKey), local-store (localStorage + events),
                     pick (isObj, str, num, reading API objects), search-params (firstParam), cn. Check here before writing a helper.
+      hooks/        use-debounce
+      types/        api.types.ts, common.types.ts
     config/         every constant, one file per topic: app.config (timeouts), auth (cookies,
                     OTP), validation (patterns), statuses, storage keys, env, site. See src/config/README.md
-    types/          api.types.ts, common.types.ts
+    content/        blog posts
 
-Each feature has an `index.ts`; import from the feature, e.g. `import { useAdminQuery } from "@/features/admin"`.
+Dependency rule: `app` -> `features` -> `components` / `shared` / `config`. `components/` and `shared/` never import from
+`features/`. A feature may use another feature's files (e.g. checkout uses trips), but never the other way round in a cycle.
+API-backed features have an `index.ts`; import from it, e.g. `import { useAdminQuery } from "@/features/admin"`.
 
 ## 4. Error handling (guideline error table)
 `ApiError` carries `status`. Default safe messages: 0 network, 400, 401 (redirect to login by scope), 403, 404, 409, 422, 429 (retryAfter), 500. Raw server text is never shown for 5xx. Every data screen has LoadingState, ErrorState (with Try again), EmptyState.

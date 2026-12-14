@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MessageSquare, Phone, type LucideIcon } from "lucide-react";
-import PageHeading from "@/components/customer/PageHeading";
-import SupportForm from "@/components/customer/SupportForm";
+import PageHeading from "@/features/customer/components/PageHeading";
+import SupportForm from "@/features/customer/components/SupportForm";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = { title: "Support | GoCabxi" };

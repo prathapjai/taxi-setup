@@ -1,12 +1,12 @@
 // BROWSER service for the customer login. Calls the GoCabxi API directly (https://api.gocabxi.com/api/docs, "auth").
-// The tokens from a login are kept in the browser (lib/auth/token-store.ts).
+// The tokens from a login are kept in the browser (shared/auth/token-store.ts).
 import { DEFAULT_COUNTRY_CODE } from "@/config/auth";
 import { GOCABXI_API } from "@/shared/endpoints";
 import { ApiError } from "@/shared/api/api-error";
 import { gocabxi } from "@/shared/api/gocabxi-client";
-import { endSession } from "@/lib/auth/end-session";
-import { tokens } from "@/lib/auth/token-store";
-import { pickTokens, readUser } from "@/lib/auth/tokens";
+import { endSession } from "@/shared/auth/end-session";
+import { tokens } from "@/shared/auth/token-store";
+import { pickTokens, readUser } from "@/shared/auth/tokens";
 import type { VerifyOtpInput, VerifyOtpResult } from "../types/auth.types";
 
 /** Mobile numbers go to the API in international form: the country code and the 10 digits. */

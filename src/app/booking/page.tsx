@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Breadcrumb from "@/components/common/Breadcrumb";
-import CheckoutForm from "@/components/booking/CheckoutForm";
-import InclusionsCard from "@/components/booking/InclusionsCard";
-import TripSummary from "@/components/booking/TripSummary";
-import { getQuotes, parseSearch, type RawParams } from "@/lib/search";
+import CheckoutForm from "@/features/checkout/components/CheckoutForm";
+import InclusionsCard from "@/features/checkout/components/InclusionsCard";
+import TripSummary from "@/features/checkout/components/TripSummary";
+import { getQuotes, parseSearch, type RawParams } from "@/features/search/utils/search";
 import { ButtonLink } from "@/components/common/Button";
 
 export const metadata: Metadata = {

@@ -5,7 +5,7 @@
 // "bookings changed" without knowing which lists are on screen.
 //
 // Features import keys from here (never from another feature), so no feature depends on another.
-import type { QueryParams } from "@/types/api.types";
+import type { QueryParams } from "@/shared/types/api.types";
 
 export const queryKeys = {
   auth: {

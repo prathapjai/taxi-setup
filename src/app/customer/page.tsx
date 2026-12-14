@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Overview from "@/components/customer/Overview";
+import Overview from "@/features/customer/components/Overview";
 
 export const metadata: Metadata = { title: "My account | GoCabxi" };
 

@@ -3,7 +3,7 @@
 import { OTP_CONFIG } from "@/config/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { isObj } from "@/lib/utils/pick";
+import { isObj } from "@/shared/utils/pick";
 import { authMutations } from "../api/auth.queries";
 
 export const useSendOtp = () => useMutation(authMutations.sendOtp());

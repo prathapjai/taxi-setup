@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DataTable } from "@/features/admin/components/DataTable";
 import { useAdminQuery } from "@/features/admin";
 import { BOOKING_STATUSES } from "@/config/statuses";
-import { humanize } from "@/lib/utils/format-text";
+import { humanize } from "@/shared/utils/format-text";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 

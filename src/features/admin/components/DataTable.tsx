@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cell, pickColumns, type Row } from "@/features/admin/utils/rows";
-import { labelFromKey } from "@/lib/utils/format-text";
+import { labelFromKey } from "@/shared/utils/format-text";
 
 type Props = {
   rows: Row[];

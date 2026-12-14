@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { QueryParams } from "@/types/api.types";
+import type { QueryParams } from "@/shared/types/api.types";
 import { errorMessage } from "@/shared/api/api-error";
 import { adminMutations, adminQueries } from "../api/admin.queries";
 import { extractRows, type Row } from "../utils/rows";

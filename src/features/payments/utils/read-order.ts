@@ -1,4 +1,4 @@
-import { num, pick, str } from "@/lib/utils/pick";
+import { num, pick, str } from "@/shared/utils/pick";
 
 /** What the Razorpay checkout needs, from POST /bookings/{reference}/payments. */
 export type RazorpayOrder = { orderId: string | null; keyId: string | null; amount: number | null; currency: string };

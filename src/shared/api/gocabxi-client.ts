@@ -11,9 +11,9 @@
 //  3. if renewal fails, forgets the tokens and (unless redirectOn401: false) opens the login page
 import { GOCABXI_API } from "@/shared/endpoints";
 import { GOCABXI_API_BASE_URL } from "@/config/env";
-import { tokens, type AuthScope } from "@/lib/auth/token-store";
-import { pickTokens } from "@/lib/auth/tokens";
-import type { ApiRequest } from "@/types/api.types";
+import { tokens, type AuthScope } from "@/shared/auth/token-store";
+import { pickTokens } from "@/shared/auth/tokens";
+import type { ApiRequest } from "@/shared/types/api.types";
 import { ApiError } from "./api-error";
 import { createApi, goToLogin, send } from "./client";
 

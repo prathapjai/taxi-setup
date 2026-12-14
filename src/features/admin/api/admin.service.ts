@@ -5,10 +5,10 @@ import { GOCABXI_API } from "@/shared/endpoints";
 import { ApiError } from "@/shared/api/api-error";
 import { api } from "@/shared/api/client";
 import { gocabxi } from "@/shared/api/gocabxi-client";
-import { endSession } from "@/lib/auth/end-session";
-import { tokens } from "@/lib/auth/token-store";
-import { pickTokens, readUser } from "@/lib/auth/tokens";
-import type { QueryParams } from "@/types/api.types";
+import { endSession } from "@/shared/auth/end-session";
+import { tokens } from "@/shared/auth/token-store";
+import { pickTokens, readUser } from "@/shared/auth/tokens";
+import type { QueryParams } from "@/shared/types/api.types";
 
 export const adminGet = (path: string, query?: QueryParams, signal?: AbortSignal) =>
   api.get<unknown>(path, { scope: "admin", query, signal });

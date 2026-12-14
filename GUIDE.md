@@ -1,5 +1,7 @@
 # GoCabxi v5: step-by-step (replaces v3 and v4: it contains everything in them plus the booking-page OTP)
 
+> Paths in this changelog are the old ones. The code now lives in `src/features/<area>/`, `src/components/` and `src/shared/`; see FOLDER-STRUCTURE-GUIDE.md section 3.
+
 Copy the files in this folder into your project root, keeping the same folder paths (say "replace" when asked).
 Do the steps in order and test after each one.
 

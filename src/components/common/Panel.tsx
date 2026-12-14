@@ -1,6 +1,6 @@
 // components/common/Panel.tsx: the plain bordered white card used across the site (.panel in app/globals.css).
 import type { ComponentProps, ElementType } from "react";
-import { cn } from "@/lib/utils/cn";
+import { cn } from "@/shared/utils/cn";
 
 type PanelProps<T extends ElementType> = { as?: T; className?: string } & Omit<ComponentProps<T>, "as" | "className">;
 

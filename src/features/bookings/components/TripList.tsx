@@ -9,7 +9,7 @@ import { errorMessage } from "@/shared/api/api-error";
 import { useBookings } from "../hooks/use-bookings";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
 import { formatWhen, rupees, statusText } from "../utils/read-booking";
-import { humanize } from "@/lib/utils/format-text";
+import { humanize } from "@/shared/utils/format-text";
 import { Button } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
 

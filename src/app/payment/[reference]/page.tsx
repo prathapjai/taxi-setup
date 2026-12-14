@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PaymentScreen from "@/components/payment/PaymentScreen";
+import PaymentScreen from "@/features/payments/components/PaymentScreen";
 
 type PageProps = { params: Promise<{ reference: string }> };
 

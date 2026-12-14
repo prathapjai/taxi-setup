@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { errorMessage, isApiError } from "@/shared/api/api-error";
-import { isObj } from "@/lib/utils/pick";
+import { isObj } from "@/shared/utils/pick";
 import { useCreateBooking } from "../hooks/use-bookings";
 import { passengerSchema, toBookingInput, type PassengerValues } from "../schemas/passenger.schema";
 import { readBooking } from "../utils/read-booking";

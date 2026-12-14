@@ -1,8 +1,8 @@
 // features/bookings/utils/read-booking.ts: reads a booking / quote / payment answer from the real API.
-import { isObj, num, pick, str, get } from "@/lib/utils/pick";
-import { humanize } from "@/lib/utils/format-text";
-export { rupees } from "@/lib/utils/format-currency";
-export { formatWhen } from "@/lib/utils/format-date";
+import { isObj, num, pick, str, get } from "@/shared/utils/pick";
+import { humanize } from "@/shared/utils/format-text";
+export { rupees } from "@/shared/utils/format-currency";
+export { formatWhen } from "@/shared/utils/format-date";
 
 export type LiveBooking = {
   reference: string | null;

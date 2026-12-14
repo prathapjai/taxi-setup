@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import BenefitsBar from "@/components/search/BenefitsBar";
-import CarCard from "@/components/search/CarCard";
-import SearchHeader from "@/components/search/SearchHeader";
-import { getQuotes, parseSearch, type RawParams } from "@/lib/search";
+import BenefitsBar from "@/features/search/components/BenefitsBar";
+import CarCard from "@/features/search/components/CarCard";
+import SearchHeader from "@/features/search/components/SearchHeader";
+import { getQuotes, parseSearch, type RawParams } from "@/features/search/utils/search";
 import { ButtonLink } from "@/components/common/Button";
 
 export const metadata: Metadata = {

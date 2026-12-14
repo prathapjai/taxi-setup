@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import PageHeading from "@/components/customer/PageHeading";
-import ProfileForm from "@/components/customer/ProfileForm";
+import PageHeading from "@/features/customer/components/PageHeading";
+import ProfileForm from "@/features/customer/components/ProfileForm";
 
 export const metadata: Metadata = { title: "Profile | GoCabxi" };
 

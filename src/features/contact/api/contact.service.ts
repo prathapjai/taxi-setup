@@ -1,7 +1,7 @@
 // BROWSER service for the contact and support forms. Public call: no login needed.
 import { api } from "@/shared/api/client";
 import { isApiError } from "@/shared/api/api-error";
-import type { ContactMessage, ContactMessageErrors } from "@/lib/contact";
+import type { ContactMessage, ContactMessageErrors } from "@/features/contact/utils/contact";
 import { API_ROUTES } from "@/shared/endpoints";
 
 /** `website` is the hidden honeypot field: real visitors leave it empty. */

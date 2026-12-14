@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSession } from "@/lib/auth";
+import { useSession } from "@/shared/auth";
 
 type AccountLinkProps = { className?: string; onClick?: () => void };
 

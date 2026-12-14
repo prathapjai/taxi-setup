@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import BlogShell from "@/components/blog/BlogShell";
-import PostListing, { ListingSkeleton } from "@/components/blog/PostListing";
+import BlogShell from "@/features/blog/components/BlogShell";
+import PostListing, { ListingSkeleton } from "@/features/blog/components/PostListing";
 
 export const metadata: Metadata = {
   title: "Travel Blog | GoCabxi",
