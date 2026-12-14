@@ -2,15 +2,13 @@
 
 import { DEFAULT_COUNTRY_CODE, OTP_CONFIG } from "@/config/auth";
 import { Smartphone } from "lucide-react";
-import { useId } from "react";
 import { useLoginForm } from "../hooks/use-login-form";
 import { Button } from "@/components/common/Button";
-import { FormError } from "@/components/common/FormError";
+import { TextInput, digitsOnly } from "@/components/form";
 
 export default function LoginForm() {
-  const uid = useId();
   const f = useLoginForm();
-  const { stage, mobile, numberError, codeError } = f;
+  const { stage, mobile } = f;
 
   return (
     <section className="panel mx-auto w-full max-w-[440px] p-6 sm:p-8">
@@ -24,35 +22,38 @@ export default function LoginForm() {
 
       {stage === "number" ? (
         <form onSubmit={f.submitNumber} noValidate className="mt-6 space-y-4">
-          <div>
-            <label htmlFor={`${uid}-m`} className="field-label">Mobile number</label>
-            <div className="field-control" data-invalid={numberError ? "" : undefined}>
-              <input id={`${uid}-m`} inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="9876543210"
-                {...f.mobileField} />
-            </div>
-            {numberError && <FormError as="span">{numberError}</FormError>}
-          </div>
+          <TextInput
+            control={f.numberControl}
+            name="mobile"
+            label="Mobile number"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={10}
+            placeholder="9876543210"
+            sanitize={digitsOnly}
+            error={f.serverError}
+            onValueChange={f.clearServerError}
+          />
           <Button type="submit" size="cta" disabled={f.sending}>
             {f.sending ? "Sending..." : "Send code"}
           </Button>
         </form>
       ) : (
         <form onSubmit={f.submitCode} noValidate className="mt-6 space-y-4">
-          <div>
-            <label htmlFor={`${uid}-o`} className="field-label">One-time code</label>
-            <div className="field-control" data-invalid={codeError ? "" : undefined}>
-              <input id={`${uid}-o`} inputMode="numeric" autoComplete="one-time-code" maxLength={OTP_CONFIG.length} placeholder="123456"
-                {...f.codeField} />
-            </div>
-            {codeError && <FormError as="span">{codeError}</FormError>}
-          </div>
-
-          <div>
-            <label htmlFor={`${uid}-n`} className="field-label">Your name (new customers)</label>
-            <div className="field-control">
-              <input id={`${uid}-n`} autoComplete="name" maxLength={80} placeholder="Optional" {...f.nameField} />
-            </div>
-          </div>
+          <TextInput
+            control={f.codeControl}
+            name="code"
+            label="One-time code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={OTP_CONFIG.length}
+            placeholder="123456"
+            sanitize={digitsOnly}
+            error={f.serverError}
+            onValueChange={f.clearServerError}
+          />
+          <TextInput control={f.codeControl} name="fullName" label="Your name (new customers)" autoComplete="name" maxLength={80} placeholder="Optional" />
 
           <Button type="submit" size="cta" disabled={f.verifying}>
             {f.verifying ? "Checking..." : "Verify & continue"}

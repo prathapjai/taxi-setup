@@ -1,30 +1,16 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
+import { focusFirstInvalid } from "@/shared/utils/focus-first-invalid";
 import { CircleCheck, Send } from "lucide-react";
 import { useContactForm } from "@/features/contact";
 import { Button } from "@/components/common/Button";
-import { FormError } from "@/components/common/FormError";
-
-const labelClass = "text-sm font-medium";
-const inputClass =
-  "mt-2 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-sm outline-none transition-colors placeholder:text-subtle focus:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive";
+import { TextArea, TextInput } from "@/components/form";
 
 export default function ContactForm() {
   const uid = useId();
-  const formRef = useRef<HTMLFormElement>(null);
 
-  const { values, errors, status, change, website, setWebsite, submit, reset } = useContactForm();
-
-  const onChange = (key: "name" | "email" | "message") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    change(key, e.target.value);
-
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!(await submit())) {
-      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
-    }
-  };
+  const { control, register, status, submit, reset } = useContactForm();
 
   if (status === "sent") {
     return (
@@ -47,8 +33,7 @@ export default function ContactForm() {
 
   return (
     <form
-      ref={formRef}
-      onSubmit={onSubmit}
+      onSubmit={submit(focusFirstInvalid)}
       noValidate
       className="panel p-6 sm:p-7"
       aria-labelledby={`${uid}-title`}
@@ -58,70 +43,9 @@ export default function ContactForm() {
       </h2>
 
       <div className="mt-5 space-y-4">
-        <div>
-          <label htmlFor={`${uid}-name`} className={labelClass}>
-            Name
-          </label>
-          <input
-            id={`${uid}-name`}
-            type="text"
-            autoComplete="name"
-            placeholder="Your name"
-            value={values.name}
-            onChange={onChange("name")}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? `${uid}-name-err` : undefined}
-            className={`${inputClass} h-10`}
-          />
-          {errors.name && (
-            <FormError id={`${uid}-name-err`}>
-              {errors.name}
-            </FormError>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor={`${uid}-email`} className={labelClass}>
-            Email
-          </label>
-          <input
-            id={`${uid}-email`}
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={values.email}
-            onChange={onChange("email")}
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? `${uid}-email-err` : undefined}
-            className={`${inputClass} h-10`}
-          />
-          {errors.email && (
-            <FormError id={`${uid}-email-err`}>
-              {errors.email}
-            </FormError>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor={`${uid}-message`} className={labelClass}>
-            Message
-          </label>
-          <textarea
-            id={`${uid}-message`}
-            rows={5}
-            placeholder="How can we help?"
-            value={values.message}
-            onChange={onChange("message")}
-            aria-invalid={errors.message ? true : undefined}
-            aria-describedby={errors.message ? `${uid}-message-err` : undefined}
-            className={`${inputClass} min-h-32 resize-y py-2`}
-          />
-          {errors.message && (
-            <FormError id={`${uid}-message-err`}>
-              {errors.message}
-            </FormError>
-          )}
-        </div>
+        <TextInput control={control} name="name" label="Name" autoComplete="name" placeholder="Your name" />
+        <TextInput control={control} name="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" />
+        <TextArea control={control} name="message" label="Message" rows={5} maxLength={2000} placeholder="How can we help?" />
 
         {/* Honeypot: hidden from people and screen readers, bots tend to fill it. */}
         <div className="absolute -left-[9999px]" aria-hidden="true">
@@ -131,8 +55,7 @@ export default function ContactForm() {
               type="text"
               tabIndex={-1}
               autoComplete="off"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
+              {...register("website")}
             />
           </label>
         </div>

@@ -1,28 +1,11 @@
 "use client";
 
-import { toLocalISO } from "@/shared/utils/format-date";
 import { useId } from "react";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  MapPin,
-} from "lucide-react";
-import Field from "@/components/common/Field";
+import { ArrowLeftRight, ArrowRight, MapPin } from "lucide-react";
 import { airports, tripTabs } from "@/config/booking";
 import { useSearchForm } from "@/features/search/hooks/use-search-form";
-import type { FieldKey } from "@/features/search/utils/search-form";
+import { DatePicker, Select, TextInput } from "@/components/form";
 import { Button } from "@/components/common/Button";
-
-/** Callback refs set the earliest selectable value once the input is in the browser. */
-const minDate = (el: HTMLInputElement | null) => {
-  if (el) el.min = toLocalISO(new Date(), false);
-};
-const minDateTime = (min?: string) => (el: HTMLInputElement | null) => {
-  if (el) el.min = min || toLocalISO(new Date(), true);
-};
-
 
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
@@ -34,12 +17,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
   const citiesId = `${uid}-cities`;
 
   const f = useSearchForm(defaults);
-  const { tab, form, errors, activeTab, cityNames } = f;
-
-  const set =
-    (key: FieldKey) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      f.change(key, e.target.value);
+  const { tab, control, activeTab, cityNames } = f;
 
   /** Arrow keys move between tabs (WAI-ARIA tabs pattern). */
   const onTabKeyDown = (e: React.KeyboardEvent) => {
@@ -54,55 +32,22 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
     document.getElementById(`${uid}-tab-${tripTabs[next].id}`)?.focus();
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    f.submit();
-  };
-
   /* ---- reusable field blocks ---- */
 
-  const pickupDateField = (
-    <Field label="Pick up date" icon={CalendarDays} error={errors.date}>
-      <input type="date" ref={minDate} value={form.date} onChange={set("date")} />
-    </Field>
-  );
-
-  const pickupTimeField = (
-    <Field label="Pick up time" icon={Clock3} error={errors.time}>
-      <input type="time" value={form.time} onChange={set("time")} />
-    </Field>
-  );
+  const pickupDateField = <DatePicker control={control} name="date" label="Pick up date" mode="date" disablePast />;
+  const pickupTimeField = <DatePicker control={control} name="time" label="Pick up time" mode="time" />;
 
   const airportSelect = (label: string) => (
-    <Field label={label} select error={errors.airport}>
-      <select value={form.airport} onChange={set("airport")}>
-        <option value="" disabled>
-          Select airport
-        </option>
-        {airports.map((name) => (
-          <option key={name} value={name}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <Select control={control} name="airport" label={label} placeholder="Select airport" placeholderDisabled options={airports} />
   );
 
   const addressInput = (label: string) => (
-    <Field label={label} icon={MapPin} error={errors.address}>
-      <input
-        type="text"
-        placeholder="Enter pickup location"
-        autoComplete="off"
-        value={form.address}
-        onChange={set("address")}
-      />
-    </Field>
+    <TextInput control={control} name="address" label={label} icon={MapPin} placeholder="Enter pickup location" autoComplete="off" />
   );
 
   return (
     <form
-      onSubmit={onSubmit}
+      onSubmit={f.submit}
       noValidate
       id="booking"
       className="mt-10 scroll-mt-24 overflow-hidden rounded-[22px] bg-card shadow-xl"
@@ -150,16 +95,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           {(tab === "one-way" || tab === "round-trip") && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-                <Field label="Pickup city" icon={MapPin} error={errors.from}>
-                  <input
-                    type="text"
-                    list={citiesId}
-                    placeholder="Search city"
-                    autoComplete="off"
-                    value={form.from}
-                    onChange={set("from")}
-                  />
-                </Field>
+                <TextInput control={control} name="from" label="Pickup city" icon={MapPin} list={citiesId} placeholder="Search city" autoComplete="off" />
 
                 <button
                   type="button"
@@ -170,46 +106,30 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
                   <ArrowLeftRight size={16} className="rotate-90 sm:rotate-0" aria-hidden="true" />
                 </button>
 
-                <Field
+                <TextInput
+                  control={control}
+                  name="to"
                   label="Drop city"
                   icon={MapPin}
                   iconClassName="text-highlight"
-                  error={errors.to}
-                >
-                  <input
-                    type="text"
-                    list={citiesId}
-                    placeholder="Search destination"
-                    autoComplete="off"
-                    value={form.to}
-                    onChange={set("to")}
-                  />
-                </Field>
+                  list={citiesId}
+                  placeholder="Search destination"
+                  autoComplete="off"
+                />
               </div>
 
-              <Field label="Pickup date & time" icon={CalendarDays} error={errors.pickupAt}>
-                <input
-                  type="datetime-local"
-                  ref={minDateTime()}
-                  value={form.pickupAt}
-                  onChange={set("pickupAt")}
-                />
-              </Field>
+              <DatePicker control={control} name="pickupAt" label="Pickup date & time" mode="datetime" disablePast />
 
               {tab === "round-trip" && (
-                <Field
+                <DatePicker
+                  control={control}
+                  name="returnAt"
                   label="Return date & time"
-                  icon={CalendarDays}
+                  mode="datetime"
                   iconClassName="text-info"
-                  error={errors.returnAt}
-                >
-                  <input
-                    type="datetime-local"
-                    ref={minDateTime(form.pickupAt)}
-                    value={form.returnAt}
-                    onChange={set("returnAt")}
-                  />
-                </Field>
+                  min={f.pickupAt || undefined}
+                  disablePast
+                />
               )}
             </div>
           )}
@@ -217,14 +137,17 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           {/* ---------- Airport transfer ---------- */}
           {tab === "airport" && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Field label="Trip" select>
-                <select value={form.trip} onChange={set("trip")}>
-                  <option value="drop">Drop to Airport</option>
-                  <option value="pickup">Pickup from Airport</option>
-                </select>
-              </Field>
+              <Select
+                control={control}
+                name="trip"
+                label="Trip"
+                options={[
+                  { value: "drop", label: "Drop to Airport" },
+                  { value: "pickup", label: "Pickup from Airport" },
+                ]}
+              />
 
-              {form.trip === "drop" ? (
+              {f.trip === "drop" ? (
                 <>
                   {addressInput("Pickup address")}
                   {airportSelect("Drop airport")}
@@ -244,16 +167,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           {/* ---------- Local / hourly ---------- */}
           {tab === "local" && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="City" icon={MapPin} error={errors.from}>
-                <input
-                  type="text"
-                  list={citiesId}
-                  placeholder="Search city"
-                  autoComplete="off"
-                  value={form.from}
-                  onChange={set("from")}
-                />
-              </Field>
+              <TextInput control={control} name="from" label="City" icon={MapPin} list={citiesId} placeholder="Search city" autoComplete="off" />
 
               {pickupDateField}
               {pickupTimeField}

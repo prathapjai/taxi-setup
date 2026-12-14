@@ -1,5 +1,5 @@
-// The home / route-page search form: its fields, checks and the /search URL it builds. Pure code, no React.
-import { REQUIRE_API_CITIES } from "@/config/env";
+// The home / route-page search form: its fields and the /search URL it builds (the checks are in
+// schemas/search-form.schema.ts). Pure code, no React.
 import type { TripType } from "@/config/booking";
 
 export type FormState = {
@@ -28,52 +28,6 @@ export const initialState: FormState = {
   airport: "",
   address: "",
 };
-
-const isPast = (value: string) => new Date(value).getTime() < Date.now();
-
-
-export function validate(type: TripType, f: FormState, served: string[] = []): Errors {
-  const e: Errors = {};
-  const notServed = (v: string) =>
-    REQUIRE_API_CITIES &&
-    served.length > 0 &&
-    !served.some((n) => n.toLowerCase() === v.trim().toLowerCase());
-
-  if (type === "one-way" || type === "round-trip") {
-    if (!f.from.trim()) e.from = "Enter pickup city";
-    if (!f.to.trim()) e.to = "Enter drop city";
-    else if (f.from.trim().toLowerCase() === f.to.trim().toLowerCase())
-      e.to = "Drop must differ from pickup";
-
-    if (!e.from && notServed(f.from)) e.from = `We do not serve ${f.from.trim()} yet`;
-    if (!e.to && notServed(f.to)) e.to = `We do not serve ${f.to.trim()} yet`;
-
-    if (!f.pickupAt) e.pickupAt = "Choose pickup date & time";
-    else if (isPast(f.pickupAt)) e.pickupAt = "Pickup time is in the past";
-
-    if (type === "round-trip") {
-      if (!f.returnAt) e.returnAt = "Choose return date & time";
-      else if (f.pickupAt && f.returnAt <= f.pickupAt)
-        e.returnAt = "Return must be after pickup";
-    }
-    return e;
-  }
-
-  if (type === "local") {
-    if (!f.from.trim()) e.from = "Enter your city";
-    else if (notServed(f.from)) e.from = `We do not serve ${f.from.trim()} yet`;
-  } else {
-    if (!f.airport) e.airport = "Select an airport";
-    if (!f.address.trim())
-      e.address = f.trip === "drop" ? "Enter pickup address" : "Enter drop address";
-  }
-
-  if (!f.date) e.date = "Choose a pick up date";
-  if (!f.time) e.time = "Choose a pick up time";
-  else if (f.date && isPast(`${f.date}T${f.time}`)) e.time = "Time is in the past";
-
-  return e;
-}
 
 /** Only the fields that matter for the chosen tab go into the URL. */
 export function toSearchParams(type: TripType, f: FormState) {

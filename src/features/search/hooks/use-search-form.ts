@@ -1,61 +1,63 @@
 "use client";
 
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCities } from "@/features/cities/hooks/use-cities";
 import { useTrip } from "@/components/providers/TripProvider";
 import { SEARCH_PATH, popularCities, tripTabs, type TripType } from "@/config/booking";
-import { initialState, toSearchParams, validate, type Errors, type FieldKey, type FormState } from "../utils/search-form";
+import { initialState, toSearchParams } from "../utils/search-form";
+import { searchFormSchema, type SearchFormValues } from "../schemas/search-form.schema";
 
 /**
- * The cab search form (home page and route pages): the selected trip tab, the fields, their checks
- * and opening /search. `defaults` pre-fills the cities, e.g. "Bengaluru" -> "Chennai".
+ * The cab search form (home page and route pages), with react-hook-form + zod: the selected trip tab,
+ * the fields, the checks for that tab, and opening /search. `defaults` pre-fills the cities.
  */
 export function useSearchForm(defaults?: { from?: string; to?: string }) {
   const router = useRouter();
+
   // City names come from the API. If it cannot be reached we fall back to the built-in list.
   const { cities: apiCities, status: citiesStatus } = useCities();
-  const cityNames =
-    citiesStatus === "ready" && apiCities.length > 0
-      ? apiCities.map((c) => c.name)
-      : popularCities;
+  const served = citiesStatus === "ready" ? apiCities.map((c) => c.name) : [];
+  const cityNames = served.length > 0 ? served : popularCities;
 
   // The selected tab is shared with the header menu (see TripProvider).
   const { trip: tab, selectTrip } = useTrip();
-  const [form, setForm] = useState<FormState>({ ...initialState, ...defaults });
-
-  // Errors remember which tab they belong to, so switching tab (from the form
-  // OR from the header menu) never shows another tab's messages.
-  const [errorState, setErrorState] = useState<{ tab: TripType; items: Errors }>({
-    tab: "one-way",
-    items: {},
-  });
-  const errors: Errors = errorState.tab === tab ? errorState.items : {};
-
   const activeTab = tripTabs.find((t) => t.id === tab) ?? tripTabs[0];
 
-  const change = (key: FieldKey, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    setErrorState((prev) => ({ ...prev, items: { ...prev.items, [key]: undefined } }));
+  // The schema is built for the current tab on every render, so only that tab's fields are checked.
+  const form = useForm<SearchFormValues>({
+    defaultValues: { ...initialState, ...defaults },
+    resolver: zodResolver(searchFormSchema(tab, served)),
+  });
+
+  // Errors belong to the tab they were found on: switching tab (from the form OR the header menu) clears them.
+  useEffect(() => {
+    form.clearErrors();
+  }, [tab, form]);
+
+  const [trip, pickupAt] = useWatch({ control: form.control, name: ["trip", "pickupAt"] });
+
+  const swap = () => {
+    const { from, to } = form.getValues();
+    form.setValue("from", to);
+    form.setValue("to", from);
   };
 
-  const swap = () =>
-    setForm((prev) => ({ ...prev, from: prev.to, to: prev.from }));
+  const submit = form.handleSubmit((values) => router.push(`${SEARCH_PATH}?${toSearchParams(tab, values).toString()}`));
 
-  const selectTab = (id: TripType) => selectTrip(id);
-
-  /** Checks the fields for the current tab, then opens /search. */
-  const submit = () => {
-    const found = validate(
-      tab,
-      form,
-      citiesStatus === "ready" ? apiCities.map((c) => c.name) : [],
-    );
-    setErrorState({ tab, items: found });
-    if (Object.keys(found).length > 0) return;
-
-    router.push(`${SEARCH_PATH}?${toSearchParams(tab, form).toString()}`);
+  return {
+    tab,
+    selectTab: (id: TripType) => selectTrip(id),
+    activeTab,
+    control: form.control,
+    /** Airport tab: "drop" (to the airport) or "pickup" (from it). */
+    trip,
+    /** The chosen pickup, so the return box cannot go earlier. */
+    pickupAt,
+    swap,
+    cityNames,
+    submit,
   };
-
-  return { tab, selectTab, activeTab, form, errors, change, swap, cityNames, submit };
 }

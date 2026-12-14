@@ -2,18 +2,11 @@
 
 import { useProfileForm } from "../hooks/use-profile-form";
 import { Button } from "@/components/common/Button";
-import { FormError } from "@/components/common/FormError";
+import { FormField, TextInput } from "@/components/form";
 
 export default function ProfileForm() {
-  const { profile, mobile, errors, saved, save, signOut } = useProfileForm();
+  const { profile, mobile, control, saved, submit, signOut } = useProfileForm();
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    save({ name: String(f.get("name") ?? ""), email: String(f.get("email") ?? "") });
-  };
-
-  // key re-mounts the form once stored values load, so defaultValue picks them up.
   return (
     <>
       {!profile.name && (
@@ -21,26 +14,12 @@ export default function ProfileForm() {
           Welcome! Add your name to complete your profile.
         </p>
       )}
-      <form key={profile.name + profile.email} onSubmit={onSubmit} noValidate className="panel max-w-lg space-y-4 p-6">
-      <div>
-        <label htmlFor="p-mobile" className="field-label">Mobile number</label>
-        <div className="field-control"><input id="p-mobile" value={mobile || "Not added yet"} readOnly disabled /></div>
-        <p className="mt-1 text-xs text-muted-foreground">Verified with the one-time code you used to log in.</p>
-      </div>
-      <div>
-        <label htmlFor="p-name" className="field-label">Full name</label>
-        <div className="field-control" data-invalid={errors.name ? "" : undefined}>
-          <input id="p-name" name="name" defaultValue={profile.name} autoComplete="name" />
-        </div>
-        {errors.name && <FormError as="span">{errors.name}</FormError>}
-      </div>
-      <div>
-        <label htmlFor="p-email" className="field-label">Email (optional)</label>
-        <div className="field-control" data-invalid={errors.email ? "" : undefined}>
-          <input id="p-email" name="email" type="email" defaultValue={profile.email} autoComplete="email" />
-        </div>
-        {errors.email && <FormError as="span">{errors.email}</FormError>}
-      </div>
+      <form onSubmit={submit} noValidate className="panel max-w-lg space-y-4 p-6">
+      <FormField id="p-mobile" label="Mobile number" hint="Verified with the one-time code you used to log in.">
+        <input id="p-mobile" value={mobile || "Not added yet"} readOnly disabled />
+      </FormField>
+      <TextInput control={control} name="name" label="Full name" autoComplete="name" />
+      <TextInput control={control} name="email" label="Email (optional)" type="email" autoComplete="email" />
       <Button type="submit">Save changes</Button>
       {saved && <p role="status" className="text-sm text-brand-text">Profile saved.</p>}
       </form>

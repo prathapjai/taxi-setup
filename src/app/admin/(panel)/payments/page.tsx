@@ -4,28 +4,20 @@ import { useAdminPayments } from "@/features/admin";
 import { PAYMENT_STATUSES } from "@/config/statuses";
 import { humanize } from "@/shared/utils/format-text";
 import { Button } from "@/components/common/Button";
+import { Select, TextInput } from "@/components/form";
 import { FormError } from "@/components/common/FormError";
 
 export default function Page() {
-  const { rows, loading, error, status, setStatus, reference, setReference, search } = useAdminPayments();
+  const { rows, loading, error, control, search } = useAdminPayments();
 
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Payments</h1>
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
-          <label className="field-label" htmlFor="p-status">Status</label>
-          <select id="p-status" className="field-control" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">All</option>
-            {PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="field-label" htmlFor="p-ref">Booking reference</label>
-          <input id="p-ref" className="field-control" value={reference} onChange={(e) => setReference(e.target.value)} />
-        </div>
-        <Button variant="outline" size="none" onClick={search}>Search</Button>
-      </div>
+      <form onSubmit={search} noValidate className="flex flex-wrap items-start gap-3">
+        <Select control={control} name="status" label="Status" placeholder="All" options={PAYMENT_STATUSES.map((s) => ({ value: s, label: humanize(s) }))} />
+        <TextInput control={control} name="reference" label="Booking reference" />
+        <Button type="submit" variant="outline" size="none" className="mt-6 h-12">Search</Button>
+      </form>
       <div className="panel p-4">
         {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <FormError>{error}</FormError> : (
           <DataTable rows={rows} preferred={["reference", "bookingReference", "status", "amount", "method", "createdAt"]} />

@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { siteConfig } from "@/config/site";
@@ -13,16 +12,11 @@ import DriverCard from "./DriverCard";
 import StatusTimeline from "./StatusTimeline";
 import { formatINR } from "@/shared/utils/format-currency";
 import { Button, ButtonLink } from "@/components/common/Button";
-import { FormError } from "@/components/common/FormError";
+import { TextInput } from "@/components/form";
 
 export default function TrackForm() {
-  const uid = useId();
-  const { value, change, error, search, trySample, queried, booking, notFound, now } = useTrackBooking();
+  const { control, submit, trySample, queried, booking, notFound, now } = useTrackBooking();
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    search();
-  };
 
   return (
     <div>
@@ -39,28 +33,22 @@ export default function TrackForm() {
         </p>
 
         <form
-          onSubmit={onSubmit}
+          onSubmit={submit}
           noValidate
-          className="mt-6 flex gap-3 text-left"
+          className="mt-6 flex items-start gap-3 text-left"
         >
-          <label htmlFor={`${uid}-ref`} className="sr-only">
-            Booking reference
-          </label>
-          <div className="field-control min-w-0 flex-1" data-invalid={error ? "" : undefined}>
-            <input
-              id={`${uid}-ref`}
-              type="text"
-              value={value}
-              onChange={(e) => change(e.target.value)}
-              placeholder={`e.g. ${DEMO_REFERENCE}`}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${uid}-err` : undefined}
-              className="font-mono uppercase placeholder:normal-case"
-            />
-          </div>
+          <TextInput
+            control={control}
+            name="reference"
+            label="Booking reference"
+            hideLabel
+            className="flex-1"
+            placeholder={`e.g. ${DEMO_REFERENCE}`}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            inputClassName="font-mono uppercase placeholder:normal-case"
+          />
           <Button
             type="submit"
             aria-label="Track booking"
@@ -69,12 +57,6 @@ export default function TrackForm() {
             <Search size={18} aria-hidden="true" />
           </Button>
         </form>
-
-        {error && (
-          <FormError id={`${uid}-err`} className="text-left">
-            {error}
-          </FormError>
-        )}
 
         <div className="mt-6 flex items-center justify-center gap-8 text-sm font-semibold">
           <Link

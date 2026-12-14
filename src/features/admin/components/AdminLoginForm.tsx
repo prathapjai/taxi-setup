@@ -3,25 +3,16 @@
 import { useAdminLoginForm } from "../hooks/use-admin-forms";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
+import { PasswordInput, TextInput } from "@/components/form";
 
 export function AdminLoginForm() {
-  const { identifier, setIdentifier, password, setPassword, busy, canSubmit, error, submit } = useAdminLoginForm();
+  const { control, busy, canSubmit, error, submit } = useAdminLoginForm();
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="panel mx-auto mt-24 w-full max-w-sm space-y-4 p-6">
+    <form onSubmit={submit} noValidate className="panel mx-auto mt-24 w-full max-w-sm space-y-4 p-6">
       <h1 className="text-xl font-semibold">Admin login</h1>
-      <div>
-        <label className="field-label" htmlFor="adm-id">
-          Email or mobile
-        </label>
-        <input id="adm-id" className="field-control" autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
-      </div>
-      <div>
-        <label className="field-label" htmlFor="adm-pw">
-          Password
-        </label>
-        <input id="adm-pw" type="password" className="field-control" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-      </div>
+      <TextInput control={control} name="identifier" label="Email or mobile" autoComplete="username" />
+      <PasswordInput control={control} name="password" label="Password" autoComplete="current-password" />
       <FormError>{error}</FormError>
       <Button type="submit" size="none" className="w-full" disabled={!canSubmit}>
         {busy ? "Signing in..." : "Sign in"}

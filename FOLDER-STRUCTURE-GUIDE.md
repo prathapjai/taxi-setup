@@ -67,7 +67,8 @@ TanStack Query rules:
       blog/         components (PostListing, PostBody...), utils/blog (reads content/posts)
       marketing/    static sections: components/{home,about,legal,sitemap}
     components/     UI shared by every feature, no business logic
-      common/       Button, Chip, Panel, Field, FormError, Loading/Error/EmptyState, StatusBadge, PageHeader, KeyValues...
+      form/         react-hook-form inputs: TextInput, PasswordInput, TextArea, DatePicker, Select, Checkbox (see form/README.md)
+      common/       Button, Chip, Panel, FormError, Loading/Error/EmptyState, StatusBadge, PageHeader, KeyValues...
                     (see components/common/README.md)
       ui/           shadcn primitives
       layout/       Header, Footer, MobileMenu, NavLinks
@@ -80,7 +81,7 @@ TanStack Query rules:
       auth/         token-store (API tokens), end-session, tokens, session (cookies), index (demo session), profile
       utils/        helpers, one file per topic: format-currency (rupees, formatINR), format-date (dates, times,
                     toLocalISO), format-text (initials, humanize, labelFromKey), local-store (localStorage + events),
-                    pick (isObj, str, num, reading API objects), search-params (firstParam), cn. Check here before writing a helper.
+                    pick (isObj, str, num, reading API objects), search-params (firstParam), focus-first-invalid, cn. Check here before writing a helper.
       hooks/        use-debounce
       types/        api.types.ts, common.types.ts
     config/         every constant, one file per topic: app.config (timeouts), auth (cookies,
@@ -94,6 +95,12 @@ Logic rule: a component calls one hook and renders. Example: `CheckoutForm` -> `
 Name the hook after what the screen does (`useLoginForm`, `useTrackBooking`, `useMyTrips`, `useAdminResource`), keep pure
 calculations in `utils/` (no React), and give `submit()` a return value (false = a field needs fixing) instead of
 touching the DOM from the hook.
+Forms rule: every form uses react-hook-form, and every check is a zod schema in `features/<x>/schemas/`
+(`contact.schema`, `profile.schema`, `track.schema`, `search-form.schema`, `contact-details.schema`, admin `entitySchema(spec)`).
+When the rules depend on screen state (the selected tab, which optional boxes are open, the car's seats), export a schema
+builder and call it in the hook: `zodResolver(searchFormSchema(tab, cities))`. A schema may also transform (trim, number,
+date-time with offset), so its output is what gets sent. Inputs: always the shared ones in `components/form` (TextInput, PasswordInput, TextArea, DatePicker, Select,
+Checkbox; they take `control` + `name` and show the schema's error). `shared/utils/focus-first-invalid` is the onInvalid handler.
 API-backed features have an `index.ts`; import from it, e.g. `import { useAdminQuery } from "@/features/admin"`.
 
 ## 4. Error handling (guideline error table)

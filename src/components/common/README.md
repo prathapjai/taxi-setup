@@ -17,7 +17,7 @@ import { Button, ButtonLink, Chip, FormError, LoadingState } from "@/components/
 | `Chip` | `<span className="chip chip-soft">` | `<Chip tone="highlight">Most Popular</Chip>` |
 | `StatusBadge` | a status chip | `<StatusBadge text="Confirmed" />` |
 | `Panel` | `<div className="panel">` | `<Panel as="section" className="p-5">...</Panel>` |
-| `Field` | label + control + error | `<Field label="Email" error={errors.email}>...</Field>` |
+| Form inputs | label + box + error | see `components/form` (TextInput, PasswordInput, TextArea, DatePicker, Select, Checkbox) |
 | `FormError` | `<p className="field-error" role="alert">` | `<FormError>{errors.email}</FormError>` (renders nothing when empty) |
 | `LoadingState` | `<div className="panel h-64 animate-pulse">` | `<LoadingState height="h-64" />` |
 | `ErrorState` | error panel with retry | `<ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />` |

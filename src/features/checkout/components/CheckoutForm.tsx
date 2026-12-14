@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { focusFirstInvalid } from "@/shared/utils/focus-first-invalid";
 import { useCheckout } from "@/features/checkout/hooks/use-checkout";
 import type { Quote, SearchQuery } from "@/features/search/utils/search";
 import AddonsCard from "./AddonsCard";
@@ -16,26 +16,14 @@ type CheckoutFormProps = {
 };
 
 export default function CheckoutForm({ query, quote, children }: CheckoutFormProps) {
-  const formRef = useRef<HTMLFormElement>(null);
   const c = useCheckout(query, quote);
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (c.submit()) return;
-    // Jump to the first problem so it is never off-screen.
-    requestAnimationFrame(() => {
-      const bad = formRef.current?.querySelector<HTMLElement>(
-        "[data-invalid] input, [data-invalid] select, [data-invalid] textarea",
-      );
-      bad?.scrollIntoView({ block: "center", behavior: "smooth" });
-      bad?.focus({ preventScroll: true });
-    });
-  };
 
   return (
     <form
-      ref={formRef}
-      onSubmit={onSubmit}
+      onSubmit={c.submit((e) =>
+        // Jump to the first problem so it is never off-screen.
+        focusFirstInvalid(e, { selector: "[data-invalid] input, [data-invalid] select, [data-invalid] textarea", scroll: true }),
+      )}
       noValidate
       className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]"
     >
@@ -47,9 +35,7 @@ export default function CheckoutForm({ query, quote, children }: CheckoutFormPro
         {children}
 
         <ContactCard
-          values={c.contact}
-          errors={c.errors}
-          onChange={c.changeContact}
+          control={c.control}
           needsDrop={c.needsDrop}
           showAlt={c.showAlt}
           showGst={c.showGst}

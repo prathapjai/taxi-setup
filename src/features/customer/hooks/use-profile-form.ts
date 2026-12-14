@@ -1,36 +1,49 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { PATTERNS } from "@/config/validation";
 import { logout, useSession } from "@/shared/auth";
 import { saveProfile, useProfile } from "@/shared/auth/profile";
+import { profileSchema, type ProfileValues } from "../schemas/profile.schema";
 
-/** The customer's profile: saved values, checking and saving a change, and logging out. */
+/**
+ * The customer's profile (react-hook-form + zod): saved values, checking and saving a change, and logging out.
+ * The saved name and email fill the form once they load, without overwriting anything being typed.
+ */
 export function useProfileForm() {
   const profile = useProfile();
   const session = useSession();
   const router = useRouter();
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
 
-  const save = (input: { name: string; email: string }) => {
-    const name = input.name.trim();
-    const email = input.email.trim();
-    const found: Record<string, string> = {};
-    if (name.length < 2) found.name = "Enter your full name";
-    if (email && !PATTERNS.email.test(email)) found.email = "Enter a valid email";
-    setErrors(found);
-    setSaved(false);
-    if (Object.keys(found).length) return;
-    saveProfile({ ...profile, name, email });
-    setSaved(true);
-  };
+  const form = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { name: "", email: "" },
+    values: { name: profile.name, email: profile.email },
+    resetOptions: { keepDirtyValues: true },
+  });
+
+  const submit = form.handleSubmit(
+    ({ name, email }) => {
+      saveProfile({ ...profile, name, email });
+      setSaved(true);
+    },
+    () => setSaved(false),
+  );
 
   const signOut = () => {
     logout();
     router.replace("/login");
   };
 
-  return { profile, mobile: session?.mobile || profile.mobile, errors, saved, save, signOut };
+  return {
+    profile,
+    mobile: session?.mobile || profile.mobile,
+    control: form.control,
+    saved,
+    submit,
+    signOut,
+  };
 }

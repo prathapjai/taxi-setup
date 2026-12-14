@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, type BaseSyntheticEvent } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import {
   applyCoupon,
   computeTotals,
   isValidMobile,
   payNow,
-  validateContact,
-  type ContactErrors,
   type ContactValues,
   type PaymentOption,
 } from "@/features/checkout/utils/booking";
+import { contactDetailsSchema, type ContactDetails } from "@/features/checkout/schemas/contact-details.schema";
 import { newReference, saveBooking } from "@/features/trips/utils/bookings";
 import { completeLogin, customerId, splitCustomerId, useSession } from "@/shared/auth";
 import { saveProfile, useProfile } from "@/shared/auth/profile";
@@ -34,16 +35,10 @@ export function useCheckout(query: SearchQuery, quote: Quote) {
   const session = useSession();
   const profile = useProfile();
 
-  // Only what the customer typed is stored. Everything else is derived, so a logged-in customer's
-  // number (and name/email, when it is their own profile) appears as soon as the session is known.
-  const [edits, setEdits] = useState<Partial<ContactValues>>({});
-  const known = session
-    ? {
-        ...splitCustomerId(session.mobile),
-        ...(profile.mobile === session.mobile ? { name: profile.name, email: profile.email } : {}),
-      }
-    : {};
-  const contact: ContactValues = {
+  const [showAlt, setShowAlt] = useState(false);
+  const [showGst, setShowGst] = useState(false);
+
+  const empty: ContactValues = {
     name: "",
     countryCode: DEFAULT_COUNTRY_CODE,
     mobile: "",
@@ -54,17 +49,29 @@ export function useCheckout(query: SearchQuery, quote: Quote) {
     drop: query.dropLocation,
     passengers: "1",
     instructions: "",
-    ...known,
-    ...edits,
   };
+  // A logged-in customer's number (and name/email, when it is their own profile) fills the form as soon as
+  // the session is known, without overwriting anything already typed (keepDirtyValues).
+  const known = session
+    ? {
+        ...splitCustomerId(session.mobile),
+        ...(profile.mobile === session.mobile ? { name: profile.name, email: profile.email } : {}),
+      }
+    : {};
+
+  const form = useForm<ContactValues, unknown, ContactDetails>({
+    defaultValues: empty,
+    values: { ...empty, ...known },
+    resetOptions: { keepDirtyValues: true },
+    // Built every render: which boxes are open and the car's seats change the rules.
+    resolver: zodResolver(contactDetailsSchema({ needsDrop, showAlt, showGst, maxPassengers: quote.car.seats })),
+  });
 
   // Spec: the mobile number must be OTP-verified before the booking is created.
-  const identity = customerId(contact.countryCode, contact.mobile);
+  const [countryCode, mobile] = useWatch({ control: form.control, name: ["countryCode", "mobile"] });
+  const identity = customerId(countryCode, mobile);
   const otp = useOtp(identity);
   const verified = otp.verified || session?.mobile === identity;
-  const [errors, setErrors] = useState<ContactErrors>({});
-  const [showAlt, setShowAlt] = useState(false);
-  const [showGst, setShowGst] = useState(false);
 
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [payment, setPayment] = useState<PaymentOption>(defaultPaymentOption);
@@ -77,11 +84,6 @@ export function useCheckout(query: SearchQuery, quote: Quote) {
     selectedAddonIds: selectedAddons,
     discount: coupon?.discount ?? 0,
   });
-
-  const changeContact = (key: keyof ContactValues, value: string) => {
-    setEdits((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => ({ ...prev, [key]: undefined }));
-  };
 
   const toggleAddon = (id: string) =>
     setSelectedAddons((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -105,61 +107,58 @@ export function useCheckout(query: SearchQuery, quote: Quote) {
     setCouponMessage(null);
   };
 
-  /** Validates, saves the booking and opens the payment screen. Returns false when a field needs fixing. */
-  const submit = (): boolean => {
-    const found = validateContact(contact, {
-      needsDrop,
-      showAlt,
-      showGst,
-      maxPassengers: quote.car.seats,
-      mobileVerified: verified,
-    });
-    setErrors(found);
-    if (Object.keys(found).length > 0) return false;
+  /** Validates, saves the booking and opens the payment screen. `onInvalid` runs when a field needs fixing. */
+  const submit = (onInvalid: (event?: BaseSyntheticEvent) => void) =>
+    form.handleSubmit((contact, event) => {
+      // The fields are fine; the number must also be verified (that is OTP state, not a field rule).
+      if (!verified) {
+        form.setError("mobile", { type: "otp", message: "Verify your mobile number with the OTP to continue" });
+        onInvalid(event);
+        return;
+      }
+      const reference = newReference();
 
-    const reference = newReference();
+      // Save it in this browser so "Track ride" can find it (demo storage).
+      saveBooking({
+        reference,
+        createdAt: Date.now(),
+        routeTitle: query.routeTitle,
+        tripLabel: query.tripLabel,
+        carName: quote.car.name,
+        pickupAt: `${query.pickupDate}T${query.pickupTime}`,
+        pickupLocation: contact.pickup,
+        dropLocation: contact.drop,
+        mobile: identity,
+        passengers: Number(contact.passengers),
+        instructions: contact.instructions.trim() || undefined,
+        total: totals.total,
+        paidNow: 0, // nothing is paid until the payment screen succeeds
+        dueNow: payNow(payment, totals),
+        paymentStatus: "pending",
+      });
 
-    // Save it in this browser so "Track ride" can find it (demo storage).
-    saveBooking({
-      reference,
-      createdAt: Date.now(),
-      routeTitle: query.routeTitle,
-      tripLabel: query.tripLabel,
-      carName: quote.car.name,
-      pickupAt: `${query.pickupDate}T${query.pickupTime}`,
-      pickupLocation: contact.pickup,
-      dropLocation: contact.drop,
-      mobile: identity,
-      passengers: Number(contact.passengers),
-      instructions: contact.instructions.trim() || undefined,
-      total: totals.total,
-      paidNow: 0, // nothing is paid until the payment screen succeeds
-      dueNow: payNow(payment, totals),
-      paymentStatus: "pending",
-    });
+      // Remember the customer so the dashboard Profile page is pre-filled.
+      saveProfile({ name: contact.name, mobile: identity, email: contact.email });
 
-    // Remember the customer so the dashboard Profile page is pre-filled.
-    saveProfile({ name: contact.name.trim(), mobile: identity, email: contact.email.trim() });
-
-    // Next: the payment screen (spec Part 3: create booking, then pay, then confirm).
-    router.push(`/payment/${reference}`);
-    return true;
-  };
+      // Next: the payment screen (spec Part 3: create booking, then pay, then confirm).
+      router.push(`/payment/${reference}`);
+    }, (_errors, event) => onInvalid(event));
 
   return {
     needsDrop,
-    contact,
-    errors,
-    changeContact,
+    control: form.control,
     showAlt,
     showGst,
     toggleAlt: () => setShowAlt((v) => !v),
     toggleGst: () => setShowGst((v) => !v),
     otp,
     verified,
-    canSendOtp: isValidMobile(contact.countryCode, contact.mobile),
-    mobileLabel: `${contact.countryCode} ${contact.mobile}`,
-    onOtpVerified: () => completeLogin(identity),
+    canSendOtp: isValidMobile(countryCode, mobile),
+    mobileLabel: `${countryCode} ${mobile}`,
+    onOtpVerified: () => {
+      completeLogin(identity);
+      form.clearErrors("mobile");
+    },
     selectedAddons,
     toggleAddon,
     payment,

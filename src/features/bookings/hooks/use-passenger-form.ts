@@ -42,8 +42,7 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
   }
 
   return {
-    register: form.register,
-    errors: form.formState.errors,
+    control: form.control,
     submit: form.handleSubmit(createBooking),
     busy: create.isPending,
     notice,

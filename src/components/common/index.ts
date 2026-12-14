@@ -5,7 +5,6 @@ export { Chip, type ChipTone } from "./Chip";
 export { default as Detail } from "./Detail";
 export { default as EmptyState } from "./EmptyState";
 export { default as ErrorState } from "./ErrorState";
-export { default as Field } from "./Field";
 export { FormError } from "./FormError";
 export { default as KeyValues } from "./KeyValues";
 export { default as LoadingState } from "./LoadingState";

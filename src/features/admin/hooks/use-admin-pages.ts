@@ -1,37 +1,35 @@
 "use client";
 
 import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import type { Row } from "../utils/rows";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
 
-/** Admin bookings list: the status filter applies at once; reference and mobile apply on search(). */
+/**
+ * Admin bookings list. The filters are a small react-hook-form form: the status applies at once,
+ * reference and mobile apply when the form is submitted (Search).
+ */
 export function useAdminBookings() {
-  const [status, setStatus] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [reference, setReference] = useState("");
+  const filters = useForm({ defaultValues: { status: "", reference: "", mobile: "" } });
+  const status = useWatch({ control: filters.control, name: "status" });
   const [applied, setApplied] = useState({ mobile: "", reference: "" });
   const list = useAdminQuery("admin/bookings", { status, mobile: applied.mobile, reference: applied.reference });
 
   return {
     ...list,
-    status,
-    setStatus,
-    mobile,
-    setMobile,
-    reference,
-    setReference,
-    search: () => setApplied({ mobile: mobile.trim(), reference: reference.trim() }),
+    control: filters.control,
+    search: filters.handleSubmit((v) => setApplied({ mobile: v.mobile.trim(), reference: v.reference.trim() })),
   };
 }
 
-/** Admin payments list: the status filter applies at once; the booking reference applies on search(). */
+/** Admin payments list: the status filter applies at once; the booking reference applies on Search. */
 export function useAdminPayments() {
-  const [status, setStatus] = useState("");
-  const [reference, setReference] = useState("");
+  const filters = useForm({ defaultValues: { status: "", reference: "" } });
+  const status = useWatch({ control: filters.control, name: "status" });
   const [applied, setApplied] = useState("");
   const list = useAdminQuery("admin/payments", { status, reference: applied });
 
-  return { ...list, status, setStatus, reference, setReference, search: () => setApplied(reference.trim()) };
+  return { ...list, control: filters.control, search: filters.handleSubmit((v) => setApplied(v.reference.trim())) };
 }
 
 /** Admin settings: the current record, saving it (PATCH) and the "Saved." notice. */

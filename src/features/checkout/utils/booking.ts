@@ -1,6 +1,6 @@
 import { GST_RATE, PART_PAY_PERCENT, addons, coupons, type Addon } from "@/config/addons";
 import { DEFAULT_COUNTRY_CODE } from "@/config/auth";
-import { LIMITS, PATTERNS } from "@/config/validation";
+import { PATTERNS } from "@/config/validation";
 
 export type PaymentOption = "part" | "full";
 
@@ -19,6 +19,7 @@ export type ContactValues = {
 };
 
 export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
+// The checks for these values are in schemas/contact-details.schema.ts.
 
 /* ---------------------------- pricing ---------------------------- */
 
@@ -65,45 +66,3 @@ export const isValidMobile = (countryCode: string, mobile: string) => {
   const digits = mobile.replace(/\s/g, "");
   return countryCode === DEFAULT_COUNTRY_CODE ? PATTERNS.mobileIndia.test(digits) : /^\d{7,15}$/.test(digits);
 };
-
-export function validateContact(
-  v: ContactValues,
-  opts: {
-    needsDrop: boolean;
-    showAlt: boolean;
-    showGst: boolean;
-    /** The chosen car's seats: passengers can't exceed it. */
-    maxPassengers: number;
-    /** Spec: the mobile number must be OTP-verified before booking. */
-    mobileVerified: boolean;
-  },
-): ContactErrors {
-  const e: ContactErrors = {};
-  const mobile = v.mobile.replace(/\s/g, "");
-
-  if (v.name.trim().length < 2) e.name = "Enter your full name";
-
-  if (!mobile) e.mobile = "Enter your mobile number";
-  else if (!isValidMobile(v.countryCode, mobile)) e.mobile = "Enter a valid mobile number";
-  else if (!opts.mobileVerified) e.mobile = "Verify your mobile number with the OTP to continue";
-
-  if (!v.email.trim()) e.email = "Enter your email";
-  else if (!PATTERNS.email.test(v.email.trim())) e.email = "Enter a valid email";
-
-  if (opts.showAlt && v.altEmail.trim() && !PATTERNS.email.test(v.altEmail.trim()))
-    e.altEmail = "Enter a valid email";
-
-  if (opts.showGst && v.gst.trim() && !PATTERNS.gstin.test(v.gst.trim().toUpperCase()))
-    e.gst = "Enter a valid 15-character GSTIN";
-
-  if (!v.pickup.trim()) e.pickup = "Enter pickup location";
-  if (opts.needsDrop && !v.drop.trim()) e.drop = "Enter drop location";
-
-  const passengers = Number(v.passengers);
-  if (!Number.isInteger(passengers) || passengers < 1 || passengers > opts.maxPassengers)
-    e.passengers = `Choose 1 to ${opts.maxPassengers} passengers`;
-
-  if (v.instructions.length > LIMITS.instructionsMax) e.instructions = `Keep instructions under ${LIMITS.instructionsMax} characters`;
-
-  return e;
-}

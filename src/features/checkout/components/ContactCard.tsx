@@ -2,15 +2,13 @@
 
 import { LIMITS } from "@/config/validation";
 import { Mail, MapPin, Plus, User, Users } from "lucide-react";
-import Field from "@/components/common/Field";
 import { countryCodes } from "@/config/addons";
-import { type ContactErrors, type ContactValues } from "@/features/checkout/utils/booking";
-import { FormError } from "@/components/common/FormError";
+import type { ContactValues } from "@/features/checkout/utils/booking";
+import { Select, TextArea, TextInput, digitsOnly, type ControlProps } from "@/components/form";
 
 type ContactCardProps = {
-  values: ContactValues;
-  errors: ContactErrors;
-  onChange: (key: keyof ContactValues, value: string) => void;
+  /** The checkout form's control (useCheckout). */
+  control: ControlProps<ContactValues>["control"];
   needsDrop: boolean;
   showAlt: boolean;
   showGst: boolean;
@@ -23,9 +21,7 @@ type ContactCardProps = {
 };
 
 export default function ContactCard({
-  values,
-  errors,
-  onChange,
+  control,
   needsDrop,
   showAlt,
   showGst,
@@ -34,11 +30,10 @@ export default function ContactCard({
   maxPassengers,
   mobileVerify,
 }: ContactCardProps) {
-  const bind = (key: keyof ContactValues) => ({
-    value: values[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-      onChange(key, e.target.value),
-  });
+  const passengerOptions = Array.from({ length: maxPassengers }, (_, i) => i + 1).map((n) => ({
+    value: String(n),
+    label: `${n} ${n === 1 ? "passenger" : "passengers"}`,
+  }));
 
   return (
     <section className="panel p-5 sm:p-6" aria-labelledby="contact-heading">
@@ -47,148 +42,87 @@ export default function ContactCard({
       </h2>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" icon={User} error={errors.name}>
-          <input
-            type="text"
-            autoComplete="name"
-            placeholder="Full name"
-            {...bind("name")}
-          />
-        </Field>
+        <TextInput control={control} name="name" label="Full name" icon={User} autoComplete="name" placeholder="Full name" />
 
         <div className="grid grid-cols-[96px_1fr] gap-3">
-          <Field label="Code" select>
-            <select {...bind("countryCode")}>
-              {countryCodes.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Mobile no." error={errors.mobile}>
-            <input
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder="Mobile no."
-              maxLength={15}
-              {...bind("mobile")}
-            />
-          </Field>
+          <Select control={control} name="countryCode" label="Code" options={countryCodes} />
+          <TextInput
+            control={control}
+            name="mobile"
+            label="Mobile no."
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="Mobile no."
+            maxLength={15}
+            sanitize={digitsOnly}
+          />
         </div>
 
         <div className="sm:col-span-2">{mobileVerify}</div>
 
-        <Field label="Email ID" icon={Mail} error={errors.email}>
-          <input
-            type="email"
-            autoComplete="email"
-            placeholder="Email ID"
-            {...bind("email")}
-          />
-        </Field>
+        <TextInput control={control} name="email" label="Email ID" type="email" icon={Mail} autoComplete="email" placeholder="Email ID" />
 
         <div className="flex flex-wrap items-end gap-3">
-          <button
-            type="button"
-            onClick={onToggleAlt}
-            aria-expanded={showAlt}
-            className="chip chip-soft h-12 px-4 focus-ring"
-          >
+          <button type="button" onClick={onToggleAlt} aria-expanded={showAlt} className="chip chip-soft h-12 px-4 focus-ring">
             <Plus size={14} aria-hidden="true" />
             Alternate email
           </button>
-          <button
-            type="button"
-            onClick={onToggleGst}
-            aria-expanded={showGst}
-            className="chip chip-soft h-12 px-4 focus-ring"
-          >
+          <button type="button" onClick={onToggleGst} aria-expanded={showGst} className="chip chip-soft h-12 px-4 focus-ring">
             <Plus size={14} aria-hidden="true" />
             Add GST
           </button>
         </div>
 
         {showAlt && (
-          <Field label="Alternate email" icon={Mail} error={errors.altEmail}>
-            <input
-              type="email"
-              placeholder="Alternate email"
-              {...bind("altEmail")}
-            />
-          </Field>
+          <TextInput control={control} name="altEmail" label="Alternate email" type="email" icon={Mail} placeholder="Alternate email" />
         )}
         {showGst && (
-          <Field label="GST number" error={errors.gst}>
-            <input
-              type="text"
-              placeholder="15-character GSTIN"
-              maxLength={15}
-              {...bind("gst")}
-            />
-          </Field>
+          <TextInput
+            control={control}
+            name="gst"
+            label="GST number"
+            placeholder="15-character GSTIN"
+            maxLength={15}
+            inputClassName="uppercase placeholder:normal-case"
+          />
         )}
 
-        <div className="sm:col-span-2">
-          <Field label="Pickup location" icon={MapPin} error={errors.pickup}>
-            <input
-              type="text"
-              autoComplete="off"
-              placeholder="Pickup location"
-              {...bind("pickup")}
-            />
-          </Field>
-        </div>
+        <TextInput
+          control={control}
+          name="pickup"
+          label="Pickup location"
+          icon={MapPin}
+          autoComplete="off"
+          placeholder="Pickup location"
+          className="sm:col-span-2"
+        />
 
         {needsDrop && (
-          <div className="sm:col-span-2">
-            <Field
-              label="Drop location"
-              icon={MapPin}
-              iconClassName="text-highlight"
-              error={errors.drop}
-            >
-              <input
-                type="text"
-                autoComplete="off"
-                placeholder="Drop location"
-                {...bind("drop")}
-              />
-            </Field>
-          </div>
+          <TextInput
+            control={control}
+            name="drop"
+            label="Drop location"
+            icon={MapPin}
+            iconClassName="text-highlight"
+            autoComplete="off"
+            placeholder="Drop location"
+            className="sm:col-span-2"
+          />
         )}
 
-        <Field label="Passengers" icon={Users} select error={errors.passengers}>
-          <select {...bind("passengers")}>
-            {Array.from({ length: maxPassengers }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={String(n)}>
-                {n} {n === 1 ? "passenger" : "passengers"}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <Select control={control} name="passengers" label="Passengers" icon={Users} options={passengerOptions} />
 
-        <div className="sm:col-span-2">
-          <label htmlFor="special-instructions" className="field-label">
-            Special instructions <span className="font-normal text-muted-foreground">(optional)</span>
-          </label>
-          <div className="field-control" data-invalid={errors.instructions ? "" : undefined}>
-            <textarea
-              id="special-instructions"
-              rows={3}
-              maxLength={LIMITS.instructionsMax}
-              placeholder="e.g. child seat needed, extra luggage, please call before arriving"
-              aria-invalid={errors.instructions ? true : undefined}
-              className="h-auto min-h-24 py-2"
-              {...bind("instructions")}
-            />
-          </div>
-          {errors.instructions && <FormError as="span">{errors.instructions}</FormError>}
-          <p className="mt-1 text-right text-xs text-muted-foreground">
-            {values.instructions.length}/{LIMITS.instructionsMax}
-          </p>
-        </div>
+        <TextArea
+          control={control}
+          name="instructions"
+          label="Special instructions (optional)"
+          rows={3}
+          maxLength={LIMITS.instructionsMax}
+          showCount
+          placeholder="e.g. child seat needed, extra luggage, please call before arriving"
+          className="sm:col-span-2"
+        />
       </div>
     </section>
   );

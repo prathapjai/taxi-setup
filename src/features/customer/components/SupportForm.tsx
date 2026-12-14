@@ -1,31 +1,22 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId } from "react";
+import { focusFirstInvalid } from "@/shared/utils/focus-first-invalid";
 import { CircleCheck, Send } from "lucide-react";
-import Field from "@/components/common/Field";
 import { SUPPORT_TOPICS as topics, useSupportRequest } from "@/features/contact";
 import { useProfile } from "@/shared/auth/profile";
 import { useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
 import { Button } from "@/components/common/Button";
-import { FormError } from "@/components/common/FormError";
+import { Select, TextArea, TextInput } from "@/components/form";
 
 
 /** Sends a support request through the /api/contact route (same checks, same honeypot) via the contact feature. */
 export default function SupportForm() {
   const uid = useId();
-  const formRef = useRef<HTMLFormElement>(null);
   const profile = useProfile();
   const bookings = useMyBookings();
 
-  const { errors, status, submit, reset } = useSupportRequest();
-
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const read = (k: string) => String(f.get(k) ?? "");
-    const ok = await submit({ name: read("name"), email: read("email"), message: read("message"), topic: read("topic"), booking: read("booking") });
-    if (!ok) requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
-  };
+  const { control, status, submit, reset } = useSupportRequest(profile);
 
   if (status === "sent")
     return (
@@ -37,40 +28,24 @@ export default function SupportForm() {
       </section>
     );
 
-  // key remounts the form once the saved profile loads, so the defaults are filled in.
   return (
-    <form ref={formRef} key={profile.name + profile.email} onSubmit={onSubmit} noValidate className="panel p-6" aria-labelledby={`${uid}-t`}>
+    <form onSubmit={submit(focusFirstInvalid)} noValidate className="panel p-6" aria-labelledby={`${uid}-t`}>
       <h2 id={`${uid}-t`} className="text-lg font-bold">Raise a support request</h2>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Field label="Your name" error={errors.name}>
-          <input name="name" defaultValue={profile.name} autoComplete="name" aria-invalid={errors.name ? true : undefined} />
-        </Field>
-        <Field label="Email" error={errors.email}>
-          <input name="email" type="email" defaultValue={profile.email} autoComplete="email" aria-invalid={errors.email ? true : undefined} />
-        </Field>
-        <Field label="Booking (optional)" select>
-          <select name="booking" defaultValue="">
-            <option value="">No booking</option>
-            {bookings.map((b) => (
-              <option key={b.reference} value={b.reference}>{b.reference} · {b.routeTitle}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Topic" select>
-          <select name="topic" defaultValue={topics[0]}>
-            {topics.map((t) => <option key={t}>{t}</option>)}
-          </select>
-        </Field>
+        <TextInput control={control} name="name" label="Your name" autoComplete="name" />
+        <TextInput control={control} name="email" label="Email" type="email" autoComplete="email" />
+        <Select
+          control={control}
+          name="booking"
+          label="Booking (optional)"
+          placeholder="No booking"
+          options={bookings.map((b) => ({ value: b.reference, label: `${b.reference} · ${b.routeTitle}` }))}
+        />
+        <Select control={control} name="topic" label="Topic" options={topics} />
       </div>
 
-      <div className="mt-4">
-        <label htmlFor={`${uid}-m`} className="field-label">How can we help?</label>
-        <div className="field-control">
-          <textarea id={`${uid}-m`} name="message" rows={4} maxLength={1800} aria-invalid={errors.message ? true : undefined} className="h-auto min-h-28 py-2" />
-        </div>
-        {errors.message && <FormError as="span">{errors.message}</FormError>}
-      </div>
+      <TextArea control={control} name="message" label="How can we help?" rows={4} maxLength={1800} className="mt-4" />
 
       {status === "error" && (
         <p role="alert" className="mt-4 text-sm text-destructive">We couldn’t send your request. Please try again or call us.</p>

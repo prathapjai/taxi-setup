@@ -14,10 +14,6 @@ import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "..
 import { authQueries } from "../api/auth.queries";
 import { useResendTimer, useSendOtp, useVerifyOtp, userName } from "./use-otp-login";
 
-const digitsOnly = (e: { target: { value: string } }) => {
-  e.target.value = e.target.value.replace(/\D/g, "");
-};
-
 /**
  * The customer OTP login: step 1 sends a code to the number, step 2 verifies it, then goes to `?next=`.
  * A customer who is already signed in is sent on straight away.
@@ -100,13 +96,11 @@ export function useLoginForm() {
     secondsLeft: timer.secondsLeft,
     sending: send.isPending,
     verifying: verify.isPending,
-    numberError: numberForm.formState.errors.mobile?.message || (stage === "number" ? serverError : ""),
-    codeError: codeForm.formState.errors.code?.message || (stage === "code" ? serverError : ""),
-    /** Input props for the mobile field (digits only). */
-    mobileField: numberForm.register("mobile", { onChange: (e) => { digitsOnly(e); clearServerError(); } }),
-    /** Input props for the code field (digits only). */
-    codeField: codeForm.register("code", { onChange: (e) => { digitsOnly(e); clearServerError(); } }),
-    nameField: codeForm.register("fullName"),
+    numberControl: numberForm.control,
+    codeControl: codeForm.control,
+    /** The API's answer to the last send / verify, shown under the current field. */
+    serverError,
+    clearServerError,
     submitNumber: numberForm.handleSubmit((v) => sendCode(v.mobile)),
     submitCode: codeForm.handleSubmit(verifyCode),
     resend: () => void sendCode(mobile),

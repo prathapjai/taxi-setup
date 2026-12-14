@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
 import { errorMessage } from "@/shared/api/api-error";
-import { buildPayload, initialValues, type FieldSpec, type Values } from "../schemas/form";
+import { entitySchema, initialValues, type FieldSpec, type Values } from "../schemas/form";
+import { adminLoginSchema, type AdminLoginValues } from "../schemas/admin-login.schema";
 import type { Row } from "../utils/rows";
 import { adminLogout } from "../api/admin.service";
 import { useAdminLogin } from "./use-admin";
@@ -15,55 +17,54 @@ type EntityFormOptions = {
   onDone?: (data: unknown) => void;
 };
 
-/** A spec-driven admin form: values, field checks from the spec, saving and the API error. */
+/**
+ * A spec-driven admin form (react-hook-form + zod). entitySchema(spec) checks required fields, numbers,
+ * HH:MM times and date-times, and its output IS the request body.
+ */
 export function useEntityForm({ spec, row, onSubmit, onDone }: EntityFormOptions) {
-  const [values, setValues] = useState<Values>(() => initialValues(spec, row));
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [apiError, setApiError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const form = useForm<Values, unknown, Record<string, unknown>>({
+    defaultValues: initialValues(spec, row),
+    resolver: zodResolver(entitySchema(spec)),
+  });
+  const apiError = form.formState.errors.root?.server?.message ?? "";
 
-  const set = (name: string, v: Values[string]) => setValues((cur) => ({ ...cur, [name]: v }));
-
-  async function submit() {
-    const built = buildPayload(spec, values);
-    setErrors(built.errors);
-    setApiError("");
-    if (Object.keys(built.errors).length > 0) return;
-
-    setBusy(true);
+  const submit = form.handleSubmit(async (payload) => {
     try {
-      const data = await onSubmit(built.payload);
-      setBusy(false);
+      const data = await onSubmit(payload);
       onDone?.(data);
     } catch (err) {
-      setBusy(false);
-      setApiError(errorMessage(err));
+      form.setError("root.server", { message: errorMessage(err) });
     }
-  }
+  });
 
-  return { values, set, errors, apiError, busy, submit };
+  return {
+    control: form.control,
+    apiError,
+    busy: form.formState.isSubmitting,
+    submit,
+  };
 }
 
-/** Admin sign-in: credentials, the login call and the error to show. Opens /admin on success. */
+/** Admin sign-in (react-hook-form + zod): credentials, the login call and the error to show. Opens /admin on success. */
 export function useAdminLoginForm() {
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
   const login = useAdminLogin();
+  const form = useForm<AdminLoginValues>({
+    resolver: zodResolver(adminLoginSchema),
+    defaultValues: { identifier: "", password: "" },
+  });
+  const [identifier, password] = useWatch({ control: form.control, name: ["identifier", "password"] });
 
-  async function submit() {
+  const submit = form.handleSubmit(async (values) => {
     try {
-      await login.mutateAsync({ identifier, password });
+      await login.mutateAsync(values);
       window.location.assign("/admin");
     } catch {
       /* the message is returned below as `error` */
     }
-  }
+  });
 
   return {
-    identifier,
-    setIdentifier,
-    password,
-    setPassword,
+    control: form.control,
     busy: login.isPending,
     canSubmit: !login.isPending && identifier !== "" && password !== "",
     error: login.isError ? errorMessage(login.error, "Login failed.") : "",
