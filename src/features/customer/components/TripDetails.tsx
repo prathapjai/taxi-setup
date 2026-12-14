@@ -1,27 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { ArrowLeft, FileText, MapPin } from "lucide-react";
 import Detail from "@/components/common/Detail";
 import DriverCard from "@/features/tracking/components/DriverCard";
 import StatusTimeline from "@/features/tracking/components/StatusTimeline";
 import { siteConfig } from "@/config/site";
-import { findBooking, normalizeReference, paymentStatusOf } from "@/features/trips/utils/bookings";
 import { formatINR } from "@/shared/utils/format-currency";
-import { getTrackingState } from "@/features/tracking/utils/tracking";
 import {
-  cancelNow,
   formatPickup,
-  freeCancellationEndsAt,
-  getFareBreakup,
-  isOpen,
-  needsPayment,
-  getTripStatus,
   statusChip,
   statusLabel,
 } from "@/features/trips/utils/trips";
-import { useNow, useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
+import { useCustomerTrip } from "../hooks/use-customer-trip";
 import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
 import CancelDialog from "./CancelDialog";
 import { Button, ButtonLink } from "@/components/common/Button";
@@ -29,14 +20,10 @@ import LoadingState from "@/components/common/LoadingState";
 import { Chip } from "@/components/common/Chip";
 
 export default function TripDetails({ reference }: { reference: string }) {
-  const bookings = useMyBookings();
-  const now = useNow(); // 0 until the browser is running
-  const [cancelling, setCancelling] = useState(false);
+  const { ready, now, trip, cancelTarget, askCancel, closeCancel, confirmCancel } = useCustomerTrip(reference);
 
-  if (now === 0) return <LoadingState height="h-64" />;
-
-  const b = findBooking(bookings, normalizeReference(reference), now);
-  if (!b)
+  if (!ready) return <LoadingState height="h-64" />;
+  if (!trip)
     return (
       <p className="panel p-6 text-sm text-muted-foreground">
         We couldn’t find this booking on this device.{" "}
@@ -44,19 +31,7 @@ export default function TripDetails({ reference }: { reference: string }) {
       </p>
     );
 
-  const status = getTripStatus(b, now);
-  const tracking = getTrackingState(b, now);
-  const paid = paymentStatusOf(b) === "paid";
-  const unpaid = needsPayment(status);
-  const inactive = status === "cancelled" || status === "payment_expired";
-  const stored = bookings.some((x) => x.reference === b.reference); // the built-in sample can't be cancelled
-  const canCancel = stored && isOpen(status);
-
-  const { fare, gst } = getFareBreakup(b.total);
-  const balance = b.cancelledAt ? 0 : b.total - b.paidNow;
-  const freeUntil = freeCancellationEndsAt(b);
-  // Vendor-led rule: driver details only once the backend supplies them.
-  const driver = tracking.current >= 3 ? b.driver : undefined;
+  const { booking: b, status, tracking, paid, paymentStatus, unpaid, inactive, canCancel, fare, gst, balance, freeUntil, driver } = trip;
 
   return (
     <div className="space-y-5">
@@ -136,7 +111,7 @@ export default function TripDetails({ reference }: { reference: string }) {
           {balance > 0 && <Row label={paid ? "Balance to pay later" : "Amount still to pay"} value={formatINR(balance)} />}
         </dl>
         <p className="mt-3 text-xs text-muted-foreground">
-          Status: <strong className="text-foreground">{paid ? "Paid" : paymentStatusOf(b) === "failed" ? "Failed" : "Pending"}</strong>
+          Status: <strong className="text-foreground">{paid ? "Paid" : paymentStatus === "failed" ? "Failed" : "Pending"}</strong>
           {b.paymentId && <> · Payment ID <span className="font-mono">{b.paymentId}</span></>}
         </p>
       </section>
@@ -170,18 +145,15 @@ export default function TripDetails({ reference }: { reference: string }) {
         )}
         <ButtonLink href="/customer/support" variant="outline">Need help?</ButtonLink>
         {canCancel && (
-          <Button onClick={() => setCancelling(true)} variant="danger">Cancel booking</Button>
+          <Button onClick={askCancel} variant="danger">Cancel booking</Button>
         )}
       </div>
 
       <CancelDialog
-        booking={cancelling && canCancel ? b : null}
+        booking={cancelTarget}
         now={now}
-        onClose={() => setCancelling(false)}
-        onConfirm={(x) => {
-          cancelNow(x);
-          setCancelling(false);
-        }}
+        onClose={closeCancel}
+        onConfirm={confirmCancel}
       />
     </div>
   );

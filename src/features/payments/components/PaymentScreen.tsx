@@ -2,22 +2,20 @@
 
 import Link from "next/link";
 import { CircleCheck, CircleX, FileText, UserRound } from "lucide-react";
-import { markPaid, markPaymentFailed, normalizeReference, paymentStatusOf } from "@/features/trips/utils/bookings";
-import { useNow, useStoredBookings } from "@/features/trips/hooks/use-stored-bookings";
+import { useDemoPayment } from "../hooks/use-demo-payment";
 import { formatINR } from "@/shared/utils/format-currency";
 import { siteConfig } from "@/config/site";
 import { paymentConfig } from "@/config/env";
-import { formatPickup, pickupMs } from "@/features/trips/utils/trips";
+import { formatPickup } from "@/features/trips/utils/trips";
 import DemoGateway from "./DemoGateway";
 import { ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";
 
 export default function PaymentScreen({ reference }: { reference: string }) {
-  const bookings = useStoredBookings();
-  const now = useNow();
-  if (now === 0) return <LoadingState height="h-72" />;
+  const pay = useDemoPayment(reference);
+  if (!pay.ready) return <LoadingState height="h-72" />;
 
-  const b = bookings.find((x) => x.reference === normalizeReference(reference));
+  const b = pay.booking;
   if (!b)
     return (
       <p className="panel p-6 text-sm text-muted-foreground">
@@ -26,9 +24,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
       </p>
     );
 
-  const status = paymentStatusOf(b);
-  const dueNow = b.dueNow ?? b.total;
-  const balance = b.total - (status === "paid" ? b.paidNow : dueNow);
+  const { status, dueNow, balance } = pay;
 
   const summary = (
     <dl className="mt-5 space-y-2 rounded-xl bg-muted p-4 text-left text-sm">
@@ -50,7 +46,7 @@ export default function PaymentScreen({ reference }: { reference: string }) {
     );
 
   /* ---------- EXPIRED: never paid and the pickup time has passed ---------- */
-  if (status !== "paid" && now >= pickupMs(b))
+  if (pay.expired)
     return (
       <section className="panel p-8 text-center">
         <h1 className="text-2xl font-extrabold">This booking has expired</h1>
@@ -119,8 +115,8 @@ export default function PaymentScreen({ reference }: { reference: string }) {
           <DemoGateway
             amount={dueNow}
             retry={failed}
-            onSuccess={() => markPaid(b)}
-            onFailure={() => markPaymentFailed(b.reference)}
+            onSuccess={pay.markPaid}
+            onFailure={pay.markFailed}
           />
         ) : (
           // Live site, real gateway not connected yet: never show the demo buttons to customers.

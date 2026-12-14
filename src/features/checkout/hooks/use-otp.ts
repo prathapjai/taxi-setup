@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { OTP_CONFIG } from "@/config/auth";
-import { checkOtp, type OtpCheck } from "@/features/checkout/utils/otp";
+import { checkOtp, otpMessage, type OtpCheck } from "@/features/checkout/utils/otp";
 
 type Sent = { id: string; at: number; attempts: number };
 
@@ -48,4 +48,39 @@ export function useOtp(identity: string) {
   const reset = () => setSentFor(null);
 
   return { sent: current !== null, verified: verifiedFor === identity, secondsLeft, send, verify, reset };
+}
+
+/**
+ * The code box under the mobile field: what was typed, its error, and verify / (re)send.
+ * `onVerified` runs once the code is right.
+ */
+export function useOtpEntry(otp: ReturnType<typeof useOtp>, onVerified: () => void) {
+  const [code, setCodeState] = useState("");
+  const [error, setError] = useState("");
+
+  /** Keeps digits only. */
+  const setCode = (value: string) => {
+    setCodeState(value.replace(/\D/g, ""));
+    setError("");
+  };
+
+  const send = () => {
+    setCodeState("");
+    setError("");
+    otp.send();
+  };
+
+  const submit = () => {
+    if (code.length !== OTP_CONFIG.length) return setError(`Enter the ${OTP_CONFIG.length}-digit code.`);
+    const { check, attemptsLeft } = otp.verify(code);
+    if (check === "ok") {
+      setError("");
+      setCodeState("");
+      onVerified();
+      return;
+    }
+    setError(otpMessage(check, attemptsLeft));
+  };
+
+  return { code, setCode, error, send, submit };
 }

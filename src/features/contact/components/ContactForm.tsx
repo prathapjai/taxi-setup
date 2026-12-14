@@ -1,13 +1,8 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { CircleCheck, Send } from "lucide-react";
-import {
-  validateContactMessage,
-  type ContactMessage,
-  type ContactMessageErrors,
-} from "@/features/contact/utils/contact";
-import { serverFieldErrors, useSendContactMessage } from "@/features/contact";
+import { useContactForm } from "@/features/contact";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 
@@ -15,58 +10,19 @@ const labelClass = "text-sm font-medium";
 const inputClass =
   "mt-2 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-sm outline-none transition-colors placeholder:text-subtle focus:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 aria-[invalid=true]:border-destructive";
 
-type Status = "idle" | "sending" | "sent" | "error";
-
 export default function ContactForm() {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [values, setValues] = useState<ContactMessage>({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [website, setWebsite] = useState(""); // honeypot — real visitors never see it
-  const [errors, setErrors] = useState<ContactMessageErrors>({});
-  const [status, setStatus] = useState<Status>("idle");
-  const send = useSendContactMessage();
+  const { values, errors, status, change, website, setWebsite, submit, reset } = useContactForm();
 
-  const change =
-    (key: keyof ContactMessage) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setValues((prev) => ({ ...prev, [key]: e.target.value }));
-      setErrors((prev) => ({ ...prev, [key]: undefined }));
-    };
-
-  const focusFirstError = () =>
-    requestAnimationFrame(() =>
-      formRef.current
-        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-        ?.focus(),
-    );
+  const onChange = (key: "name" | "email" | "message") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    change(key, e.target.value);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    const found = validateContactMessage(values);
-    setErrors(found);
-    if (Object.keys(found).length > 0) {
-      focusFirstError();
-      return;
-    }
-
-    setStatus("sending");
-    try {
-      await send.mutateAsync({ ...values, website });
-      setStatus("sent");
-    } catch (err) {
-      // The server found a problem the browser missed.
-      const fieldErrors = serverFieldErrors(err);
-      if (fieldErrors) {
-        setErrors(fieldErrors);
-        focusFirstError();
-      }
-      setStatus("error");
+    if (!(await submit())) {
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
     }
   };
 
@@ -82,14 +38,7 @@ export default function ContactForm() {
         <p className="mt-2 text-sm text-muted-foreground">
           Thanks for reaching out. Our team will get back to you soon.
         </p>
-        <Button
-         
-          onClick={() => {
-            setValues({ name: "", email: "", message: "" });
-            setStatus("idle");
-          }}
-          variant="outline" className="mt-6 h-11"
-        >
+        <Button onClick={reset} variant="outline" className="mt-6 h-11">
           Send another message
         </Button>
       </section>
@@ -119,7 +68,7 @@ export default function ContactForm() {
             autoComplete="name"
             placeholder="Your name"
             value={values.name}
-            onChange={change("name")}
+            onChange={onChange("name")}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? `${uid}-name-err` : undefined}
             className={`${inputClass} h-10`}
@@ -141,7 +90,7 @@ export default function ContactForm() {
             autoComplete="email"
             placeholder="you@example.com"
             value={values.email}
-            onChange={change("email")}
+            onChange={onChange("email")}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? `${uid}-email-err` : undefined}
             className={`${inputClass} h-10`}
@@ -162,7 +111,7 @@ export default function ContactForm() {
             rows={5}
             placeholder="How can we help?"
             value={values.message}
-            onChange={change("message")}
+            onChange={onChange("message")}
             aria-invalid={errors.message ? true : undefined}
             aria-describedby={errors.message ? `${uid}-message-err` : undefined}
             className={`${inputClass} min-h-32 resize-y py-2`}

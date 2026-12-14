@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import type { FieldSpec } from "@/features/admin/schemas/form";
-import type { Row } from "@/features/admin/utils/rows";
-import { useAdminQuery, useAdminSave } from "../hooks/use-admin";
+import { useAdminResource } from "../hooks/use-admin-pages";
 import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
 import { DataTable } from "@/features/admin/components/DataTable";
@@ -22,21 +20,14 @@ type Props = {
 
 /** One list page with Add and Edit, for any admin resource that has a form spec. */
 export function ResourcePage({ title, path, spec, preferred, idField = "id", canCreate = true, note }: Props) {
-  const { rows, loading, error, reload } = useAdminQuery(path);
-  const save = useAdminSave();
-  const [editing, setEditing] = useState<Row | "new" | null>(null);
-
-  const close = () => {
-    setEditing(null);
-    reload();
-  };
+  const { rows, loading, error, reload, editing, add, edit, cancel, done, submit } = useAdminResource(path, idField);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">{title}</h1>
         {canCreate && editing === null && (
-          <Button size="none" onClick={() => setEditing("new")}>
+          <Button size="none" onClick={add}>
             Add new
           </Button>
         )}
@@ -51,13 +42,9 @@ export function ResourcePage({ title, path, spec, preferred, idField = "id", can
             spec={spec}
             row={editing === "new" ? null : editing}
             submitLabel={editing === "new" ? "Create" : "Save changes"}
-            onSubmit={(payload) =>
-              editing === "new"
-                ? save.mutateAsync({ method: "POST", path, body: payload })
-                : save.mutateAsync({ method: "PATCH", path: `${path}/${encodeURIComponent(String(editing[idField]))}`, body: payload })
-            }
-            onDone={close}
-            onCancel={() => setEditing(null)}
+            onSubmit={submit}
+            onDone={done}
+            onCancel={cancel}
           />
         </div>
       )}
@@ -72,7 +59,7 @@ export function ResourcePage({ title, path, spec, preferred, idField = "id", can
             rows={rows}
             preferred={preferred}
             actions={(row) => (
-              <button className="link-body text-sm" onClick={() => setEditing(row)}>
+              <button className="link-body text-sm" onClick={() => edit(row)}>
                 Edit
               </button>
             )}

@@ -1,16 +1,11 @@
 "use client";
-import { useState } from "react";
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { settingsFields } from "@/features/admin/schemas/specs";
-import { useAdminQuery, useAdminSave } from "@/features/admin";
-import type { Row } from "@/features/admin/utils/rows";
+import { useAdminSettings } from "@/features/admin";
 import { FormError } from "@/components/common/FormError";
 
 export default function Page() {
-  const { data, loading, error, reload } = useAdminQuery("admin/settings");
-  const save = useAdminSave();
-  const [saved, setSaved] = useState(false);
-  const row = data && typeof data === "object" && !Array.isArray(data) ? (data as Row) : null;
+  const { row, loading, error, saved, save, onSaved } = useAdminSettings();
 
   return (
     <div className="space-y-4">
@@ -21,8 +16,8 @@ export default function Page() {
             spec={settingsFields}
             row={row}
             submitLabel="Save settings"
-            onSubmit={(payload) => save.mutateAsync({ method: "PATCH", path: "admin/settings", body: payload })}
-            onDone={() => { setSaved(true); reload(); }}
+            onSubmit={save}
+            onDone={onSaved}
           />
         )}
         {saved && <p className="mt-3 text-sm">Saved.</p>}

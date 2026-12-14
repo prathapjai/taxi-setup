@@ -1,9 +1,7 @@
 "use client";
 
-import { REQUIRE_API_CITIES } from "@/config/env";
 import { toLocalISO } from "@/shared/utils/format-date";
-import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useId } from "react";
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -12,47 +10,10 @@ import {
   MapPin,
 } from "lucide-react";
 import Field from "@/components/common/Field";
-import { useCities } from "@/features/cities/hooks/use-cities";
-import { useTrip } from "@/components/providers/TripProvider";
-import {
-  SEARCH_PATH,
-  airports,
-  popularCities,
-  tripTabs,
-  type TripType,
-} from "@/config/booking";
+import { airports, tripTabs } from "@/config/booking";
+import { useSearchForm } from "@/features/search/hooks/use-search-form";
+import type { FieldKey } from "@/features/search/utils/search-form";
 import { Button } from "@/components/common/Button";
-
-/* ------------------------------------------------------------------ */
-/* Types + helpers                                                     */
-/* ------------------------------------------------------------------ */
-
-type FormState = {
-  from: string; // pickup city (also "City" on the Local tab)
-  to: string;
-  pickupAt: string; // datetime-local  "2026-10-20T18:35"
-  returnAt: string; // datetime-local
-  date: string; // date            "2026-10-20"
-  time: string; // time            "18:35"
-  trip: "drop" | "pickup"; // airport: drop TO airport / pickup FROM airport
-  airport: string;
-  address: string;
-};
-
-type FieldKey = keyof FormState;
-type Errors = Partial<Record<FieldKey, string>>;
-
-const initialState: FormState = {
-  from: "",
-  to: "",
-  pickupAt: "",
-  returnAt: "",
-  date: "",
-  time: "",
-  trip: "drop",
-  airport: "",
-  address: "",
-};
 
 /** Callback refs set the earliest selectable value once the input is in the browser. */
 const minDate = (el: HTMLInputElement | null) => {
@@ -62,74 +23,6 @@ const minDateTime = (min?: string) => (el: HTMLInputElement | null) => {
   if (el) el.min = min || toLocalISO(new Date(), true);
 };
 
-const isPast = (value: string) => new Date(value).getTime() < Date.now();
-
-
-function validate(type: TripType, f: FormState, served: string[] = []): Errors {
-  const e: Errors = {};
-  const notServed = (v: string) =>
-    REQUIRE_API_CITIES &&
-    served.length > 0 &&
-    !served.some((n) => n.toLowerCase() === v.trim().toLowerCase());
-
-  if (type === "one-way" || type === "round-trip") {
-    if (!f.from.trim()) e.from = "Enter pickup city";
-    if (!f.to.trim()) e.to = "Enter drop city";
-    else if (f.from.trim().toLowerCase() === f.to.trim().toLowerCase())
-      e.to = "Drop must differ from pickup";
-
-    if (!e.from && notServed(f.from)) e.from = `We do not serve ${f.from.trim()} yet`;
-    if (!e.to && notServed(f.to)) e.to = `We do not serve ${f.to.trim()} yet`;
-
-    if (!f.pickupAt) e.pickupAt = "Choose pickup date & time";
-    else if (isPast(f.pickupAt)) e.pickupAt = "Pickup time is in the past";
-
-    if (type === "round-trip") {
-      if (!f.returnAt) e.returnAt = "Choose return date & time";
-      else if (f.pickupAt && f.returnAt <= f.pickupAt)
-        e.returnAt = "Return must be after pickup";
-    }
-    return e;
-  }
-
-  if (type === "local") {
-    if (!f.from.trim()) e.from = "Enter your city";
-    else if (notServed(f.from)) e.from = `We do not serve ${f.from.trim()} yet`;
-  } else {
-    if (!f.airport) e.airport = "Select an airport";
-    if (!f.address.trim())
-      e.address = f.trip === "drop" ? "Enter pickup address" : "Enter drop address";
-  }
-
-  if (!f.date) e.date = "Choose a pick up date";
-  if (!f.time) e.time = "Choose a pick up time";
-  else if (f.date && isPast(`${f.date}T${f.time}`)) e.time = "Time is in the past";
-
-  return e;
-}
-
-/** Only the fields that matter for the chosen tab go into the URL. */
-function toSearchParams(type: TripType, f: FormState) {
-  const p = new URLSearchParams({ type });
-
-  if (type === "one-way" || type === "round-trip") {
-    p.set("from", f.from.trim());
-    p.set("to", f.to.trim());
-    p.set("pickup", f.pickupAt);
-    if (type === "round-trip") p.set("return", f.returnAt);
-  } else {
-    if (type === "local") p.set("city", f.from.trim());
-    else {
-      p.set("direction", f.trip);
-      p.set("airport", f.airport);
-      p.set("address", f.address.trim());
-    }
-    p.set("date", f.date);
-    p.set("time", f.time);
-  }
-
-  return p;
-}
 
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
@@ -137,43 +30,16 @@ function toSearchParams(type: TripType, f: FormState) {
 
 /** `defaults` pre-fills the cities, e.g. on a route page ("Bengaluru" → "Chennai"). */
 export default function BookingForm({ defaults }: { defaults?: { from?: string; to?: string } } = {}) {
-  const router = useRouter();
   const uid = useId();
   const citiesId = `${uid}-cities`;
 
-  // City names come from the API. If it cannot be reached we fall back to the built-in list.
-  const { cities: apiCities, status: citiesStatus } = useCities();
-  const cityNames =
-    citiesStatus === "ready" && apiCities.length > 0
-      ? apiCities.map((c) => c.name)
-      : popularCities;
-
-  // The selected tab is shared with the header menu (see TripProvider).
-  const { trip: tab, selectTrip } = useTrip();
-  const [form, setForm] = useState<FormState>({ ...initialState, ...defaults });
-
-  // Errors remember which tab they belong to, so switching tab (from the form
-  // OR from the header menu) never shows another tab's messages.
-  const [errorState, setErrorState] = useState<{ tab: TripType; items: Errors }>({
-    tab: "one-way",
-    items: {},
-  });
-  const errors: Errors = errorState.tab === tab ? errorState.items : {};
-
-  const activeTab = tripTabs.find((t) => t.id === tab) ?? tripTabs[0];
+  const f = useSearchForm(defaults);
+  const { tab, form, errors, activeTab, cityNames } = f;
 
   const set =
     (key: FieldKey) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const value = e.target.value;
-      setForm((prev) => ({ ...prev, [key]: value }));
-      setErrorState((prev) => ({ ...prev, items: { ...prev.items, [key]: undefined } }));
-    };
-
-  const swapLocations = () =>
-    setForm((prev) => ({ ...prev, from: prev.to, to: prev.from }));
-
-  const selectTab = (id: TripType) => selectTrip(id);
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      f.change(key, e.target.value);
 
   /** Arrow keys move between tabs (WAI-ARIA tabs pattern). */
   const onTabKeyDown = (e: React.KeyboardEvent) => {
@@ -184,21 +50,13 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
     else return;
 
     e.preventDefault();
-    selectTab(tripTabs[next].id);
+    f.selectTab(tripTabs[next].id);
     document.getElementById(`${uid}-tab-${tripTabs[next].id}`)?.focus();
   };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const found = validate(
-      tab,
-      form,
-      citiesStatus === "ready" ? apiCities.map((c) => c.name) : [],
-    );
-    setErrorState({ tab, items: found });
-    if (Object.keys(found).length > 0) return;
-
-    router.push(`${SEARCH_PATH}?${toSearchParams(tab, form).toString()}`);
+    f.submit();
   };
 
   /* ---- reusable field blocks ---- */
@@ -265,7 +123,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
             aria-selected={tab === id}
             aria-controls={`${uid}-panel`}
             tabIndex={tab === id ? 0 : -1}
-            onClick={() => selectTab(id)}
+            onClick={() => f.selectTab(id)}
             className="booking-tab"
           >
             <Icon size={16} aria-hidden="true" />
@@ -305,7 +163,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
 
                 <button
                   type="button"
-                  onClick={swapLocations}
+                  onClick={f.swap}
                   aria-label="Swap pickup and drop"
                   className="swap-btn right-3 top-[80px] -translate-y-1/2 sm:left-1/2 sm:right-auto sm:top-12 sm:-translate-x-1/2"
                 >

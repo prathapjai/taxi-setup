@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { errorMessage } from "@/shared/api/api-error";
-import { buildPayload, initialValues, type FieldSpec, type Values } from "@/features/admin/schemas/form";
+import type { FieldSpec } from "@/features/admin/schemas/form";
 import { cell, type Row } from "@/features/admin/utils/rows";
 import { useAdminQuery } from "../hooks/use-admin";
+import { useEntityForm } from "../hooks/use-admin-forms";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 
@@ -38,33 +37,10 @@ function RefSelect({ f, value, onChange }: { f: FieldSpec; value: string; onChan
 }
 
 export function EntityForm({ spec, row, submitLabel, onSubmit, onDone, onCancel }: Props) {
-  const [values, setValues] = useState<Values>(() => initialValues(spec, row));
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [apiError, setApiError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const set = (name: string, v: Values[string]) => setValues((cur) => ({ ...cur, [name]: v }));
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const built = buildPayload(spec, values);
-    setErrors(built.errors);
-    setApiError("");
-    if (Object.keys(built.errors).length > 0) return;
-
-    setBusy(true);
-    try {
-      const data = await onSubmit(built.payload);
-      setBusy(false);
-      onDone?.(data);
-    } catch (err) {
-      setBusy(false);
-      setApiError(errorMessage(err));
-    }
-  }
+  const { values, set, errors, apiError, busy, submit } = useEntityForm({ spec, row, onSubmit, onDone });
 
   return (
-    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
+    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="grid gap-4 sm:grid-cols-2" noValidate>
       {spec.map((f) => {
         const v = values[f.name];
         return (

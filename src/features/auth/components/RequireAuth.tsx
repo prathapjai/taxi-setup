@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { LOGIN_PATHS } from "@/config/auth";
-import { useAuthStatus, type AuthScope } from "@/shared/auth/token-store";
+import type { ReactNode } from "react";
+import type { AuthScope } from "@/shared/auth/token-store";
+import { useRequireAuth } from "../hooks/use-require-auth";
 
 type Props = {
   children: ReactNode;
@@ -21,14 +20,7 @@ type Props = {
  * off pages they cannot use: the API checks the token on every call.
  */
 export default function RequireAuth({ children, scope = "customer", next, fallback = null }: Props) {
-  const router = useRouter();
-  const status = useAuthStatus(scope);
-
-  useEffect(() => {
-    if (status !== "out") return;
-    const login = LOGIN_PATHS[scope];
-    router.replace(scope === "customer" && next ? `${login}?next=${encodeURIComponent(next)}` : login);
-  }, [status, scope, next, router]);
+  const status = useRequireAuth(scope, next);
 
   return status === "in" ? <>{children}</> : <>{fallback}</>;
 }

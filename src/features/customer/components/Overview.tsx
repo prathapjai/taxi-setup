@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { Bell, CarFront, LifeBuoy, Plus, UserRound } from "lucide-react";
-import { countByTab, getTripStatus, needsPayment, pickupMs, tabOf } from "@/features/trips/utils/trips";
-import { useProfile } from "@/shared/auth/profile";
-import { useNow, useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
+import { useCustomerOverview } from "../hooks/use-customer-dashboard";
 import { siteConfig } from "@/config/site";
 import TripCard from "./TripCard";
 import { ButtonLink } from "@/components/common/Button";
@@ -18,15 +16,8 @@ const quick = [
 ];
 
 export default function Overview() {
-  const bookings = useMyBookings();
-  const profile = useProfile();
-  const now = useNow();
-  if (now === 0) return <LoadingState height="h-40" />;
-
-  const rows = bookings.map((b) => ({ b, status: getTripStatus(b, now) }));
-  const counts = countByTab(rows.map((r) => r.status));
-  const next = rows.filter((r) => tabOf(r.status) === "upcoming").sort((x, y) => pickupMs(x.b) - pickupMs(y.b))[0];
-  const unpaid = rows.filter((r) => needsPayment(r.status));
+  const { ready, profile, counts, next, unpaid } = useCustomerOverview();
+  if (!ready) return <LoadingState height="h-40" />;
 
   const stats = [
     { label: "Upcoming", value: counts.upcoming },

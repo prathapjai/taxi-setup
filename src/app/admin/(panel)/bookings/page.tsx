@@ -1,20 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import { DataTable } from "@/features/admin/components/DataTable";
-import { useAdminQuery } from "@/features/admin";
+import { useAdminBookings } from "@/features/admin";
 import { BOOKING_STATUSES } from "@/config/statuses";
 import { humanize } from "@/shared/utils/format-text";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 
 export default function Page() {
-  const [status, setStatus] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [reference, setReference] = useState("");
-  const [applied, setApplied] = useState({ mobile: "", reference: "" });
-
-  const { rows, loading, error } = useAdminQuery("admin/bookings", { status, mobile: applied.mobile, reference: applied.reference });
+  const { rows, loading, error, status, setStatus, mobile, setMobile, reference, setReference, search } = useAdminBookings();
 
   return (
     <div className="space-y-4">
@@ -35,7 +29,7 @@ export default function Page() {
           <label className="field-label" htmlFor="b-mob">Mobile</label>
           <input id="b-mob" className="field-control" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="+91..." />
         </div>
-        <Button variant="outline" size="none" onClick={() => setApplied({ mobile: mobile.trim(), reference: reference.trim() })}>Search</Button>
+        <Button variant="outline" size="none" onClick={search}>Search</Button>
       </div>
       <div className="panel p-4">
         {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <FormError>{error}</FormError> : (

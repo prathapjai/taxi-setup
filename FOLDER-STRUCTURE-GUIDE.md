@@ -45,8 +45,8 @@ TanStack Query rules:
     app/            routes only: thin pages that render a feature's components + app/api route handlers
     features/<x>/   everything for one business area. Same shape everywhere, folders only when needed:
       api/          <x>.service.ts (browser)  <x>.server.ts (server pages)  <x>.queries.ts   (paths come from shared/endpoints)
-      hooks/        useQuery / useMutation wrappers and other React hooks of this feature
-      components/   the feature's UI
+      hooks/        ALL of the feature's logic: state, validation, submit, API calls, redirects, derived values
+      components/   the feature's UI: render what a hook returns, plus purely visual state (open/closed, focus, scroll)
       utils/        the feature's logic and data helpers (no React)
       types/  schemas/  data/  server/
       index.ts      public exports (API-backed features)
@@ -89,6 +89,11 @@ TanStack Query rules:
 
 Dependency rule: `app` -> `features` -> `components` / `shared` / `config`. `components/` and `shared/` never import from
 `features/`. A feature may use another feature's files (e.g. checkout uses trips), but never the other way round in a cycle.
+Logic rule: a component calls one hook and renders. Example: `CheckoutForm` -> `useCheckout(query, quote)` returns
+`contact`, `errors`, `totals`, `changeContact`, `submit` ...; the form only wires them to inputs and scrolls to the first error.
+Name the hook after what the screen does (`useLoginForm`, `useTrackBooking`, `useMyTrips`, `useAdminResource`), keep pure
+calculations in `utils/` (no React), and give `submit()` a return value (false = a field needs fixing) instead of
+touching the DOM from the hook.
 API-backed features have an `index.ts`; import from it, e.g. `import { useAdminQuery } from "@/features/admin"`.
 
 ## 4. Error handling (guideline error table)

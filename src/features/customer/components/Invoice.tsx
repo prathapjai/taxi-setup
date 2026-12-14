@@ -2,23 +2,16 @@
 
 import Link from "next/link";
 import { Printer } from "lucide-react";
-import { findBooking, normalizeReference, paymentStatusOf } from "@/features/trips/utils/bookings";
-import { useNow, useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
-import { useProfile } from "@/shared/auth/profile";
+import { useInvoice } from "../hooks/use-customer-dashboard";
 import { formatINR } from "@/shared/utils/format-currency";
-import { formatPickup, getFareBreakup } from "@/features/trips/utils/trips";
+import { formatPickup } from "@/features/trips/utils/trips";
 import { GST_RATE } from "@/config/addons";
 import { Button, ButtonLink } from "@/components/common/Button";
 import LoadingState from "@/components/common/LoadingState";
 
 export default function Invoice({ reference }: { reference: string }) {
-  const bookings = useMyBookings();
-  const profile = useProfile();
-  const now = useNow();
-  if (now === 0) return <LoadingState height="h-64" />;
-
-  const ref = normalizeReference(reference);
-  const b = findBooking(bookings, ref, now);
+  const { ready, booking: b, profile, paid, breakup } = useInvoice(reference);
+  if (!ready) return <LoadingState height="h-64" />;
   if (!b)
     return (
       <p className="panel p-6 text-sm text-muted-foreground">
@@ -27,7 +20,7 @@ export default function Invoice({ reference }: { reference: string }) {
     );
 
   // No tax invoice before the payment is received.
-  if (paymentStatusOf(b) !== "paid")
+  if (!paid)
     return (
       <section className="panel max-w-2xl p-6 text-sm">
         <h1 className="text-xl font-extrabold">Invoice not available yet</h1>
@@ -39,7 +32,7 @@ export default function Invoice({ reference }: { reference: string }) {
       </section>
     );
 
-  const { fare: subtotal, gst } = getFareBreakup(b.total);
+  const { fare: subtotal, gst } = breakup;
 
   return (
     <div className="max-w-2xl">

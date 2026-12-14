@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { adminLogout } from "../api/admin.service";
+import { signOutAdmin as logout } from "../hooks/use-admin-forms";
 
 const NAV = [
   { href: "/admin", label: "Dashboard" },
@@ -20,11 +20,6 @@ const NAV = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-
-  async function logout() {
-    await adminLogout();
-    window.location.assign("/admin/login");
-  }
 
   // Covers the public site header/footer so the panel looks like its own app.
   return (

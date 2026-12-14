@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
-import { useBookings } from "../hooks/use-bookings";
+import { useTripList } from "../hooks/use-trip-list";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
 import { formatWhen, rupees, statusText } from "../utils/read-booking";
 import { humanize } from "@/shared/utils/format-text";
@@ -16,9 +15,7 @@ import { Chip } from "@/components/common/Chip";
 const LABELS: Record<TripFilter, string> = { upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled" };
 
 export default function TripList() {
-  const [tab, setTab] = useState<TripFilter>("upcoming");
-  const q = useBookings(tab);
-  const trips = q.data ?? [];
+  const { tab, setTab, query: q, trips } = useTripList();
 
   return (
     <div className="space-y-4">

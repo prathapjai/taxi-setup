@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import { BadgeCheck } from "lucide-react";
 import { OTP_CONFIG } from "@/config/auth";
-import { otpMessage } from "@/features/checkout/utils/otp";
-import type { useOtp } from "@/features/checkout/hooks/use-otp";
+import { useOtpEntry, type useOtp } from "@/features/checkout/hooks/use-otp";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 
@@ -22,8 +21,7 @@ type MobileOtpProps = {
 /** Send code → enter code → verified. Sits under the mobile field on the booking page. */
 export default function MobileOtp({ otp, verified, canSend, label, onVerified }: MobileOtpProps) {
   const uid = useId();
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  const { code, setCode, error, send, submit } = useOtpEntry(otp, onVerified);
 
   if (verified)
     return (
@@ -31,24 +29,6 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
         <BadgeCheck size={18} aria-hidden="true" /> {label} is verified
       </p>
     );
-
-  const send = () => {
-    setCode("");
-    setError("");
-    otp.send();
-  };
-
-  const submit = () => {
-    if (code.length !== OTP_CONFIG.length) return setError(`Enter the ${OTP_CONFIG.length}-digit code.`);
-    const { check, attemptsLeft } = otp.verify(code);
-    if (check === "ok") {
-      setError("");
-      setCode("");
-      onVerified();
-      return;
-    }
-    setError(otpMessage(check, attemptsLeft));
-  };
 
   if (!otp.sent)
     return (
@@ -72,10 +52,7 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
             maxLength={OTP_CONFIG.length}
             placeholder={OTP_CONFIG.demoCode}
             value={code}
-            onChange={(e) => {
-              setCode(e.target.value.replace(/\D/g, ""));
-              setError("");
-            }}
+            onChange={(e) => setCode(e.target.value)}
             // Enter must verify the code, NOT submit the whole booking form.
             onKeyDown={(e) => {
               if (e.key === "Enter") {

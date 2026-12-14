@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { cancelNow, countByTab, getTripStatus, pickupMs, tabOf, type TripTab } from "@/features/trips/utils/trips";
-import { useNow, useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
-import { formatINR } from "@/shared/utils/format-currency";
+import type { TripTab } from "@/features/trips/utils/trips";
+import { useMyTrips } from "../hooks/use-my-trips";
 import { siteConfig } from "@/config/site";
 import CancelDialog from "./CancelDialog";
 import TripCard from "./TripCard";
@@ -18,32 +16,9 @@ const tabs: { id: TripTab; label: string }[] = [
 ];
 
 export default function TripsList() {
-  const bookings = useMyBookings();
-  const now = useNow(); // 0 until the browser is running
-  const [tab, setTab] = useState<TripTab>("upcoming");
-  const [confirming, setConfirming] = useState<string | null>(null); // reference being cancelled
-  const [notice, setNotice] = useState("");
+  const { ready, now, tab, setTab, counts, rows, notice, cancelTarget, askCancel, closeCancel, confirmCancel } = useMyTrips();
 
-  if (now === 0) return <LoadingState height="h-40" />;
-
-  const all = bookings.map((b) => ({ b, status: getTripStatus(b, now) }));
-  const counts = countByTab(all.map((r) => r.status));
-  const rows = all
-    .filter((r) => tabOf(r.status) === tab)
-    .sort((x, y) => (tab === "upcoming" ? pickupMs(x.b) - pickupMs(y.b) : pickupMs(y.b) - pickupMs(x.b)));
-
-  const target = bookings.find((b) => b.reference === confirming) ?? null;
-
-  const confirmCancel = (reference: string) => {
-    const booking = bookings.find((b) => b.reference === reference);
-    if (!booking) return setConfirming(null);
-
-    const amount = cancelNow(booking); // refund is worked out at the moment of clicking
-
-    setConfirming(null);
-    setNotice(amount > 0 ? `${reference} cancelled. ${formatINR(amount)} will be refunded.` : `${reference} cancelled. No refund applies.`);
-    setTab("cancelled");
-  };
+  if (!ready) return <LoadingState height="h-40" />;
 
   return (
     <div>
@@ -78,13 +53,13 @@ export default function TripsList() {
         ) : (
           <ul className="mt-5 space-y-4">
             {rows.map(({ b, status }) => (
-              <TripCard key={b.reference} booking={b} status={status} onCancel={() => setConfirming(b.reference)} />
+              <TripCard key={b.reference} booking={b} status={status} onCancel={() => askCancel(b.reference)} />
             ))}
           </ul>
         )}
       </div>
 
-      <CancelDialog booking={target} now={now} onClose={() => setConfirming(null)} onConfirm={(b) => confirmCancel(b.reference)} />
+      <CancelDialog booking={cancelTarget} now={now} onClose={closeCancel} onConfirm={(b) => confirmCancel(b.reference)} />
     </div>
   );
 }

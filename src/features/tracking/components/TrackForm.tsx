@@ -1,21 +1,14 @@
 "use client";
 
-import { PATTERNS } from "@/config/validation";
-import { useId, useState } from "react";
+import { useId } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import {
-  DEMO_REFERENCE,
-  findBooking,
-  normalizeReference,
-  type StoredBooking,
-} from "@/features/trips/utils/bookings";
+import { DEMO_REFERENCE, type StoredBooking } from "@/features/trips/utils/bookings";
 import Detail from "@/components/common/Detail";
 import { getTrackingState } from "@/features/tracking/utils/tracking";
 import { formatPickup } from "@/features/trips/utils/trips";
-import { useNow, useStoredBookings } from "@/features/trips/hooks/use-stored-bookings";
+import { useTrackBooking } from "@/features/tracking/hooks/use-track-booking";
 import DriverCard from "./DriverCard";
 import StatusTimeline from "./StatusTimeline";
 import { formatINR } from "@/shared/utils/format-currency";
@@ -24,31 +17,11 @@ import { FormError } from "@/components/common/FormError";
 
 export default function TrackForm() {
   const uid = useId();
-  const initial = useSearchParams().get("ref") ?? ""; // /track-ride?ref=GCX123456
-
-  const [value, setValue] = useState(initial);
-  const [queried, setQueried] = useState(normalizeReference(initial)); // the reference being shown
-  const [error, setError] = useState("");
-
-  const bookings = useStoredBookings();
-  const now = useNow(); // 0 until the page is running in the browser
-
-  const booking =
-    queried && now > 0 ? findBooking(bookings, queried, now) : undefined;
-  const notFound = queried !== "" && now > 0 && !booking;
+  const { value, change, error, search, trySample, queried, booking, notFound, now } = useTrackBooking();
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const ref = normalizeReference(value);
-
-    if (!ref) return setError("Enter your booking reference.");
-    if (!PATTERNS.trackReference.test(ref))
-      return setError(
-        `That doesn't look like a booking reference. It looks like ${DEMO_REFERENCE}.`,
-      );
-
-    setError("");
-    setQueried(ref);
+    search();
   };
 
   return (
@@ -78,10 +51,7 @@ export default function TrackForm() {
               id={`${uid}-ref`}
               type="text"
               value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                setError("");
-              }}
+              onChange={(e) => change(e.target.value)}
               placeholder={`e.g. ${DEMO_REFERENCE}`}
               autoComplete="off"
               autoCapitalize="characters"
@@ -131,10 +101,7 @@ export default function TrackForm() {
           booked from. You can also try the sample reference{" "}
           <button
             type="button"
-            onClick={() => {
-              setValue(DEMO_REFERENCE);
-              setQueried(DEMO_REFERENCE);
-            }}
+            onClick={trySample}
             className="font-mono font-semibold text-brand-text hover:underline focus-ring"
           >
             {DEMO_REFERENCE}

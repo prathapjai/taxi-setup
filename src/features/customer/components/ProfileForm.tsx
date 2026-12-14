@@ -1,33 +1,16 @@
 "use client";
 
-import { PATTERNS } from "@/config/validation";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { logout, useSession } from "@/shared/auth";
-import { saveProfile, useProfile } from "@/shared/auth/profile";
+import { useProfileForm } from "../hooks/use-profile-form";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 
 export default function ProfileForm() {
-  const profile = useProfile();
-  const session = useSession();
-  const router = useRouter();
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const { profile, mobile, errors, saved, save, signOut } = useProfileForm();
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const name = String(f.get("name")).trim();
-    const email = String(f.get("email")).trim();
-    const found: Record<string, string> = {};
-    if (name.length < 2) found.name = "Enter your full name";
-    if (email && !PATTERNS.email.test(email)) found.email = "Enter a valid email";
-    setErrors(found);
-    setSaved(false);
-    if (Object.keys(found).length) return;
-    saveProfile({ ...profile, name, email });
-    setSaved(true);
+    save({ name: String(f.get("name") ?? ""), email: String(f.get("email") ?? "") });
   };
 
   // key re-mounts the form once stored values load, so defaultValue picks them up.
@@ -41,7 +24,7 @@ export default function ProfileForm() {
       <form key={profile.name + profile.email} onSubmit={onSubmit} noValidate className="panel max-w-lg space-y-4 p-6">
       <div>
         <label htmlFor="p-mobile" className="field-label">Mobile number</label>
-        <div className="field-control"><input id="p-mobile" value={session?.mobile || profile.mobile || "Not added yet"} readOnly disabled /></div>
+        <div className="field-control"><input id="p-mobile" value={mobile || "Not added yet"} readOnly disabled /></div>
         <p className="mt-1 text-xs text-muted-foreground">Verified with the one-time code you used to log in.</p>
       </div>
       <div>
@@ -63,10 +46,7 @@ export default function ProfileForm() {
       </form>
       <Button
         variant="danger"
-        onClick={() => {
-          logout();
-          router.replace("/login");
-        }}
+        onClick={signOut}
         className="mt-6 md:hidden"
       >
         Logout
