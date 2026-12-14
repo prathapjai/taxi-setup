@@ -1,7 +1,7 @@
 // Every booking query and mutation, defined once.
 // Hooks use these; a server component can use the same options to prefetch (queryClient.prefetchQuery).
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeys } from "@/shared/api/query-keys";
 import { readBooking, readList } from "../utils/read-booking";
 import type { CreateBookingInput, TripFilter } from "../types/booking.types";
 import { cancelBooking, createBooking, getBooking, listBookings } from "./bookings.service";

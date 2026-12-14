@@ -1,9 +1,14 @@
-// BROWSER service for the admin panel. Every call goes through the admin proxy (scope "admin"),
-// which only forwards the paths listed in server/allowlist.ts.
-import { ADMIN_HEADER } from "@/config/auth";
-import { api } from "@/lib/api/client";
+// BROWSER service for the admin panel.
+// Login and logout call the GoCabxi API directly. The data calls still go through our admin proxy
+// (scope "admin", only the paths in server/allowlist.ts) until they move to the direct API too.
+import { GOCABXI_API } from "@/shared/endpoints";
+import { ApiError } from "@/shared/api/api-error";
+import { api } from "@/shared/api/client";
+import { gocabxi } from "@/shared/api/gocabxi-client";
+import { endSession } from "@/lib/auth/end-session";
+import { tokens } from "@/lib/auth/token-store";
+import { pickTokens, readUser } from "@/lib/auth/tokens";
 import type { QueryParams } from "@/types/api.types";
-import { API_ROUTES } from "@/config/endpoints";
 
 export const adminGet = (path: string, query?: QueryParams, signal?: AbortSignal) =>
   api.get<unknown>(path, { scope: "admin", query, signal });
@@ -12,10 +17,30 @@ export const adminPost = (path: string, body?: unknown) => api.post<unknown>(pat
 
 export const adminPatch = (path: string, body: unknown) => api.patch<unknown>(path, body, { scope: "admin" });
 
-/** Login is the one admin call that is not behind the proxy and must not redirect on 401. */
-export const adminLogin = (identifier: string, password: string) =>
-  api.post<unknown>(API_ROUTES.admin.login, { identifier, password }, { scope: "none" });
+/**
+ * POST /auth/login with email/mobile + password, directly on the GoCabxi API.
+ * Then asks the API itself whether this account may use admin calls (GET /admin/settings);
+ * we never guess from role names. Only an admin's tokens are kept.
+ */
+export async function adminLogin(identifier: string, password: string) {
+  const data = await gocabxi.post<unknown>(GOCABXI_API.auth.login, { identifier, password }, { scope: "none" });
+  const pair = pickTokens(data);
+  if (!pair) throw new ApiError(502, "Signed in, but the answer could not be read. Please try again.");
 
-/** Ends the admin session (clears the admin cookies on the server). Never throws: the panel goes to the login page either way. */
-export const adminLogout = () =>
-  api.post<unknown>(API_ROUTES.admin.logout, undefined, { scope: "none", headers: { [ADMIN_HEADER]: "1" } }).catch(() => null);
+  try {
+    await gocabxi.get(GOCABXI_API.admin.settings, { scope: "none", headers: { Authorization: `Bearer ${pair.access}` } });
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+      // Not an admin: end the login we just made so its refresh token is not left valid.
+      await gocabxi.post(GOCABXI_API.auth.logout, { refreshToken: pair.refresh }, { scope: "none" }).catch(() => null);
+      throw new ApiError(403, "This account does not have admin access.");
+    }
+    throw e;
+  }
+
+  tokens.set("admin", pair);
+  return { ok: true, user: readUser(data) };
+}
+
+/** Ends the admin session (POST /auth/logout, then forgets the admin tokens). Never throws. */
+export const adminLogout = () => endSession("admin");

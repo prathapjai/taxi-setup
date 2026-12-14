@@ -1,5 +1,5 @@
 // config/env.ts: settings read from .env.local. Only NEXT_PUBLIC_* values (safe for the browser) live here;
-// server secrets such as GOCABXI_API_URL are read only in lib/api/server-client.ts.
+// the server-only GOCABXI_API_URL is read in shared/api/server/server-client.ts (used by the /api routes not yet moved).
 //
 // Payment mode is a SETTING, not hard-coded (spec Part 3):
 //   NEXT_PUBLIC_PAYMENT_MODE=FULL | ADVANCE   NEXT_PUBLIC_ADVANCE_PERCENT=25   NEXT_PUBLIC_DEMO_PAYMENTS=true|false
@@ -24,3 +24,9 @@ export const defaultPaymentOption: "part" | "full" = paymentConfig.mode === "ADV
 
 /** true = the booking form only offers cities the API returns (no built-in fallback list). */
 export const REQUIRE_API_CITIES = process.env.NEXT_PUBLIC_REQUIRE_API_CITIES === "true";
+
+/**
+ * The GoCabxi API that the BROWSER calls directly (auth today; the other features will follow).
+ * Set NEXT_PUBLIC_GOCABXI_API_URL to point at another environment, e.g. a staging API.
+ */
+export const GOCABXI_API_BASE_URL = `${(process.env.NEXT_PUBLIC_GOCABXI_API_URL || "https://api.gocabxi.com").replace(/\/+$/, "")}/api/v1`;

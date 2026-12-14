@@ -1,6 +1,6 @@
-import { GOCABXI_API } from "@/config/endpoints";
-import { backend } from "@/lib/api/server-client";
-import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
+import { GOCABXI_API } from "@/shared/endpoints";
+import { backend } from "@/shared/api/server/server-client";
+import { handle, readBody, relay, reply, requireSession } from "@/shared/api/server/relay";
 
 // After Razorpay says "paid", the API checks the signature -> POST /api/v1/payments/verify
 // Only the API can say a payment is real. The browser's word is never enough.

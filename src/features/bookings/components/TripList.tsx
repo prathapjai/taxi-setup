@@ -5,10 +5,11 @@ import { useState } from "react";
 import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
-import { errorMessage } from "@/lib/api/api-error";
+import { errorMessage } from "@/shared/api/api-error";
 import { useBookings } from "../hooks/use-bookings";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
 import { formatWhen, rupees, statusText } from "../utils/read-booking";
+import { humanize } from "@/lib/utils/format-text";
 
 const LABELS: Record<TripFilter, string> = { upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled" };
 
@@ -41,7 +42,7 @@ export default function TripList() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-mono text-sm font-semibold">{t.reference ?? "-"}</p>
-                  <p className="font-semibold">{[t.from, t.to].filter(Boolean).join(" → ") || t.serviceType?.replace(/_/g, " ") || "Trip"}</p>
+                  <p className="font-semibold">{[t.from, t.to].filter(Boolean).join(" → ") || (t.serviceType && humanize(t.serviceType)) || "Trip"}</p>
                   <p className="text-sm text-muted-foreground">{formatWhen(t.pickupAt)}{t.vehicle ? ` · ${t.vehicle}` : ""}</p>
                 </div>
                 <div className="text-right">

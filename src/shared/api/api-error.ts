@@ -1,4 +1,4 @@
-// lib/api/api-error.ts: ONE error type for every failed call, plus safe default messages.
+// shared/api/api-error.ts: ONE error type for every failed call, plus safe default messages.
 // The message is always short and safe to show. Raw server text is never shown (guideline: error handling).
 export class ApiError extends Error {
   readonly status: number; // 0 = network problem or timeout

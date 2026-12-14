@@ -1,6 +1,6 @@
 // SERVER service: used by server components (e.g. /search). Never import this from a "use client" file.
-import { GOCABXI_API } from "@/config/endpoints";
-import { backend } from "@/lib/api/server-client";
+import { GOCABXI_API } from "@/shared/endpoints";
+import { backend } from "@/shared/api/server/server-client";
 import type { City } from "../types/city.types";
 
 /** Public call, no login. Returns an empty list if the API cannot be reached. */

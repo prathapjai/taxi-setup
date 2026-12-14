@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CircleCheck, CircleX, FileText, UserRound } from "lucide-react";
 import { markPaid, markPaymentFailed, normalizeReference, paymentStatusOf } from "@/lib/bookings";
 import { useNow, useStoredBookings } from "@/lib/use-bookings";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import { siteConfig } from "@/config/site";
 import { paymentConfig } from "@/config/env";
 import { formatPickup, pickupMs } from "@/lib/trips";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, FileText, MapPin } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import type { StoredBooking } from "@/lib/bookings";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import { formatPickup, isOpen, needsPayment, statusChip, statusLabel, type TripStatus } from "@/lib/trips";
 
 type Props = { booking: StoredBooking; status: TripStatus; onCancel?: () => void };

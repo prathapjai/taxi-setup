@@ -9,17 +9,8 @@ import PostBody from "@/components/blog/PostBody";
 import PostCard from "@/components/blog/PostCard";
 import PostCover from "@/components/blog/PostCover";
 import PostFaq from "@/components/blog/PostFaq";
-import {
-  categoryUrl,
-  formatPostDate,
-  getAllPosts,
-  getAuthor,
-  getCategoryName,
-  getPost,
-  getRelatedPosts,
-  postUrl,
-  readingMinutes,
-} from "@/lib/blog";
+import { formatPostDate } from "@/lib/utils/format-date";
+import { categoryUrl, getAllPosts, getAuthor, getCategoryName, getPost, getRelatedPosts, postUrl, readingMinutes } from "@/lib/blog";
 
 type PageProps = { params: Promise<{ slug: string }> };
 

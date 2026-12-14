@@ -18,7 +18,7 @@ import { formatPickup } from "@/lib/trips";
 import { useNow, useStoredBookings } from "@/lib/use-bookings";
 import DriverCard from "./DriverCard";
 import StatusTimeline from "./StatusTimeline";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 
 export default function TrackForm() {
   const uid = useId();

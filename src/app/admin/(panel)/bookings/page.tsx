@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DataTable } from "@/features/admin/components/DataTable";
 import { useAdminQuery } from "@/features/admin";
 import { BOOKING_STATUSES } from "@/config/statuses";
+import { humanize } from "@/lib/utils/format-text";
 
 export default function Page() {
   const [status, setStatus] = useState("");
@@ -21,7 +22,7 @@ export default function Page() {
           <label className="field-label" htmlFor="b-status">Status</label>
           <select id="b-status" className="field-control" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All</option>
-            {BOOKING_STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+            {BOOKING_STATUSES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
           </select>
         </div>
         <div>

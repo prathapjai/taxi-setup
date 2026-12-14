@@ -1,6 +1,7 @@
 "use client";
 
 import { REQUIRE_API_CITIES } from "@/config/env";
+import { toLocalISO } from "@/lib/utils/format-date";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -52,20 +53,12 @@ const initialState: FormState = {
   address: "",
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** "2026-10-20" or "2026-10-20T18:35" in the visitor's local time zone. Browser-only. */
-function localISO(d: Date, withTime: boolean) {
-  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  return withTime ? `${day}T${pad(d.getHours())}:${pad(d.getMinutes())}` : day;
-}
-
 /** Callback refs set the earliest selectable value once the input is in the browser. */
 const minDate = (el: HTMLInputElement | null) => {
-  if (el) el.min = localISO(new Date(), false);
+  if (el) el.min = toLocalISO(new Date(), false);
 };
 const minDateTime = (min?: string) => (el: HTMLInputElement | null) => {
-  if (el) el.min = min || localISO(new Date(), true);
+  if (el) el.min = min || toLocalISO(new Date(), true);
 };
 
 const isPast = (value: string) => new Date(value).getTime() < Date.now();

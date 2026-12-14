@@ -1,5 +1,6 @@
 // features/bookings/utils/read-booking.ts: reads a booking / quote / payment answer from the real API.
 import { isObj, num, pick, str, get } from "@/lib/utils/pick";
+import { humanize } from "@/lib/utils/format-text";
 export { rupees } from "@/lib/utils/format-currency";
 export { formatWhen } from "@/lib/utils/format-date";
 
@@ -52,7 +53,7 @@ const LABELS: Record<string, string> = {
   settled: "Trip completed",
   cancelled: "Cancelled",
 };
-export const statusText = (s: string | null) => (s ? (LABELS[s] ?? s.replace(/_/g, " ")) : "-");
+export const statusText = (s: string | null) => (s ? (LABELS[s] ?? humanize(s)) : "-");
 export const canPay = (s: string | null) => s === "pending_payment";
 export const canCancel = (s: string | null) =>
   s !== null && !["trip_started", "trip_completed", "invoice_generated", "settled", "cancelled"].includes(s);

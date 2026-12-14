@@ -1,6 +1,6 @@
 import { ADMIN_HEADER } from "@/config/auth";
-import { backend } from "@/lib/api/server-client";
-import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
+import { backend } from "@/shared/api/server/server-client";
+import { handle, readBody, relay, reply, requireSession } from "@/shared/api/server/relay";
 import { isAllowed, safeQuery } from "@/features/admin/server/allowlist";
 
 // The admin panel's ONE door to the API.

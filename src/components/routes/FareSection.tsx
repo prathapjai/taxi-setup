@@ -1,6 +1,6 @@
 import { Bus, Car, CarFront } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import type { RouteCab, RoutePage } from "@/lib/routes";
 
 const icons = { sedan: Car, suv: CarFront, bus: Bus } as const;

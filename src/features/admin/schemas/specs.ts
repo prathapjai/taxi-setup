@@ -3,8 +3,9 @@
 // field, change it here once and every create/edit form follows.
 import { BOOKING_STATUSES, FUEL_TYPES, SERVICE_TYPES } from "@/config/statuses";
 import type { FieldSpec } from "@/features/admin/schemas/form";
+import { humanize } from "@/lib/utils/format-text";
 
-const opts = (...values: readonly string[]) => values.map((v) => ({ value: v, label: v.replace(/_/g, " ") }));
+const opts = (...values: readonly string[]) => values.map((v) => ({ value: v, label: humanize(v) }));
 
 
 export const cityFields: FieldSpec[] = [

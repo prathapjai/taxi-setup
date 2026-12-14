@@ -1,7 +1,7 @@
-import { GOCABXI_API } from "@/config/endpoints";
+import { GOCABXI_API } from "@/shared/endpoints";
 import { TRIP_FILTERS } from "@/config/statuses";
-import { backend } from "@/lib/api/server-client";
-import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
+import { backend } from "@/shared/api/server/server-client";
+import { handle, readBody, relay, reply, requireSession } from "@/shared/api/server/relay";
 
 
 // My trips -> GET /api/v1/bookings?filter=upcoming|completed|cancelled

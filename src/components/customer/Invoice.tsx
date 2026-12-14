@@ -5,7 +5,7 @@ import { Printer } from "lucide-react";
 import { findBooking, normalizeReference, paymentStatusOf } from "@/lib/bookings";
 import { useNow, useMyBookings } from "@/lib/use-bookings";
 import { useProfile } from "@/lib/profile";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import { formatPickup, getFareBreakup } from "@/lib/trips";
 import { GST_RATE } from "@/config/addons";
 

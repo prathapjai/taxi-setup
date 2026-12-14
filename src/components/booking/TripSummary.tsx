@@ -1,9 +1,5 @@
-import {
-  formatDateLong,
-  formatTime,
-  type Quote,
-  type SearchQuery,
-} from "@/lib/search";
+import { formatDateLong, formatTime } from "@/lib/utils/format-date";
+import { type Quote, type SearchQuery } from "@/lib/search";
 
 export default function TripSummary({
   query,

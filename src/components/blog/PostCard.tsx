@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Post } from "@/content/blog";
-import { formatPostDate, getCategoryName, postUrl } from "@/lib/blog";
+import { formatPostDate } from "@/lib/utils/format-date";
+import { getCategoryName, postUrl } from "@/lib/blog";
 import PostCover from "./PostCover";
 
 export default function PostCard({ post }: { post: Post }) {

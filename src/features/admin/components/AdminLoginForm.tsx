@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { errorMessage } from "@/lib/api/api-error";
+import { errorMessage } from "@/shared/api/api-error";
 import { useAdminLogin } from "../hooks/use-admin";
 
 export function AdminLoginForm() {

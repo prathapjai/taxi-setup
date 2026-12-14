@@ -1,7 +1,7 @@
 // SERVER service for quotes. Public calls (no login). Never import this from a "use client" file.
-import { backend } from "@/lib/api/server-client";
-import { defaultMessage, messageFromBody } from "@/lib/api/api-error";
-import { GOCABXI_API } from "@/config/endpoints";
+import { backend } from "@/shared/api/server/server-client";
+import { defaultMessage, messageFromBody } from "@/shared/api/api-error";
+import { GOCABXI_API } from "@/shared/endpoints";
 import type { QuoteBody } from "../utils/build-quote-request";
 
 export type QuoteResult = { ok: true; data: unknown } | { ok: false; status: number; message: string };

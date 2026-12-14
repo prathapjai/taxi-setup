@@ -1,7 +1,7 @@
 // BROWSER service: the only place that knows how to call the booking endpoints.
 // Returns the API's raw answers. Hooks shape them for screens (see bookings.queries.ts).
-import { api } from "@/lib/api/client";
-import { API_ROUTES } from "@/config/endpoints";
+import { api } from "@/shared/api/client";
+import { API_ROUTES } from "@/shared/endpoints";
 import type { CreateBookingInput, TripFilter } from "../types/booking.types";
 
 const E = API_ROUTES.bookings;

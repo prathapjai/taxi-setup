@@ -3,7 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { addons } from "@/config/addons";
 import { addonCost } from "@/lib/booking";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 
 type AddonsCardProps = {
   selected: string[];

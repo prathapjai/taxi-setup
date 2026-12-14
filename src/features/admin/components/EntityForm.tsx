@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { errorMessage } from "@/lib/api/api-error";
+import { errorMessage } from "@/shared/api/api-error";
 import { buildPayload, initialValues, type FieldSpec, type Values } from "@/features/admin/schemas/form";
 import { cell, type Row } from "@/features/admin/utils/rows";
 import { useAdminQuery } from "../hooks/use-admin";

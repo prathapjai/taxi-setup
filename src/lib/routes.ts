@@ -1,6 +1,7 @@
 import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
 import { routeFacts, type RouteFacts } from "@/content/routes";
-import { formatINR, getQuotes, type SearchQuery } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
+import { getQuotes, type SearchQuery } from "@/lib/search";
 
 /* ------------------------------------------------------------------ */
 /* Demo numbers (replace with real data later)                          */

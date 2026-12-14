@@ -2,10 +2,11 @@
 // The API docs do not show list shapes, so this accepts a plain array OR an object that
 // holds the array under a common name (items, data, results, rows).
 // Pure code, no React.
+import { isObj } from "@/lib/utils/pick";
+
 
 export type Row = Record<string, unknown>;
 
-const isObj = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
 
 export function extractRows(data: unknown): Row[] {
   if (Array.isArray(data)) return data.filter(isObj);
@@ -34,12 +35,6 @@ export function pickColumns(rows: Row[], preferred: string[], max = 7): string[]
   }
   return columns.slice(0, max);
 }
-
-/** "pickupAt" -> "Pickup at" */
-export const humanize = (key: string) => {
-  const s = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim().toLowerCase();
-  return s.charAt(0).toUpperCase() + s.slice(1);
-};
 
 /** One value as text for a table cell. */
 export function cell(v: unknown): string {

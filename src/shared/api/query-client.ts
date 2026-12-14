@@ -1,10 +1,10 @@
-// lib/api/query-client.ts: the TanStack Query settings for the whole site.
+// shared/api/query-client.ts: the TanStack Query settings for the whole site.
 import { isServer, MutationCache, QueryClient, type QueryKey } from "@tanstack/react-query";
 import { APP_CONFIG } from "@/config/app.config";
 import { ApiError } from "./api-error";
 
 // Types for the whole app:
-//  - `error` in useQuery/useMutation is an ApiError (lib/api/client.ts turns every failure into one).
+//  - `error` in useQuery/useMutation is an ApiError (shared/api/client.ts turns every failure into one).
 //  - a mutation may list the cache keys it makes stale in `meta.invalidates` (see below).
 declare module "@tanstack/react-query" {
   interface Register {

@@ -1,14 +1,7 @@
 import type { authors } from "@/content/blog";
+import { initials } from "@/lib/utils/format-text";
 
 type Author = (typeof authors)[keyof typeof authors];
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 /** "About the author" box at the end of an article. */
 export default function AuthorBox({ author }: { author: Author }) {

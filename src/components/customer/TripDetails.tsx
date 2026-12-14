@@ -8,7 +8,7 @@ import DriverCard from "@/components/track/DriverCard";
 import StatusTimeline from "@/components/track/StatusTimeline";
 import { siteConfig } from "@/config/site";
 import { findBooking, normalizeReference, paymentStatusOf } from "@/lib/bookings";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import { getTrackingState } from "@/lib/tracking";
 import {
   cancelNow,

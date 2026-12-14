@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import PayLive from "@/features/payments/components/PaymentPanel";
-import { hasSession } from "@/lib/auth/session";
+import RequireAuth from "@/features/auth/components/RequireAuth";
 
 export const metadata: Metadata = { title: "Payment | GoCabxi", robots: { index: false } };
 
@@ -23,6 +22,9 @@ export default function PayPage({ params }: Props) {
 async function Guard({ params }: Props) {
   const { reference } = await params;
   const ref = decodeURIComponent(reference);
-  if (!(await hasSession())) redirect(`/login?next=${encodeURIComponent(`/pay/${encodeURIComponent(ref)}`)}`);
-  return <PayLive reference={ref} />;
+  return (
+    <RequireAuth next={`/pay/${encodeURIComponent(ref)}`} fallback={<div className="panel h-64 animate-pulse" aria-busy="true" />}>
+      <PayLive reference={ref} />
+    </RequireAuth>
+  );
 }

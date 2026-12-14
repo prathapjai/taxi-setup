@@ -77,11 +77,3 @@ export function readingMinutes(post: Post) {
     .join(" ");
   return Math.max(1, Math.round(text.split(/\s+/).length / 200));
 }
-
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-
-/** "2026-09-07" → "September 7, 2026" (no time-zone surprises). */
-export function formatPostDate(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${MONTHS[m - 1]} ${d}, ${y}`;
-}

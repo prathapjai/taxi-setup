@@ -1,4 +1,6 @@
 import { MAX_SAVED_BOOKINGS, STORAGE_EVENTS, STORAGE_KEYS } from "@/config/storage";
+import { createLocalStore } from "@/lib/utils/local-store";
+import { toLocalISO } from "@/lib/utils/format-date";
 
 export type PaymentStatus = "pending" | "paid" | "failed";
 
@@ -32,8 +34,7 @@ export type StoredBooking = {
   driver?: { name: string; phone: string; vehicleModel: string; vehicleNumber: string };
 };
 
-const KEY = STORAGE_KEYS.bookings;
-const EVENT = STORAGE_EVENTS.bookings;
+const store = createLocalStore(STORAGE_KEYS.bookings, STORAGE_EVENTS.bookings);
 const MAX_SAVED = MAX_SAVED_BOOKINGS;
 
 /** A sample reference anyone can try on the Track page. */
@@ -84,11 +85,10 @@ export function parseBookings(raw: string | null): StoredBooking[] {
 /** Merge new values into one saved booking. */
 export function updateBooking(reference: string, patch: Partial<StoredBooking>) {
   try {
-    const all = parseBookings(localStorage.getItem(KEY)).map((b) =>
+    const all = parseBookings(store.read()).map((b) =>
       b.reference === reference ? { ...b, ...patch } : b,
     );
-    localStorage.setItem(KEY, JSON.stringify(all));
-    window.dispatchEvent(new Event(EVENT));
+    store.write(JSON.stringify(all));
   } catch {
     // Storage blocked: nothing to update.
   }
@@ -113,11 +113,10 @@ export const markPaymentFailed = (reference: string) => updateBooking(reference,
 /** Marks a saved booking as cancelled. Refund is worked out in lib/trips.ts. */
 export function cancelBooking(reference: string, refund: number) {
   try {
-    const all = parseBookings(localStorage.getItem(KEY)).map((b) =>
+    const all = parseBookings(store.read()).map((b) =>
       b.reference === reference ? { ...b, cancelledAt: Date.now(), refund } : b,
     );
-    localStorage.setItem(KEY, JSON.stringify(all));
-    window.dispatchEvent(new Event(EVENT));
+    store.write(JSON.stringify(all));
   } catch {
     // Storage blocked: nothing to update.
   }
@@ -125,39 +124,16 @@ export function cancelBooking(reference: string, refund: number) {
 
 export function saveBooking(booking: StoredBooking) {
   try {
-    const rest = parseBookings(localStorage.getItem(KEY)).filter((b) => b.reference !== booking.reference);
-    localStorage.setItem(KEY, JSON.stringify([booking, ...rest].slice(0, MAX_SAVED)));
-    window.dispatchEvent(new Event(EVENT)); // tells open pages to refresh
+    const rest = parseBookings(store.read()).filter((b) => b.reference !== booking.reference);
+    store.write(JSON.stringify([booking, ...rest].slice(0, MAX_SAVED))); // also tells open pages to refresh
   } catch {
     // Storage can be blocked (private mode). The booking still works, it just can't be tracked later.
   }
 }
 
 /** Used by useSyncExternalStore in lib/use-bookings.ts */
-export function subscribeBookings(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
-}
-
-export function getBookingsSnapshot(): string | null {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** ms timestamp → "2026-12-22T07:00" in the visitor's time zone. */
-export function toLocalISO(ms: number) {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+export const subscribeBookings = store.subscribe;
+export const getBookingsSnapshot = store.read;
 
 /** The sample booking: always picks up 90 minutes from "now". */
 export function demoBooking(now: number): StoredBooking {

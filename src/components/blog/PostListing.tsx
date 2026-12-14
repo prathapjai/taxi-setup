@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CategorySlug } from "@/content/blog";
 import { filterPosts, paginate, parsePage } from "@/lib/blog";
+import { firstParam } from "@/lib/utils/search-params";
 import BlogPagination from "./BlogPagination";
 import PostCard from "./PostCard";
 
@@ -10,7 +11,6 @@ type PostListingProps = {
   searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
 };
 
-const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
 
 export default async function PostListing({
   category,
@@ -18,10 +18,10 @@ export default async function PostListing({
   searchParams,
 }: PostListingProps) {
   const sp = await searchParams;
-  const q = first(sp.q)?.trim().slice(0, 80) ?? "";
+  const q = firstParam(sp.q)?.trim().slice(0, 80) ?? "";
   const result = paginate(
     filterPosts({ category, q }),
-    parsePage(first(sp.page)),
+    parsePage(firstParam(sp.page)),
   );
 
   return (

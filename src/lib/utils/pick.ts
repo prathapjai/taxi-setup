@@ -1,4 +1,4 @@
-// lib/pick.ts: reads a value from an API object that may use one of several field names.
+// lib/utils/pick.ts: reads a value from an API object that may use one of several field names.
 // The API docs do not show response shapes, so screens look under the likely names.
 // Once you see the real names (use the "Raw data" boxes), keep only the right one in each list.
 export type Json = Record<string, unknown>;

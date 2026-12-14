@@ -5,7 +5,7 @@ import { useState } from "react";
 import ErrorState from "@/components/common/ErrorState";
 import KeyValues from "@/components/common/KeyValues";
 import LoadingState from "@/components/common/LoadingState";
-import { errorMessage } from "@/lib/api/api-error";
+import { errorMessage } from "@/shared/api/api-error";
 import { useBooking, useCancelBooking } from "../hooks/use-bookings";
 import { canCancel, canPay, formatWhen, rupees, statusText } from "../utils/read-booking";
 

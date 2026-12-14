@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { APP_CONFIG } from "@/config/app.config";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeys } from "@/shared/api/query-keys";
 import { getCities } from "./cities.service";
 
 export const cityQueries = {

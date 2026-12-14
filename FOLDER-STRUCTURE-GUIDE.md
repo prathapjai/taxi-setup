@@ -9,26 +9,34 @@ Built from `FRONTEND DEVELOPMENT ENGINEERING GUIDELINES`. Read this first.
 - `/search` shows fares only after a pricing rule exists (Admin > Pricing).
 
 ## 2. The one rule
-A screen never calls `fetch` or axios. The path of every call:
+A screen never calls `fetch` itself. The backend is the GoCabxi API (Swagger: https://api.gocabxi.com/api/docs).
+The browser calls it **directly**; this repo is moving away from its own `/api` routes.
 
     Component (UI only)
       -> hook (thin: useQuery / useMutation)                  features/<x>/hooks
         -> queries (queryOptions / mutationOptions, keys)      features/<x>/api/<x>.queries.ts
           -> service (one function per API call)               features/<x>/api/<x>.service.ts
-            -> api.get / post / put / patch / delete / upload  lib/api/client.ts (timeout, errors, 401 redirect)
-              -> our route  /api/...                           app/api/**  (adds the httpOnly login cookie)
-                -> server-client                               lib/api/server-client.ts
-                  -> https://api.gocabxi.com/api/v1/...
+            -> gocabxi.get / post / put / patch / delete / upload    shared/api/gocabxi-client.ts
+                 adds "Authorization: Bearer <token>", renews it once on a 401, else opens the login page
+              -> https://api.gocabxi.com/api/v1/...            (paths in shared/endpoints -> GOCABXI_API)
 
-Server pages (`/search`, `/book`) skip the browser part: page -> `api/<x>.server.ts` -> server-client.
+**Done so far: auth.** Customer OTP login (request, verify), `me`, logout and token refresh, and the admin password
+login, all call the API directly. The tokens are kept in the browser (`lib/auth/token-store.ts`, localStorage key
+`gocabxi:tokens`), one pair for the customer and one for the admin. Pages that need a login wrap their content in
+`<RequireAuth>` (`features/auth/components/RequireAuth.tsx`).
+
+**Not moved yet** (still call this repo's `/api` routes with `api.*` from `shared/api/client.ts`, which rely on the old
+httpOnly cookies, so they do not work after a direct login until they move): bookings, payments, cities, quotes,
+contact and the admin panel's data. Move each one by switching its service from `api` to `gocabxi` and its paths from
+`API_ROUTES` to `GOCABXI_API`, then delete its `/api` route.
 
 TanStack Query rules:
-- **Cache keys** live in one file, `lib/api/query-keys.ts`. Features never import keys from each other.
+- **Cache keys** live in one file, `shared/api/query-keys.ts`. Features never import keys from each other.
 - **Queries and mutations** are defined once per feature in `api/<x>.queries.ts` with `queryOptions` / `mutationOptions`.
   Hooks wrap them; a server component can reuse the same options to prefetch (`getQueryClient().prefetchQuery(...)`).
 - **Shaping data**: a query's `select` turns the raw API answer into what screens use (e.g. bookings -> `LiveBooking`).
 - **Refreshing after a change**: a mutation lists the keys it makes stale in `meta: { invalidates: [...] }`.
-  One handler in `lib/api/query-client.ts` refreshes them; `mutateAsync` waits until the fresh data has loaded.
+  One handler in `shared/api/query-client.ts` refreshes them; `mutateAsync` waits until the fresh data has loaded.
 - **Errors**: `error` is typed as `ApiError` everywhere. Lists retry only network and 5xx errors; mutations never retry.
 - **Logout** removes the customer's cached data (`lib/auth`), so a shared device never shows the previous person's trips.
 
@@ -37,7 +45,7 @@ TanStack Query rules:
     app/            routes only (thin pages) + app/api route handlers
     components/     shared UI: common/ (Loading, Error, Empty, StatusBadge, PageHeader, KeyValues), layout/, ui/, home/, ...
     features/<x>/   every feature has the same shape:
-      api/          <x>.service.ts (browser)  <x>.server.ts (server pages)  <x>.queries.ts   (paths come from config/endpoints.ts)
+      api/          <x>.service.ts (browser)  <x>.server.ts (server pages)  <x>.queries.ts   (paths come from shared/endpoints)
       hooks/        thin useQuery / useMutation wrappers
       components/  types/  schemas/  utils/   (as needed)
       index.ts      the feature's public exports
@@ -50,11 +58,17 @@ TanStack Query rules:
       contact/      send mutation used by the contact and support forms
       admin/        resource query + save/action/login mutations, schemas (form specs), server/allowlist, components
     hooks/          use-debounce
+    shared/         code every feature uses for talking to the API
+      api/          gocabxi-client.ts (direct API: gocabxi.get/post/put/patch/delete/upload), client.ts (old /api routes: api.*),
+                    api-error.ts, query-client.ts, query-keys.ts
+        server/     server-client.ts, relay.ts (server only; for the old /api routes until they are removed)
+      endpoints/    gocabxi.ts (GOCABXI_API: direct API paths), app-routes.ts (API_ROUTES: old /api routes), index.ts
     lib/
-      api/          client.ts (api.get/post/put/patch/delete/upload), query-keys.ts, query-client.ts, api-error.ts, server-client.ts, relay.ts
       auth/         session (cookies), index (client session helpers)
-      utils/        cn, format-currency, format-date, pick
-    config/         every constant, one file per topic: endpoints (all API paths), app.config (timeouts), auth (cookies,
+      utils/        shared helpers, one file per topic: format-currency (rupees, formatINR), format-date (dates, times,
+                    toLocalISO), format-text (initials, humanize, labelFromKey), local-store (localStorage + events),
+                    pick (isObj, str, num, reading API objects), search-params (firstParam), cn. Check here before writing a helper.
+    config/         every constant, one file per topic: app.config (timeouts), auth (cookies,
                     OTP), validation (patterns), statuses, storage keys, env, site. See src/config/README.md
     types/          api.types.ts, common.types.ts
 
@@ -64,9 +78,9 @@ Each feature has an `index.ts`; import from the feature, e.g. `import { useAdmin
 `ApiError` carries `status`. Default safe messages: 0 network, 400, 401 (redirect to login by scope), 403, 404, 409, 422, 429 (retryAfter), 500. Raw server text is never shown for 5xx. Every data screen has LoadingState, ErrorState (with Try again), EmptyState.
 
 ## 5. The workflow, applied to one example: "My Trips"
-1. Endpoint: `config/endpoints.ts` -> `API_ROUTES.bookings.list` (and `GOCABXI_API.bookings.list` for the /api route)
+1. Endpoint: `shared/endpoints` (`import { API_ROUTES } from "@/shared/endpoints"`) -> `API_ROUTES.bookings.list` (and `GOCABXI_API.bookings.list` for the /api route)
 2. Types: `features/bookings/types/booking.types.ts` (fixed lists such as `TRIP_FILTERS` come from `config/statuses.ts`)
-3. Cache key: `lib/api/query-keys.ts` -> `queryKeys.bookings.list(filter)`
+3. Cache key: `shared/api/query-keys.ts` -> `queryKeys.bookings.list(filter)`
 4. Service: `features/bookings/api/bookings.service.ts` -> `listBookings` (uses `api.get`)
 5. Query: `features/bookings/api/bookings.queries.ts` -> `bookingQueries.list(filter)` (key + fetch + `select`)
 6. Hook: `features/bookings/hooks/use-bookings.ts` -> `useBookings(filter)` = `useQuery(bookingQueries.list(filter))`
@@ -85,13 +99,12 @@ Copy this pattern for any new API call.
 
 ## 7. What changed vs pack 3
 - Everything moved under `src/`; `tsconfig` alias `@/*` -> `./src/*`.
-- Old `lib/server/*`, `lib/live-client`, `lib/use-api-login`, `lib/admin/client|use-admin-data` removed; replaced by `lib/api/*` and feature hooks.
+- Old `lib/server/*`, `lib/live-client`, `lib/use-api-login`, `lib/admin/client|use-admin-data` removed; replaced by `shared/api/*` and feature hooks.
 - Forms use react-hook-form + zod (login, passengers); admin forms use field specs + zod-free validators in `features/admin/schemas`.
 - Removed dead `*-1` duplicate files. Demo pages (`/booking`, `/payment`, `/customer/trips`, `/search-demo`) are kept for reference; delete them when you no longer need them.
 
-## 8. Axios (pack 5)
-- The browser API client `src/lib/api/client.ts` now runs on **axios** (already in package.json, `axios ^1.20.0`). Nothing else in the project changed how it calls it: components still use hooks, hooks use services, services call `apiClient(...)`.
-- One shared axios instance (`http`) holds the common settings. `apiClient` still does the same jobs: timeout, the admin header on changes, 401 redirect by scope (customer, admin or none), query strings, safe error messages (`ApiError`), 429 retry-after, cancel support.
-- `src/lib/api/server-client.ts` (server only) still uses `fetch` on purpose: it runs inside Next.js and reads the login cookies there.
-- The admin "Log out" button now goes through `adminLogout()` in `features/admin/api/admin.service.ts` instead of a raw `fetch`.
-- Still on plain `fetch`: the two contact forms (`ContactForm`, `SupportForm`). They are not part of the GoCabxi API.
+## 8. HTTP: native fetch + TanStack Query
+- No HTTP library: both clients (`shared/api/gocabxi-client.ts` for the GoCabxi API, `shared/api/client.ts` for the old `/api` routes) use the browser's native `fetch` through one shared `send()` in `shared/api/client.ts`.
+- `send()` handles: JSON or FormData bodies, query strings, a time limit (15 s, uploads 120 s), cancelling (TanStack Query passes `signal`), `cache: "no-store"`, and turning every failure into an `ApiError` (status 0 = network or timeout, `retryAfter` from a 429).
+- TanStack Query does the rest: caching, loading and error states, retries (network and 5xx only), and refreshing after changes.
+- `fetch` cannot report upload progress, so `api.upload` / `gocabxi.upload` send the file without a progress callback.

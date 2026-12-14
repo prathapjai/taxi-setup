@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { cancelNow, countByTab, getTripStatus, pickupMs, tabOf, type TripTab } from "@/lib/trips";
 import { useNow, useMyBookings } from "@/lib/use-bookings";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import { siteConfig } from "@/config/site";
 import CancelDialog from "./CancelDialog";
 import TripCard from "./TripCard";

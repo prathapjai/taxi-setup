@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ChevronDown, Route, Star, Tag, UserRound } from "lucide-react";
 import type { TripType } from "@/config/booking";
 import { getInclusionLists } from "@/lib/inclusions";
-import { formatINR, type Quote } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
+import { type Quote } from "@/lib/search";
 
 type CarCardProps = {
   quote: Quote;

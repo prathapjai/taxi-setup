@@ -1,4 +1,4 @@
-// lib/api/query-keys.ts: every TanStack Query cache key in the app, in one place.
+// shared/api/query-keys.ts: every TanStack Query cache key in the app, in one place.
 //
 // Keys are lists, from broad to narrow: ["bookings"] > ["bookings", "list"] > ["bookings", "list", "upcoming"].
 // Invalidating a broad key refreshes everything under it, so a mutation can say

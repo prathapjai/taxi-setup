@@ -1,9 +1,9 @@
-// lib/server/backend.ts (v2): the ONE function that talks to the GoCabxi API.
+// shared/api/server/server-client.ts: the ONE function that talks to the GoCabxi API.
 // SERVER ONLY. It adds the login token and renews it when it has expired.
 // `scope` picks which login to use: the customer's or the admin's.
 import { cookies } from "next/headers";
 import { SESSION_COOKIES } from "@/config/auth";
-import { GOCABXI_API } from "@/config/endpoints";
+import { GOCABXI_API } from "@/shared/endpoints";
 import { clearSession, pickTokens, setSession, type Scope } from "@/lib/auth/session";
 
 type Options = {

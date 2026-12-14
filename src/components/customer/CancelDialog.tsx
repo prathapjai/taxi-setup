@@ -3,7 +3,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import type { StoredBooking } from "@/lib/bookings";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import { getRefund } from "@/lib/trips";
 
 type CancelDialogProps = {

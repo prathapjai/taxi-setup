@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { errorMessage, isApiError } from "@/lib/api/api-error";
+import { errorMessage, isApiError } from "@/shared/api/api-error";
 import { isObj } from "@/lib/utils/pick";
 import { useCreateBooking } from "../hooks/use-bookings";
 import { passengerSchema, toBookingInput, type PassengerValues } from "../schemas/passenger.schema";

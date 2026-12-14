@@ -1,6 +1,6 @@
 // BROWSER service for payments.
-import { api } from "@/lib/api/client";
-import { API_ROUTES } from "@/config/endpoints";
+import { api } from "@/shared/api/client";
+import { API_ROUTES } from "@/shared/endpoints";
 import type { VerifyPaymentInput } from "../types/payment.types";
 
 const E = API_ROUTES.payments;

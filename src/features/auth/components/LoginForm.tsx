@@ -7,8 +7,9 @@ import { Smartphone } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { isApiError } from "@/lib/api/api-error";
-import { completeLogin, safeNext, useSession } from "@/lib/auth";
+import { isApiError } from "@/shared/api/api-error";
+import { completeLogin, safeNext } from "@/lib/auth";
+import { useAuthStatus } from "@/lib/auth/token-store";
 import { readProfile, saveProfile } from "@/lib/profile";
 import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "../schemas/login.schema";
 import { authQueries } from "../api/auth.queries";
@@ -18,7 +19,7 @@ export default function LoginForm() {
   const uid = useId();
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
-  const session = useSession();
+  const auth = useAuthStatus("customer");
   const justLoggedIn = useRef(false); // stops the redirect below from running after a fresh login
 
   const [stage, setStage] = useState<"number" | "code">("number");
@@ -32,8 +33,8 @@ export default function LoginForm() {
   const numberForm = useForm<MobileValues>({ resolver: zodResolver(mobileSchema), defaultValues: { mobile: "" } });
   const codeForm = useForm<CodeValues>({ resolver: zodResolver(codeSchema), defaultValues: { code: "", fullName: "" } });
 
-  // Already logged in? Ask the server (the real login lives in its cookie), then skip the form.
-  const me = useQuery({ ...authQueries.me(), enabled: Boolean(session) });
+  // Already signed in? Confirm the saved token with GET /auth/me, then skip the form.
+  const me = useQuery({ ...authQueries.me(), enabled: auth === "in" });
   useEffect(() => {
     if (me.isSuccess && !justLoggedIn.current) router.replace(next);
   }, [me.isSuccess, next, router]);

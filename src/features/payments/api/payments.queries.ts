@@ -1,5 +1,5 @@
 import { mutationOptions } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/api/query-keys";
+import { queryKeys } from "@/shared/api/query-keys";
 import type { VerifyPaymentInput } from "../types/payment.types";
 import { startPayment, verifyPayment } from "./payments.service";
 

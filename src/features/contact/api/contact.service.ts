@@ -1,8 +1,8 @@
 // BROWSER service for the contact and support forms. Public call: no login needed.
-import { api } from "@/lib/api/client";
-import { isApiError } from "@/lib/api/api-error";
+import { api } from "@/shared/api/client";
+import { isApiError } from "@/shared/api/api-error";
 import type { ContactMessage, ContactMessageErrors } from "@/lib/contact";
-import { API_ROUTES } from "@/config/endpoints";
+import { API_ROUTES } from "@/shared/endpoints";
 
 /** `website` is the hidden honeypot field: real visitors leave it empty. */
 export type ContactInput = ContactMessage & { website?: string };

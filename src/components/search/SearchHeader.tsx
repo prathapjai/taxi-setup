@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Breadcrumb from "@/components/common/Breadcrumb";
-import { formatDate, formatTime, type SearchQuery } from "@/lib/search";
+import { formatDate, formatTime } from "@/lib/utils/format-date";
+import { type SearchQuery } from "@/lib/search";
 
 export default function SearchHeader({ query }: { query: SearchQuery }) {
   const details = [

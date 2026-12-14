@@ -16,8 +16,6 @@ export type ApiRequest = {
   /** Passed by TanStack Query so a cancelled screen cancels its request. */
   signal?: AbortSignal;
   timeoutMs?: number;
-  /** Uploads only: called with 0–100 as the file is sent. */
-  onUploadProgress?: (percent: number) => void;
 };
 
 /** Options for the api.get / api.post / ... helpers: everything except the method and body, which they set. */

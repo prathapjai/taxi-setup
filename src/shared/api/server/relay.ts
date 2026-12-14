@@ -1,14 +1,13 @@
-// lib/server/relay.ts (v2): small helpers every API route uses.
+// shared/api/server/relay.ts: small helpers every API route uses.
 // Rule: the browser only ever sees a short, safe message. Details go to the server log.
 // SERVER ONLY.
 import { hasSession, type Scope } from "@/lib/auth/session";
 import { APP_CONFIG } from "@/config/app.config";
-import { defaultMessage } from "./api-error";
+import { defaultMessage } from "../api-error";
+import { isObj, type Json } from "@/lib/utils/pick";
 
 export const GENERIC = "Something went wrong. Please try again.";
 
-type Json = Record<string, unknown>;
-const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 
 export const reply = (message: string, status: number, headers?: HeadersInit) =>
   Response.json({ message }, { status, headers });

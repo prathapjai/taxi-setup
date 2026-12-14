@@ -1,5 +1,6 @@
 import { tripTabs, type TripType } from "@/config/booking";
 import { cars, type Car } from "@/config/cars";
+import { firstParam } from "@/lib/utils/search-params";
 
 export type RawParams = Record<string, string | string[] | undefined>;
 
@@ -33,7 +34,6 @@ export type Quote = {
 
 /* ---------------------------- parsing ---------------------------- */
 
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim();
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{2}:\d{2}$/;
 
@@ -73,19 +73,19 @@ function routeDistance(a: string, b: string) {
 
 /** Returns null when the URL doesn't hold a complete, valid search. */
 export function parseSearch(raw: RawParams): SearchQuery | null {
-  const type = first(raw.type) as TripType | undefined;
+  const type = firstParam(raw.type)?.trim() as TripType | undefined;
   if (!type || !tripTabs.some((t) => t.id === type)) return null;
 
   if (type === "one-way" || type === "round-trip") {
-    const from = first(raw.from);
-    const to = first(raw.to);
-    const pickup = splitDateTime(first(raw.pickup));
+    const from = firstParam(raw.from)?.trim();
+    const to = firstParam(raw.to)?.trim();
+    const pickup = splitDateTime(firstParam(raw.pickup)?.trim());
     if (!from || !to || !pickup) return null;
 
     let returnDate: string | undefined;
     let days = 1;
     if (type === "round-trip") {
-      const ret = splitDateTime(first(raw.return));
+      const ret = splitDateTime(firstParam(raw.return)?.trim());
       if (!ret) return null;
       returnDate = ret.date;
       days = Math.max(1, Math.round((toUTC(ret.date) - toUTC(pickup.date)) / 86_400_000) + 1);
@@ -106,12 +106,12 @@ export function parseSearch(raw: RawParams): SearchQuery | null {
     };
   }
 
-  const date = first(raw.date);
-  const time = first(raw.time);
+  const date = firstParam(raw.date)?.trim();
+  const time = firstParam(raw.time)?.trim();
   if (!date || !time || !DATE.test(date) || !TIME.test(time)) return null;
 
   if (type === "local") {
-    const city = first(raw.city);
+    const city = firstParam(raw.city)?.trim();
     if (!city) return null;
     return {
       type,
@@ -127,9 +127,9 @@ export function parseSearch(raw: RawParams): SearchQuery | null {
     };
   }
 
-  const airport = first(raw.airport);
-  const address = first(raw.address) ?? "";
-  const direction = first(raw.direction) === "pickup" ? "pickup" : "drop";
+  const airport = firstParam(raw.airport)?.trim();
+  const address = firstParam(raw.address)?.trim() ?? "";
+  const direction = firstParam(raw.direction)?.trim() === "pickup" ? "pickup" : "drop";
   if (!airport) return null;
   return {
     type,
@@ -170,25 +170,4 @@ export function getQuotes(q: SearchQuery): Quote[] {
       };
     })
     .sort((a, b) => a.fare - b.fare);
-}
-
-/* ---------------------------- formatting ---------------------------- */
-
-export const formatINR = (n: number) => `₹${new Intl.NumberFormat("en-IN").format(n)}`;
-
-/** "2026-10-20" → "20-10-2026" */
-export const formatDate = (iso: string) => iso.split("-").reverse().join("-");
-
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-
-/** "2026-10-22" → "22 October 2026" */
-export function formatDateLong(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-}
-
-/** "17:30" → "5:30 PM" */
-export function formatTime(hhmm: string) {
-  const [h, m] = hhmm.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }

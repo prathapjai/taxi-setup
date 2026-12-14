@@ -4,8 +4,13 @@
 // Two scopes mean a customer login and an admin login can never be mixed up.
 // httpOnly = the browser's JavaScript can NOT read or change them.
 // SERVER ONLY: never import this file from a "use client" component.
+// Used by the /api routes that have not moved to the direct API yet. Auth itself now runs in the browser
+// (lib/auth/token-store.ts), so these cookies are no longer set by a login.
 import { cookies } from "next/headers";
 import { SESSION_COOKIES } from "@/config/auth";
+import { pickTokens, type Tokens } from "./tokens";
+
+export { pickTokens, type Tokens };
 
 export type Scope = "customer" | "admin";
 
@@ -14,28 +19,6 @@ const NAMES = SESSION_COOKIES;
 // Kept for code written against v1.
 export const ACCESS_COOKIE = NAMES.customer.access;
 export const REFRESH_COOKIE = NAMES.customer.refresh;
-
-export type Tokens = { access: string; refresh: string };
-
-type Json = Record<string, unknown>;
-const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
-const text = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : null);
-
-/**
- * Finds the two tokens in the API's login answer.
- * The API docs only say "Access token, refresh token and the user", so several common
- * names are accepted. Once you see the real names, you can shorten this.
- */
-export function pickTokens(body: unknown): Tokens | null {
-  const places = [body, isObj(body) ? body.data : undefined, isObj(body) ? body.tokens : undefined];
-  for (const p of places) {
-    if (!isObj(p)) continue;
-    const access = text(p.accessToken) ?? text(p.access_token) ?? text(p.token);
-    const refresh = text(p.refreshToken) ?? text(p.refresh_token);
-    if (access && refresh) return { access, refresh };
-  }
-  return null;
-}
 
 /** Seconds until a JWT expires (read from its "exp" claim), so the cookie dies with the token. */
 export function jwtMaxAge(token: string, fallback = 900): number {

@@ -1,29 +1,19 @@
 import { DEFAULT_AFTER_LOGIN, DEFAULT_COUNTRY_CODE, SAFE_REDIRECT_PREFIXES } from "@/config/auth";
 import { STORAGE_EVENTS, STORAGE_KEYS } from "@/config/storage";
+import { createLocalStore } from "@/lib/utils/local-store";
 import { useMemo, useSyncExternalStore } from "react";
-import { api } from "@/lib/api/client";
-import { getQueryClient } from "@/lib/api/query-client";
-import { queryKeys } from "@/lib/api/query-keys";
+import { endSession } from "@/lib/auth/end-session";
+import { getQueryClient } from "@/shared/api/query-client";
+import { queryKeys } from "@/shared/api/query-keys";
 import { countryCodes } from "@/config/addons";
 import { readProfile, saveProfile } from "@/lib/profile";
 
-const KEY = STORAGE_KEYS.session;
-const EVENT = STORAGE_EVENTS.session;
+const store = createLocalStore(STORAGE_KEYS.session, STORAGE_EVENTS.session);
 const PENDING = "__pending__"; // what the server (and first render) sees
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
-}
-const snapshot = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
 /** `undefined` = still checking (first render), `null` = logged out, otherwise the session. */
 export function useSession(): { mobile: string } | null | undefined {
-  const raw = useSyncExternalStore(subscribe, snapshot, () => PENDING);
+  const raw = useSyncExternalStore(store.subscribe, store.read, () => PENDING);
   return useMemo(() => {
     if (raw === PENDING) return undefined;
     try { return raw ? (JSON.parse(raw) as { mobile: string }) : null; } catch { return null; }
@@ -31,19 +21,17 @@ export function useSession(): { mobile: string } | null | undefined {
 }
 
 export function login(mobile: string) {
-  try { localStorage.setItem(KEY, JSON.stringify({ mobile })); } catch {}
-  window.dispatchEvent(new Event(EVENT));
+  store.write(JSON.stringify({ mobile }));
 }
 
 export function logout() {
-  // Ends the real API login too (clears the httpOnly cookies on the server).
-  void api.post("auth/logout", undefined, { scope: "none" }).catch(() => null);
+  // Ends the real API login too: the API forgets the refresh token and this browser forgets both tokens.
+  void endSession("customer");
   // Forget this customer's cached data, so the next person on a shared device never sees it.
   const qc = getQueryClient();
   qc.removeQueries({ queryKey: queryKeys.auth.all });
   qc.removeQueries({ queryKey: queryKeys.bookings.all });
-  try { localStorage.removeItem(KEY); } catch {}
-  window.dispatchEvent(new Event(EVENT));
+  store.write(null);
 }
 
 /**

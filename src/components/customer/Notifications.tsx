@@ -3,7 +3,7 @@
 import { BellRing, CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { paymentStatusOf } from "@/lib/bookings";
 import { useMyBookings } from "@/lib/use-bookings";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 
 type Kind = "ok" | "warn" | "cancel";
 type Item = { id: string; at: number; title: string; text: string; kind: Kind };

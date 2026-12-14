@@ -3,16 +3,8 @@
 import { useEffect, useState } from "react";
 import { Quote, Star } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
+import { initials } from "@/lib/utils/format-text";
 import { testimonialsData } from "./testimonialsData";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 export default function Testimonials() {
   const [mounted, setMounted] = useState(false);

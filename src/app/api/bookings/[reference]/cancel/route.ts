@@ -1,7 +1,7 @@
-import { GOCABXI_API } from "@/config/endpoints";
+import { GOCABXI_API } from "@/shared/endpoints";
 import { PATTERNS } from "@/config/validation";
-import { backend } from "@/lib/api/server-client";
-import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
+import { backend } from "@/shared/api/server/server-client";
+import { handle, readBody, relay, reply, requireSession } from "@/shared/api/server/relay";
 
 type Ctx = { params: Promise<{ reference: string }> };
 

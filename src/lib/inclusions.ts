@@ -1,6 +1,7 @@
 import type { TripType } from "@/config/booking";
 import { LOCAL_PACKAGE_HOURS, tripRules } from "@/config/inclusions";
-import { formatINR, type Quote } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
+import { type Quote } from "@/lib/search";
 
 /**
  * Builds the Inclusions / Exclusions lists for one car on one trip type.

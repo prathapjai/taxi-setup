@@ -1,6 +1,6 @@
-import { GOCABXI_API } from "@/config/endpoints";
-import { backend } from "@/lib/api/server-client";
-import { handle, readBody, relay, reply } from "@/lib/api/relay";
+import { GOCABXI_API } from "@/shared/endpoints";
+import { backend } from "@/shared/api/server/server-client";
+import { handle, readBody, relay, reply } from "@/shared/api/server/relay";
 
 // Your site's /api/quotes -> GoCabxi API POST /api/v1/quotes (public)
 export async function POST(req: Request) {

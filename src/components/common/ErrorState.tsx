@@ -1,6 +1,6 @@
 "use client";
 
-// Shown when a request failed. The message is already safe (see lib/api/api-error.ts). Retry is optional.
+// Shown when a request failed. The message is already safe (see shared/api/api-error.ts). Retry is optional.
 export default function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="panel p-6 text-center">

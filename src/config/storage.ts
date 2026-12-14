@@ -5,6 +5,8 @@ export const STORAGE_KEYS = {
   session: "gocabxi:session",
   profile: "gocabxi:profile",
   bookings: "gocabxi:bookings",
+  /** Login tokens from the GoCabxi API (customer and admin). */
+  tokens: "gocabxi:tokens",
 } as const;
 
 export const STORAGE_EVENTS = {

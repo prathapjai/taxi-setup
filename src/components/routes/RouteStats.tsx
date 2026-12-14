@@ -1,6 +1,6 @@
 import { Clock3, IndianRupee, MapPin } from "lucide-react";
 import { trustFeatures } from "@/components/home/trustFeaturesData";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 import type { RoutePage } from "@/lib/routes";
 
 export default function RouteStats({ page }: { page: RoutePage }) {

@@ -5,7 +5,7 @@ import { ArrowRight, ChevronDown, Clock3 } from "lucide-react";
 import { FREE_CANCELLATION_HOURS, PART_PAY_PERCENT } from "@/config/addons";
 import { payNow, type PaymentOption, type Totals } from "@/lib/booking";
 import { paymentConfig } from "@/config/env";
-import { formatINR } from "@/lib/search";
+import { formatINR } from "@/lib/utils/format-currency";
 
 type PaymentSidebarProps = {
   className?: string;
