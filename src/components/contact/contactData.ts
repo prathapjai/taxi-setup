@@ -1,8 +1,7 @@
 import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
-/** Replace with your real support address. */
-export const SUPPORT_EMAIL = "support@gocabxi.example";
+export const SUPPORT_EMAIL = siteConfig.supportEmail;
 
 export const contactItems = [
   {

@@ -1,22 +1,15 @@
-/** Demo OTP: accepted for every number until an SMS provider is connected. */
-export const DEMO_OTP = "123456";
-export const MOBILE_PATTERN = /^[6-9]\d{9}$/;
-
-export const OTP_LENGTH = 6;
-export const RESEND_SECONDS = 30;
-export const MAX_ATTEMPTS = 5;
-export const OTP_TTL_MS = 5 * 60_000;
+import { OTP_CONFIG } from "@/config/auth";
 
 export type OtpCheck = "ok" | "wrong" | "expired" | "locked";
 
 /**
  * Pure rules for checking a code. When the SMS provider exists, the SERVER does this check
- * (never the browser): replace the `code === DEMO_OTP` line with a call to your verify API.
+ * (never the browser): replace the `code === OTP_CONFIG.demoCode` line with a call to your verify API.
  */
 export function checkOtp(code: string, sentAt: number, attempts: number, now: number): OtpCheck {
-  if (attempts >= MAX_ATTEMPTS) return "locked";
-  if (now - sentAt > OTP_TTL_MS) return "expired";
-  return code === DEMO_OTP ? "ok" : "wrong";
+  if (attempts >= OTP_CONFIG.maxAttempts) return "locked";
+  if (now - sentAt > OTP_CONFIG.ttlMs) return "expired";
+  return code === OTP_CONFIG.demoCode ? "ok" : "wrong";
 }
 
 /** The message to show for a failed check. `attemptsLeft` is how many tries remain after this one. */

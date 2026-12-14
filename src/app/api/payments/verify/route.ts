@@ -1,3 +1,4 @@
+import { GOCABXI_API } from "@/config/endpoints";
 import { backend } from "@/lib/api/server-client";
 import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
 
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
     }
 
     return relay(
-      await backend("/payments/verify", {
+      await backend(GOCABXI_API.payments.verify, {
         method: "POST",
         body: JSON.stringify({ razorpayOrderId, razorpayPaymentId, razorpaySignature }),
       }),

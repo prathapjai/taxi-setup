@@ -1,3 +1,4 @@
+import { ADMIN_HEADER } from "@/config/auth";
 import { backend } from "@/lib/api/server-client";
 import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
 import { isAllowed, safeQuery } from "@/features/admin/server/allowlist";
@@ -5,7 +6,7 @@ import { isAllowed, safeQuery } from "@/features/admin/server/allowlist";
 // The admin panel's ONE door to the API.
 //   browser:  /api/console/admin/cities       ->   API: /api/v1/admin/cities
 // Checks, in order: admin is logged in -> the call is on the allowlist ->
-// changes carry the "x-gcx-admin" header (a cross-site page cannot add it) -> body is JSON.
+// changes carry the ADMIN_HEADER (config/auth.ts) (a cross-site page cannot add it) -> body is JSON.
 type Ctx = { params: Promise<{ path: string[] }> };
 
 async function run(req: Request, ctx: Ctx): Promise<Response> {
@@ -21,7 +22,7 @@ async function run(req: Request, ctx: Ctx): Promise<Response> {
 
     const init: RequestInit = { method };
     if (method !== "GET") {
-      if (req.headers.get("x-gcx-admin") !== "1") return reply("Forbidden.", 403);
+      if (req.headers.get(ADMIN_HEADER) !== "1") return reply("Forbidden.", 403);
       const body = await readBody(req);
       if (!body) return reply("Invalid request.", 400);
       init.body = JSON.stringify(body);

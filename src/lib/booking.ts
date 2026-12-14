@@ -1,5 +1,6 @@
 import { GST_RATE, PART_PAY_PERCENT, addons, coupons, type Addon } from "@/config/addons";
-import { MOBILE_PATTERN } from "@/lib/otp";
+import { DEFAULT_COUNTRY_CODE } from "@/config/auth";
+import { LIMITS, PATTERNS } from "@/config/validation";
 
 export type PaymentOption = "part" | "full";
 
@@ -16,8 +17,6 @@ export type ContactValues = {
   passengers: string;
   instructions: string;
 };
-
-export const INSTRUCTIONS_MAX = 300;
 
 export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
 
@@ -61,13 +60,10 @@ export function applyCoupon(code: string, fare: number) {
 
 /* ---------------------------- validation ---------------------------- */
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
-
 /** Indian numbers: 10 digits starting 6-9. Others: 7 to 15 digits. */
 export const isValidMobile = (countryCode: string, mobile: string) => {
   const digits = mobile.replace(/\s/g, "");
-  return countryCode === "+91" ? MOBILE_PATTERN.test(digits) : /^\d{7,15}$/.test(digits);
+  return countryCode === DEFAULT_COUNTRY_CODE ? PATTERNS.mobileIndia.test(digits) : /^\d{7,15}$/.test(digits);
 };
 
 export function validateContact(
@@ -92,12 +88,12 @@ export function validateContact(
   else if (!opts.mobileVerified) e.mobile = "Verify your mobile number with the OTP to continue";
 
   if (!v.email.trim()) e.email = "Enter your email";
-  else if (!EMAIL.test(v.email.trim())) e.email = "Enter a valid email";
+  else if (!PATTERNS.email.test(v.email.trim())) e.email = "Enter a valid email";
 
-  if (opts.showAlt && v.altEmail.trim() && !EMAIL.test(v.altEmail.trim()))
+  if (opts.showAlt && v.altEmail.trim() && !PATTERNS.email.test(v.altEmail.trim()))
     e.altEmail = "Enter a valid email";
 
-  if (opts.showGst && v.gst.trim() && !GSTIN.test(v.gst.trim().toUpperCase()))
+  if (opts.showGst && v.gst.trim() && !PATTERNS.gstin.test(v.gst.trim().toUpperCase()))
     e.gst = "Enter a valid 15-character GSTIN";
 
   if (!v.pickup.trim()) e.pickup = "Enter pickup location";
@@ -107,7 +103,7 @@ export function validateContact(
   if (!Number.isInteger(passengers) || passengers < 1 || passengers > opts.maxPassengers)
     e.passengers = `Choose 1 to ${opts.maxPassengers} passengers`;
 
-  if (v.instructions.length > INSTRUCTIONS_MAX) e.instructions = `Keep instructions under ${INSTRUCTIONS_MAX} characters`;
+  if (v.instructions.length > LIMITS.instructionsMax) e.instructions = `Keep instructions under ${LIMITS.instructionsMax} characters`;
 
   return e;
 }

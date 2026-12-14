@@ -1,4 +1,4 @@
-import { FREE_CANCELLATION_HOURS } from "@/config/addons";
+import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
 import { routeFacts, type RouteFacts } from "@/content/routes";
 import { formatINR, getQuotes, type SearchQuery } from "@/lib/search";
 
@@ -18,7 +18,6 @@ const TEMPO = {
   ratePerKm: 33,
 };
 
-const GST = 0.05;
 const CAB_LABELS: Record<string, string> = { sedan: "Sedan", suv: "SUV", "premium-suv": "Premium SUV" };
 
 /* ------------------------------------------------------------------ */
@@ -72,7 +71,7 @@ export function getRouteCabs(km: number): RouteCab[] {
   });
 
   const tempoFare = Math.max(km, 130) * TEMPO.ratePerKm;
-  const tempoOneWay = tempoFare + Math.round(tempoFare * GST);
+  const tempoOneWay = tempoFare + Math.round(tempoFare * GST_RATE);
 
   return [
     ...fromEngine,

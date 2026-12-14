@@ -1,11 +1,10 @@
 "use client";
 
+import { PATTERNS } from "@/config/validation";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { logout, useSession } from "@/lib/auth";
 import { saveProfile, useProfile } from "@/lib/profile";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ProfileForm() {
   const profile = useProfile();
@@ -21,7 +20,7 @@ export default function ProfileForm() {
     const email = String(f.get("email")).trim();
     const found: Record<string, string> = {};
     if (name.length < 2) found.name = "Enter your full name";
-    if (email && !EMAIL.test(email)) found.email = "Enter a valid email";
+    if (email && !PATTERNS.email.test(email)) found.email = "Enter a valid email";
     setErrors(found);
     setSaved(false);
     if (Object.keys(found).length) return;

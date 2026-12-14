@@ -1,3 +1,4 @@
+import { GOCABXI_API } from "@/config/endpoints";
 import { backend } from "@/lib/api/server-client";
 import { handle, relay, requireSession } from "@/lib/api/relay";
 
@@ -6,6 +7,6 @@ export async function GET() {
   return handle(async () => {
     const blocked = await requireSession();
     if (blocked) return blocked;
-    return relay(await backend("/auth/me"));
+    return relay(await backend(GOCABXI_API.auth.me));
   });
 }

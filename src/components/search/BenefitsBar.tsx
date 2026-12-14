@@ -1,6 +1,6 @@
 import { Headset, IndianRupee, ShieldCheck } from "lucide-react";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
-import { paymentConfig } from "@/lib/config";
+import { paymentConfig } from "@/config/env";
 
 // Driven by settings so the claims always match what checkout really does.
 const payment =

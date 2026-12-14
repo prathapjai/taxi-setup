@@ -2,6 +2,8 @@
 // SERVER ONLY. It adds the login token and renews it when it has expired.
 // `scope` picks which login to use: the customer's or the admin's.
 import { cookies } from "next/headers";
+import { SESSION_COOKIES } from "@/config/auth";
+import { GOCABXI_API } from "@/config/endpoints";
 import { clearSession, pickTokens, setSession, type Scope } from "@/lib/auth/session";
 
 type Options = {
@@ -11,10 +13,6 @@ type Options = {
   scope?: Scope;
 };
 
-const COOKIE = {
-  customer: { access: "gcx_access", refresh: "gcx_refresh" },
-  admin: { access: "gcx_admin_access", refresh: "gcx_admin_refresh" },
-} as const;
 
 // The API uses each refresh token once. If two requests try to renew at the same moment,
 // they must share ONE renewal, or the second would use an already-used token and log the user out.
@@ -22,7 +20,8 @@ const renewing = new Map<string, Promise<string | null>>();
 
 function send(base: string, path: string, init: RequestInit, token?: string) {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
-  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  // A string body is JSON. FormData (a file upload) gets its multipart header and boundary from fetch itself.
+  if (typeof init.body === "string" && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
   return fetch(`${base}/api/v1${path}`, { ...init, headers, cache: "no-store" });
 }
@@ -44,7 +43,7 @@ async function renew(base: string, scope: Scope, refreshToken: string): Promise<
   if (existing) return existing;
 
   const job = (async () => {
-    const res = await send(base, "/auth/refresh", {
+    const res = await send(base, GOCABXI_API.auth.refresh, {
       method: "POST",
       body: JSON.stringify({ refreshToken }),
     });
@@ -76,7 +75,7 @@ export async function backend(path: string, init: RequestInit = {}, options: Opt
   if (options.auth === false) return send(base, path, init);
 
   const scope: Scope = options.scope ?? "customer";
-  const names = COOKIE[scope];
+  const names = SESSION_COOKIES[scope];
   const store = await cookies();
   let access = store.get(names.access)?.value;
   const refresh = store.get(names.refresh)?.value;

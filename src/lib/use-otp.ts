@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MAX_ATTEMPTS, RESEND_SECONDS, checkOtp, type OtpCheck } from "@/lib/otp";
+import { OTP_CONFIG } from "@/config/auth";
+import { checkOtp, type OtpCheck } from "@/lib/otp";
 
 type Sent = { id: string; at: number; attempts: number };
 
@@ -15,7 +16,7 @@ export function useOtp(identity: string) {
   const [now, setNow] = useState(0);
 
   const current = sentFor && sentFor.id === identity ? sentFor : null;
-  const secondsLeft = current && now > 0 ? Math.max(0, Math.ceil((current.at + RESEND_SECONDS * 1000 - now) / 1000)) : 0;
+  const secondsLeft = current && now > 0 ? Math.max(0, Math.ceil((current.at + OTP_CONFIG.resendSeconds * 1000 - now) / 1000)) : 0;
   const waiting = secondsLeft > 0;
 
   // Tick once a second, only while the "Resend" countdown is running.
@@ -41,7 +42,7 @@ export function useOtp(identity: string) {
       attempts += 1;
       setSentFor({ ...current, attempts });
     }
-    return { check, attemptsLeft: Math.max(0, MAX_ATTEMPTS - attempts) };
+    return { check, attemptsLeft: Math.max(0, OTP_CONFIG.maxAttempts - attempts) };
   };
 
   const reset = () => setSentFor(null);

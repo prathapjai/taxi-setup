@@ -7,7 +7,7 @@ import KeyValues from "@/components/common/KeyValues";
 import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/lib/api/api-error";
 import { useBooking, useCancelBooking } from "../hooks/use-bookings";
-import { canCancel, canPay, formatWhen, readBooking, rupees, statusText } from "../utils/read-booking";
+import { canCancel, canPay, formatWhen, rupees, statusText } from "../utils/read-booking";
 
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
@@ -17,7 +17,7 @@ export default function TripDetail({ reference }: { reference: string }) {
 
   if (q.isPending) return <LoadingState height="h-64" />;
   if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
-  const b = readBooking(q.data);
+  const b = q.data;
 
   async function doCancel() {
     try {
@@ -69,7 +69,7 @@ export default function TripDetail({ reference }: { reference: string }) {
 
       <div className="panel p-5">
         <h2 className="mb-3 font-semibold">Booking details</h2>
-        <KeyValues data={q.data} />
+        <KeyValues data={b.raw} />
       </div>
     </div>
   );

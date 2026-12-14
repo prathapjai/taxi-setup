@@ -1,5 +1,6 @@
 "use client";
 
+import { REQUIRE_API_CITIES } from "@/config/env";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -69,8 +70,6 @@ const minDateTime = (min?: string) => (el: HTMLInputElement | null) => {
 
 const isPast = (value: string) => new Date(value).getTime() < Date.now();
 
-/** Set NEXT_PUBLIC_REQUIRE_API_CITIES=true to only accept cities that exist in the API. */
-const REQUIRE_API_CITIES = process.env.NEXT_PUBLIC_REQUIRE_API_CITIES === "true";
 
 function validate(type: TripType, f: FormState, served: string[] = []): Errors {
   const e: Errors = {};

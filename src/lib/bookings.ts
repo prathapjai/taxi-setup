@@ -1,3 +1,5 @@
+import { MAX_SAVED_BOOKINGS, STORAGE_EVENTS, STORAGE_KEYS } from "@/config/storage";
+
 export type PaymentStatus = "pending" | "paid" | "failed";
 
 export type StoredBooking = {
@@ -30,14 +32,12 @@ export type StoredBooking = {
   driver?: { name: string; phone: string; vehicleModel: string; vehicleNumber: string };
 };
 
-const KEY = "gocabxi:bookings";
-const EVENT = "gocabxi:bookings-changed";
-const MAX_SAVED = 20;
+const KEY = STORAGE_KEYS.bookings;
+const EVENT = STORAGE_EVENTS.bookings;
+const MAX_SAVED = MAX_SAVED_BOOKINGS;
 
 /** A sample reference anyone can try on the Track page. */
 export const DEMO_REFERENCE = "GCX123456";
-/** GCX + 6 digits (spec). The old GCB-2026-12345 format is still accepted so bookings saved earlier can be tracked. */
-export const REFERENCE_PATTERN = /^(GCX\d{6}|GCB-\d{4}-\d{5})$/;
 
 export const normalizeReference = (value: string) => value.replace(/\s+/g, "").toUpperCase();
 

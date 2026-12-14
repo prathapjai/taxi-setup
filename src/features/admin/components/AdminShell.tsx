@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { adminLogout } from "../services/admin.service";
+import { adminLogout } from "../api/admin.service";
 
 const NAV = [
   { href: "/admin", label: "Dashboard" },

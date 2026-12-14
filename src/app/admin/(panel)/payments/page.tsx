@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { DataTable } from "@/features/admin/components/DataTable";
 import { useAdminQuery } from "@/features/admin";
-import { PAYMENT_STATUSES } from "@/features/admin/schemas/specs";
+import { PAYMENT_STATUSES } from "@/config/statuses";
 
 export default function Page() {
   const [status, setStatus] = useState("");

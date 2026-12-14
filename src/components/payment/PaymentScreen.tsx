@@ -6,7 +6,7 @@ import { markPaid, markPaymentFailed, normalizeReference, paymentStatusOf } from
 import { useNow, useStoredBookings } from "@/lib/use-bookings";
 import { formatINR } from "@/lib/search";
 import { siteConfig } from "@/config/site";
-import { paymentConfig } from "@/lib/config";
+import { paymentConfig } from "@/config/env";
 import { formatPickup, pickupMs } from "@/lib/trips";
 import DemoGateway from "./DemoGateway";
 

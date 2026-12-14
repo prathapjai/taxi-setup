@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DataTable } from "@/features/admin/components/DataTable";
 import { useAdminQuery } from "@/features/admin";
-import { BOOKING_STATUSES } from "@/features/admin/schemas/specs";
+import { BOOKING_STATUSES } from "@/config/statuses";
 
 export default function Page() {
   const [status, setStatus] = useState("");

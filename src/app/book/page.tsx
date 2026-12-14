@@ -1,18 +1,18 @@
 // Step after "Select Car" (live): confirm passenger details, create the booking, then pay.
 //   /book?quote=<quote id>&vehicle=<vehicle id>
+import { PATTERNS } from "@/config/validation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import BookForm from "@/features/bookings/components/PassengerForm";
-import { fetchQuote } from "@/features/quotes/services/quote.server";
+import { fetchQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId, rupees } from "@/features/quotes/utils/read-options";
 import { hasSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Confirm booking | GoCabxi", robots: { index: false } };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-const ID = /^[0-9a-fA-F-]{36}$/;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export default function BookPage({ searchParams }: Props) {
@@ -41,7 +41,7 @@ async function Content({ searchParams }: Props) {
   const sp = await searchParams;
   const quote = one(sp.quote);
   const vehicle = one(sp.vehicle);
-  if (!ID.test(quote) || !ID.test(vehicle)) return <Problem title="Choose a car first" text="This link is incomplete." />;
+  if (!PATTERNS.uuid.test(quote) || !PATTERNS.uuid.test(vehicle)) return <Problem title="Choose a car first" text="This link is incomplete." />;
 
   // Booking needs a signed-in customer.
   if (!(await hasSession())) redirect(`/login?next=${encodeURIComponent(`/book?quote=${quote}&vehicle=${vehicle}`)}`);

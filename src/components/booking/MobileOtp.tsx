@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { BadgeCheck } from "lucide-react";
-import { DEMO_OTP, OTP_LENGTH, otpMessage } from "@/lib/otp";
+import { OTP_CONFIG } from "@/config/auth";
+import { otpMessage } from "@/lib/otp";
 import type { useOtp } from "@/lib/use-otp";
 
 type MobileOtpProps = {
@@ -36,7 +37,7 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
   };
 
   const submit = () => {
-    if (code.length !== OTP_LENGTH) return setError(`Enter the ${OTP_LENGTH}-digit code.`);
+    if (code.length !== OTP_CONFIG.length) return setError(`Enter the ${OTP_CONFIG.length}-digit code.`);
     const { check, attemptsLeft } = otp.verify(code);
     if (check === "ok") {
       setError("");
@@ -53,7 +54,7 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
         <button type="button" onClick={send} disabled={!canSend} className="btn btn-outline btn-pill disabled:opacity-60">
           Send OTP
         </button>
-        <p className="text-xs text-muted-foreground">Verify your mobile number to continue. We’ll text you a {OTP_LENGTH}-digit code.</p>
+        <p className="text-xs text-muted-foreground">Verify your mobile number to continue. We’ll text you a {OTP_CONFIG.length}-digit code.</p>
       </div>
     );
 
@@ -66,8 +67,8 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
             id={`${uid}-otp`}
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={OTP_LENGTH}
-            placeholder={DEMO_OTP}
+            maxLength={OTP_CONFIG.length}
+            placeholder={OTP_CONFIG.demoCode}
             value={code}
             onChange={(e) => {
               setCode(e.target.value.replace(/\D/g, ""));
@@ -90,7 +91,7 @@ export default function MobileOtp({ otp, verified, canSend, label, onVerified }:
       {error && <span id={`${uid}-err`} role="alert" className="field-error">{error}</span>}
 
       {/* Demo mode only: remove this line when a real SMS provider is connected. */}
-      <p className="mt-2 text-xs text-muted-foreground">Demo mode: use code {DEMO_OTP}.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Demo mode: use code {OTP_CONFIG.demoCode}.</p>
 
       <p className="mt-2 text-xs">
         {otp.secondsLeft > 0 ? (

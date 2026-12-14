@@ -16,7 +16,8 @@ import { newReference, saveBooking } from "@/lib/bookings";
 import { completeLogin, customerId, splitCustomerId, useSession } from "@/lib/auth";
 import { saveProfile, useProfile } from "@/lib/profile";
 import { useOtp } from "@/lib/use-otp";
-import { defaultPaymentOption } from "@/lib/config";
+import { DEFAULT_COUNTRY_CODE } from "@/config/auth";
+import { defaultPaymentOption } from "@/config/env";
 import type { Quote, SearchQuery } from "@/lib/search";
 import AddonsCard from "./AddonsCard";
 import ContactCard from "./ContactCard";
@@ -53,7 +54,7 @@ export default function CheckoutForm({
     : {};
   const contact: ContactValues = {
     name: "",
-    countryCode: "+91",
+    countryCode: DEFAULT_COUNTRY_CODE,
     mobile: "",
     email: "",
     altEmail: "",

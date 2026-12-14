@@ -5,13 +5,11 @@
 // httpOnly = the browser's JavaScript can NOT read or change them.
 // SERVER ONLY: never import this file from a "use client" component.
 import { cookies } from "next/headers";
+import { SESSION_COOKIES } from "@/config/auth";
 
 export type Scope = "customer" | "admin";
 
-const NAMES = {
-  customer: { access: "gcx_access", refresh: "gcx_refresh", refreshMaxAge: 60 * 60 * 24 * 30 },
-  admin: { access: "gcx_admin_access", refresh: "gcx_admin_refresh", refreshMaxAge: 60 * 60 * 24 * 7 },
-} as const;
+const NAMES = SESSION_COOKIES;
 
 // Kept for code written against v1.
 export const ACCESS_COOKIE = NAMES.customer.access;

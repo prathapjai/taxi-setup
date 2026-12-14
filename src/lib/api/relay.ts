@@ -2,6 +2,8 @@
 // Rule: the browser only ever sees a short, safe message. Details go to the server log.
 // SERVER ONLY.
 import { hasSession, type Scope } from "@/lib/auth/session";
+import { APP_CONFIG } from "@/config/app.config";
+import { defaultMessage } from "./api-error";
 
 export const GENERIC = "Something went wrong. Please try again.";
 
@@ -29,6 +31,29 @@ export async function readBody(req: Request): Promise<Json | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Reads an upload (multipart/form-data) so a route can pass it on: backend(path, { method: "POST", body: form }).
+ * Returns a Response to send back when the upload is refused (too large, or not a form), otherwise the FormData.
+ */
+export async function readForm(req: Request, maxBytes = APP_CONFIG.maxUploadBytes): Promise<FormData | Response> {
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("multipart/form-data")) {
+    return reply("Please choose a file to upload.", 415);
+  }
+  // Refuse early when the size is declared, then check the real size, since the header can be missing or wrong.
+  const declared = Number(req.headers.get("content-length"));
+  if (declared > maxBytes) return reply(defaultMessage(413), 413);
+
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return reply("Invalid request.", 400);
+  }
+  let total = 0;
+  for (const value of form.values()) total += typeof value === "string" ? new TextEncoder().encode(value).length : value.size;
+  return total > maxBytes ? reply(defaultMessage(413), 413) : form;
 }
 
 /** Answers 401 when nobody is logged in. Returns null when the visitor has a session. */
@@ -73,5 +98,3 @@ export function shape(v: unknown): unknown {
   return v === null ? "null" : typeof v;
 }
 
-export const MOBILE = /^\+\d{8,15}$/; // international format, as the API requires
-export const REFERENCE = /^[A-Za-z0-9-]{4,30}$/;

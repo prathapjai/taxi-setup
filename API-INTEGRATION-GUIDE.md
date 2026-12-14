@@ -9,35 +9,53 @@ Built from `FRONTEND DEVELOPMENT ENGINEERING GUIDELINES`. Read this first.
 - `/search` shows fares only after a pricing rule exists (Admin > Pricing).
 
 ## 2. The one rule
-A screen never calls `fetch`. The path of every call:
+A screen never calls `fetch` or axios. The path of every call:
 
     Component (UI only)
-      -> hook (TanStack Query: loading / error / cache)       features/<x>/hooks
-        -> service (one function per API call)                 features/<x>/services
-          -> apiClient (timeout, errors, 401 redirect)         lib/api/client.ts
-            -> our route  /api/...                             app/api/**  (adds the httpOnly login cookie)
-              -> server-client                                 lib/api/server-client.ts
-                -> https://api.gocabxi.com/api/v1/...
+      -> hook (thin: useQuery / useMutation)                  features/<x>/hooks
+        -> queries (queryOptions / mutationOptions, keys)      features/<x>/api/<x>.queries.ts
+          -> service (one function per API call)               features/<x>/api/<x>.service.ts
+            -> api.get / post / put / patch / delete / upload  lib/api/client.ts (timeout, errors, 401 redirect)
+              -> our route  /api/...                           app/api/**  (adds the httpOnly login cookie)
+                -> server-client                               lib/api/server-client.ts
+                  -> https://api.gocabxi.com/api/v1/...
 
-Server pages (`/search`, `/book`) skip the browser part: page -> `*.server.ts` service -> server-client.
+Server pages (`/search`, `/book`) skip the browser part: page -> `api/<x>.server.ts` -> server-client.
+
+TanStack Query rules:
+- **Cache keys** live in one file, `lib/api/query-keys.ts`. Features never import keys from each other.
+- **Queries and mutations** are defined once per feature in `api/<x>.queries.ts` with `queryOptions` / `mutationOptions`.
+  Hooks wrap them; a server component can reuse the same options to prefetch (`getQueryClient().prefetchQuery(...)`).
+- **Shaping data**: a query's `select` turns the raw API answer into what screens use (e.g. bookings -> `LiveBooking`).
+- **Refreshing after a change**: a mutation lists the keys it makes stale in `meta: { invalidates: [...] }`.
+  One handler in `lib/api/query-client.ts` refreshes them; `mutateAsync` waits until the fresh data has loaded.
+- **Errors**: `error` is typed as `ApiError` everywhere. Lists retry only network and 5xx errors; mutations never retry.
+- **Logout** removes the customer's cached data (`lib/auth`), so a shared device never shows the previous person's trips.
 
 ## 3. Folder tree (src/)
 
     app/            routes only (thin pages) + app/api route handlers
     components/     shared UI: common/ (Loading, Error, Empty, StatusBadge, PageHeader, KeyValues), layout/, ui/, home/, ...
+    features/<x>/   every feature has the same shape:
+      api/          <x>.service.ts (browser)  <x>.server.ts (server pages)  <x>.queries.ts   (paths come from config/endpoints.ts)
+      hooks/        thin useQuery / useMutation wrappers
+      components/  types/  schemas/  utils/   (as needed)
+      index.ts      the feature's public exports
     features/
-      cities/       cities.endpoints.ts  services/  hooks/  types/  utils/
-      quotes/       endpoints, services/quote.server.ts, utils (build request, read options), components/LiveCarCard
-      auth/         endpoints, services, hooks (OTP + resend timer), schemas/login.schema (zod), components/LoginForm (react-hook-form)
-      bookings/     endpoints, services (Idempotency-Key), hooks, schemas/passenger.schema, components (PassengerForm, TripList, TripDetail)
-      payments/     endpoints, services, hooks, utils/razorpay, components/PaymentPanel
-      admin/        endpoints, services, hooks (useAdminQuery/Save/Action/Login), schemas (form specs), server/allowlist, components
+      cities/       list query (long staleTime) + server fetch for /search
+      quotes/       server only: api/quotes.server.ts, utils (build request, read options), components/LiveCarCard
+      auth/         OTP send/verify mutations, `me` query, resend timer, LoginForm
+      bookings/     list/detail queries (select -> LiveBooking), create (Idempotency-Key) and cancel mutations, components
+      payments/     start/verify mutations (verify refreshes bookings), utils/razorpay, components/PaymentPanel
+      contact/      send mutation used by the contact and support forms
+      admin/        resource query + save/action/login mutations, schemas (form specs), server/allowlist, components
     hooks/          use-debounce
     lib/
-      api/          client.ts, api-error.ts, query-client.ts, server-client.ts, relay.ts
+      api/          client.ts (api.get/post/put/patch/delete/upload), query-keys.ts, query-client.ts, api-error.ts, server-client.ts, relay.ts
       auth/         session (cookies), index (client session helpers)
       utils/        cn, format-currency, format-date, pick
-    config/         app.config.ts (timeouts, login paths), site config
+    config/         every constant, one file per topic: endpoints (all API paths), app.config (timeouts), auth (cookies,
+                    OTP), validation (patterns), statuses, storage keys, env, site. See src/config/README.md
     types/          api.types.ts, common.types.ts
 
 Each feature has an `index.ts`; import from the feature, e.g. `import { useAdminQuery } from "@/features/admin"`.
@@ -45,13 +63,16 @@ Each feature has an `index.ts`; import from the feature, e.g. `import { useAdmin
 ## 4. Error handling (guideline error table)
 `ApiError` carries `status`. Default safe messages: 0 network, 400, 401 (redirect to login by scope), 403, 404, 409, 422, 429 (retryAfter), 500. Raw server text is never shown for 5xx. Every data screen has LoadingState, ErrorState (with Try again), EmptyState.
 
-## 5. The 12-step workflow, applied to one example: "My Trips"
-1. Endpoint: `features/bookings/bookings.endpoints.ts` -> `list`
-2. Types: `types/booking.types.ts`
-3. Service: `services/booking.service.ts` -> `listBookings`
-4. Hook: `hooks/use-bookings.ts` -> `useBookings(filter)`
-5. Component: `components/TripList.tsx` uses the hook, shows the three states
-6. Page: `app/customer/live-trips/page.tsx` renders `<TripList />`
+## 5. The workflow, applied to one example: "My Trips"
+1. Endpoint: `config/endpoints.ts` -> `API_ROUTES.bookings.list` (and `GOCABXI_API.bookings.list` for the /api route)
+2. Types: `features/bookings/types/booking.types.ts` (fixed lists such as `TRIP_FILTERS` come from `config/statuses.ts`)
+3. Cache key: `lib/api/query-keys.ts` -> `queryKeys.bookings.list(filter)`
+4. Service: `features/bookings/api/bookings.service.ts` -> `listBookings` (uses `api.get`)
+5. Query: `features/bookings/api/bookings.queries.ts` -> `bookingQueries.list(filter)` (key + fetch + `select`)
+6. Hook: `features/bookings/hooks/use-bookings.ts` -> `useBookings(filter)` = `useQuery(bookingQueries.list(filter))`
+7. Component: `components/TripList.tsx` uses the hook, shows the three states
+8. Page: `app/customer/live-trips/page.tsx` renders `<TripList />`
+For a change (POST/PUT/PATCH/DELETE), add a `mutationOptions` entry with `meta.invalidates` instead of step 5.
 Copy this pattern for any new API call.
 
 ## 6. Step by step: run it

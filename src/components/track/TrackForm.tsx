@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERNS } from "@/config/validation";
 import { useId, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -7,7 +8,6 @@ import { ArrowRight, MapPin, Search } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import {
   DEMO_REFERENCE,
-  REFERENCE_PATTERN,
   findBooking,
   normalizeReference,
   type StoredBooking,
@@ -40,7 +40,7 @@ export default function TrackForm() {
     const ref = normalizeReference(value);
 
     if (!ref) return setError("Enter your booking reference.");
-    if (!REFERENCE_PATTERN.test(ref))
+    if (!PATTERNS.trackReference.test(ref))
       return setError(
         `That doesn't look like a booking reference. It looks like ${DEMO_REFERENCE}.`,
       );

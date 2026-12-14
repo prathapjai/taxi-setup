@@ -1,13 +1,13 @@
 "use client";
 
+import { OTP_CONFIG } from "@/config/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { RESEND_SECONDS } from "@/lib/otp";
 import { isObj } from "@/lib/utils/pick";
-import { requestOtp, verifyOtp } from "../services/auth.service";
+import { authMutations } from "../api/auth.queries";
 
-export const useSendOtp = () => useMutation({ mutationFn: requestOtp });
-export const useVerifyOtp = () => useMutation({ mutationFn: verifyOtp });
+export const useSendOtp = () => useMutation(authMutations.sendOtp());
+export const useVerifyOtp = () => useMutation(authMutations.verifyOtp());
 
 /** The name the API returned for the customer, if any (field names are tolerant). */
 export function userName(user: unknown): string {
@@ -28,7 +28,7 @@ export function useResendTimer() {
     return () => clearInterval(id);
   }, [secondsLeft]);
 
-  const start = (seconds: number = RESEND_SECONDS) => {
+  const start = (seconds: number = OTP_CONFIG.resendSeconds) => {
     const t = Date.now();
     setNow(t);
     setUntil(t + seconds * 1000);

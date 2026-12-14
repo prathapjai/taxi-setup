@@ -1,9 +1,9 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { QueryParams } from "@/types/api.types";
 import { errorMessage } from "@/lib/api/api-error";
-import { adminGet, adminLogin, adminPatch, adminPost } from "../services/admin.service";
+import { adminMutations, adminQueries } from "../api/admin.queries";
 import { extractRows, type Row } from "../utils/rows";
 
 const EMPTY: Row[] = [];
@@ -14,11 +14,7 @@ const EMPTY: Row[] = [];
  * Pass null as the path to skip loading.
  */
 export function useAdminQuery(path: string | null, query?: QueryParams) {
-  const q = useQuery({
-    queryKey: ["admin", path, query ?? null],
-    queryFn: ({ signal }) => adminGet(path as string, query, signal),
-    enabled: path !== null,
-  });
+  const q = useQuery({ ...adminQueries.resource(path ?? "", query), enabled: path !== null });
   return {
     loading: path !== null && q.isPending,
     data: q.data ?? null,
@@ -29,17 +25,9 @@ export function useAdminQuery(path: string | null, query?: QueryParams) {
 }
 
 /** Create (POST) or edit (PATCH) a record, then refresh every admin list. */
-export function useAdminSave() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ method, path, body }: { method: "POST" | "PATCH"; path: string; body: unknown }) =>
-      method === "POST" ? adminPost(path, body) : adminPatch(path, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
-  });
-}
+export const useAdminSave = () => useMutation(adminMutations.save());
 
 /** A calculation or action that should not refresh lists (e.g. fare preview). */
-export const useAdminAction = () => useMutation({ mutationFn: ({ path, body }: { path: string; body: unknown }) => adminPost(path, body) });
+export const useAdminAction = () => useMutation(adminMutations.action());
 
-export const useAdminLogin = () =>
-  useMutation({ mutationFn: ({ identifier, password }: { identifier: string; password: string }) => adminLogin(identifier.trim(), password) });
+export const useAdminLogin = () => useMutation(adminMutations.login());

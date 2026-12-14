@@ -4,6 +4,8 @@ import type { TripType } from "@/config/booking";
 export const siteConfig = {
   name: "GoCabxi",
   phone: { label: "+91 1800-462-2294", href: "tel:+9118004622294" },
+  /** Replace with your real support address. */
+  supportEmail: "support@gocabxi.example",
   routes: {
     home: "/",
     myTrips: "/customer/trips",

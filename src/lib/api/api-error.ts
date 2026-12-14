@@ -22,6 +22,8 @@ export function defaultMessage(status: number): string {
   if (status === 403) return "You do not have permission to do this.";
   if (status === 404) return "We could not find what you asked for.";
   if (status === 409) return "This was already done or has changed. Please refresh and try again.";
+  if (status === 413) return "This file is too large.";
+  if (status === 415) return "This type of file is not supported.";
   if (status === 422) return "Some of the details are not valid.";
   if (status === 429) return "Too many requests. Please wait a moment and try again.";
   return "Something went wrong. Please try again.";

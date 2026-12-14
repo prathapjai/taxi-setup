@@ -1,9 +1,10 @@
+import { STORAGE_EVENTS, STORAGE_KEYS } from "@/config/storage";
 import { useMemo, useSyncExternalStore } from "react";
 
 export type Profile = { name: string; mobile: string; email: string };
 
-const KEY = "gocabxi:profile";
-const EVENT = "gocabxi:profile-changed";
+const KEY = STORAGE_KEYS.profile;
+const EVENT = STORAGE_EVENTS.profile;
 const empty: Profile = { name: "", mobile: "", email: "" };
 
 function subscribe(onChange: () => void) {

@@ -1,9 +1,10 @@
 "use client";
 
+import { LIMITS } from "@/config/validation";
 import { Mail, MapPin, Plus, User, Users } from "lucide-react";
 import Field from "@/components/common/Field";
 import { countryCodes } from "@/config/addons";
-import { INSTRUCTIONS_MAX, type ContactErrors, type ContactValues } from "@/lib/booking";
+import { type ContactErrors, type ContactValues } from "@/lib/booking";
 
 type ContactCardProps = {
   values: ContactValues;
@@ -175,7 +176,7 @@ export default function ContactCard({
             <textarea
               id="special-instructions"
               rows={3}
-              maxLength={INSTRUCTIONS_MAX}
+              maxLength={LIMITS.instructionsMax}
               placeholder="e.g. child seat needed, extra luggage, please call before arriving"
               aria-invalid={errors.instructions ? true : undefined}
               className="h-auto min-h-24 py-2"
@@ -184,7 +185,7 @@ export default function ContactCard({
           </div>
           {errors.instructions && <span role="alert" className="field-error">{errors.instructions}</span>}
           <p className="mt-1 text-right text-xs text-muted-foreground">
-            {values.instructions.length}/{INSTRUCTIONS_MAX}
+            {values.instructions.length}/{LIMITS.instructionsMax}
           </p>
         </div>
       </div>

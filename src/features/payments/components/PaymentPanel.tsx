@@ -5,8 +5,8 @@ import { useState } from "react";
 import { CircleCheck } from "lucide-react";
 import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
-import { useBooking } from "@/features/bookings/hooks/use-bookings";
-import { canPay, formatWhen, readBooking, rupees, statusText } from "@/features/bookings/utils/read-booking";
+import { useBooking } from "@/features/bookings";
+import { canPay, formatWhen, rupees, statusText } from "@/features/bookings/utils/read-booking";
 import { errorMessage } from "@/lib/api/api-error";
 import { useStartPayment, useVerifyPayment } from "../hooks/use-payment";
 import type { RazorpayResponse } from "../types/payment.types";
@@ -30,7 +30,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
   if (q.isPending) return <LoadingState height="h-64" />;
   if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
 
-  const b = readBooking(q.data);
+  const b = q.data;
   const paid = !canPay(b.status) && b.status !== "cancelled";
 
   async function pay() {

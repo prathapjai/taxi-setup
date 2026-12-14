@@ -4,13 +4,14 @@ import { useId, useRef, useState } from "react";
 import { CircleCheck, Send } from "lucide-react";
 import Field from "@/components/common/Field";
 import { validateContactMessage, type ContactMessageErrors } from "@/lib/contact";
+import { useSendContactMessage } from "@/features/contact";
 import { useProfile } from "@/lib/profile";
 import { useMyBookings } from "@/lib/use-bookings";
 
 const topics = ["Change or cancel a booking", "Payment or refund", "Driver or vehicle", "Invoice", "Something else"];
 type Status = "idle" | "sending" | "sent" | "error";
 
-/** Sends a support request through the existing /api/contact route (same checks, same honeypot). */
+/** Sends a support request through the /api/contact route (same checks, same honeypot) via the contact feature. */
 export default function SupportForm() {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -19,6 +20,7 @@ export default function SupportForm() {
 
   const [errors, setErrors] = useState<ContactMessageErrors>({});
   const [status, setStatus] = useState<Status>("idle");
+  const send = useSendContactMessage();
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -38,16 +40,12 @@ export default function SupportForm() {
 
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          message: `Support request\nTopic: ${topic}\nBooking: ${booking || "none"}\n\n${text}`,
-        }),
+      await send.mutateAsync({
+        name,
+        email,
+        message: `Support request\nTopic: ${topic}\nBooking: ${booking || "none"}\n\n${text}`,
       });
-      setStatus(res.ok ? "sent" : "error");
+      setStatus("sent");
     } catch {
       setStatus("error");
     }

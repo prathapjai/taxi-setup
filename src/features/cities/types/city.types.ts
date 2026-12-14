@@ -1,5 +1,7 @@
 // Shapes returned by GET /api/v1/cities (seen in your Swagger test).
-export type ServiceType = "one_way" | "round_trip" | "airport" | "local_rental";
+// The list of trip types lives in config/statuses.ts.
+import type { ServiceType } from "@/config/statuses";
+export type { ServiceType };
 
 export type City = {
   id: string;

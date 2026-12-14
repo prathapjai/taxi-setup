@@ -1,13 +1,14 @@
+import { DEFAULT_AFTER_LOGIN, DEFAULT_COUNTRY_CODE, SAFE_REDIRECT_PREFIXES } from "@/config/auth";
+import { STORAGE_EVENTS, STORAGE_KEYS } from "@/config/storage";
 import { useMemo, useSyncExternalStore } from "react";
-import { apiClient } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
+import { getQueryClient } from "@/lib/api/query-client";
+import { queryKeys } from "@/lib/api/query-keys";
 import { countryCodes } from "@/config/addons";
 import { readProfile, saveProfile } from "@/lib/profile";
 
-// OTP rules live in lib/otp.ts (re-exported here so older imports keep working).
-export { DEMO_OTP, MOBILE_PATTERN } from "@/lib/otp";
-
-const KEY = "gocabxi:session";
-const EVENT = "gocabxi:session-changed";
+const KEY = STORAGE_KEYS.session;
+const EVENT = STORAGE_EVENTS.session;
 const PENDING = "__pending__"; // what the server (and first render) sees
 
 function subscribe(onChange: () => void) {
@@ -36,7 +37,11 @@ export function login(mobile: string) {
 
 export function logout() {
   // Ends the real API login too (clears the httpOnly cookies on the server).
-  void apiClient("auth/logout", { method: "POST", scope: "none" }).catch(() => null);
+  void api.post("auth/logout", undefined, { scope: "none" }).catch(() => null);
+  // Forget this customer's cached data, so the next person on a shared device never sees it.
+  const qc = getQueryClient();
+  qc.removeQueries({ queryKey: queryKeys.auth.all });
+  qc.removeQueries({ queryKey: queryKeys.bookings.all });
   try { localStorage.removeItem(KEY); } catch {}
   window.dispatchEvent(new Event(EVENT));
 }
@@ -47,14 +52,14 @@ export function logout() {
  */
 export function customerId(countryCode: string, mobile: string) {
   const digits = mobile.replace(/\D/g, "");
-  return countryCode === "+91" ? digits : `${countryCode}${digits}`;
+  return countryCode === DEFAULT_COUNTRY_CODE ? digits : `${countryCode}${digits}`;
 }
 
 /** Reverse of customerId(), used to pre-fill the booking form for a logged-in customer. */
 export function splitCustomerId(id: string) {
-  if (!id.startsWith("+")) return { countryCode: "+91", mobile: id };
+  if (!id.startsWith("+")) return { countryCode: DEFAULT_COUNTRY_CODE, mobile: id };
   const code = [...countryCodes].sort((a, b) => b.length - a.length).find((c) => id.startsWith(c));
-  return code ? { countryCode: code, mobile: id.slice(code.length) } : { countryCode: "+91", mobile: id };
+  return code ? { countryCode: code, mobile: id.slice(code.length) } : { countryCode: DEFAULT_COUNTRY_CODE, mobile: id };
 }
 
 /**
@@ -71,6 +76,5 @@ export function completeLogin(id: string) {
 }
 
 /** Only allow redirects back into our own signed-in pages. */
-const NEXT_PREFIXES = ["/customer", "/book", "/pay"];
 export const safeNext = (next: string | null) =>
-  next && NEXT_PREFIXES.some((p) => next === p || next.startsWith(`${p}/`) || next.startsWith(`${p}?`)) ? next : "/customer";
+  next && SAFE_REDIRECT_PREFIXES.some((p) => next === p || next.startsWith(`${p}/`) || next.startsWith(`${p}?`)) ? next : DEFAULT_AFTER_LOGIN;

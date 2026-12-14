@@ -7,6 +7,7 @@ import {
   type ContactMessage,
   type ContactMessageErrors,
 } from "@/lib/contact";
+import { serverFieldErrors, useSendContactMessage } from "@/features/contact";
 
 const labelClass = "text-sm font-medium";
 const inputClass =
@@ -26,6 +27,7 @@ export default function ContactForm() {
   const [website, setWebsite] = useState(""); // honeypot — real visitors never see it
   const [errors, setErrors] = useState<ContactMessageErrors>({});
   const [status, setStatus] = useState<Status>("idle");
+  const send = useSendContactMessage();
 
   const change =
     (key: keyof ContactMessage) =>
@@ -53,27 +55,15 @@ export default function ContactForm() {
 
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, website }),
-      });
-
-      if (res.ok) {
-        setStatus("sent");
-        return;
-      }
-
+      await send.mutateAsync({ ...values, website });
+      setStatus("sent");
+    } catch (err) {
       // The server found a problem the browser missed.
-      const data = (await res.json().catch(() => null)) as {
-        errors?: ContactMessageErrors;
-      } | null;
-      if (data?.errors) {
-        setErrors(data.errors);
+      const fieldErrors = serverFieldErrors(err);
+      if (fieldErrors) {
+        setErrors(fieldErrors);
         focusFirstError();
       }
-      setStatus("error");
-    } catch {
       setStatus("error");
     }
   };

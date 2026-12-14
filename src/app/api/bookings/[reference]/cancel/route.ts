@@ -1,5 +1,7 @@
+import { GOCABXI_API } from "@/config/endpoints";
+import { PATTERNS } from "@/config/validation";
 import { backend } from "@/lib/api/server-client";
-import { REFERENCE, handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
+import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
 
 type Ctx = { params: Promise<{ reference: string }> };
 
@@ -11,13 +13,13 @@ export async function POST(req: Request, { params }: Ctx) {
     if (blocked) return blocked;
 
     const { reference } = await params;
-    if (!REFERENCE.test(reference)) return reply("That booking reference is not valid.", 400);
+    if (!PATTERNS.bookingReference.test(reference)) return reply("That booking reference is not valid.", 400);
 
     const body = await readBody(req);
     const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 200) : "";
 
     return relay(
-      await backend(`/bookings/${encodeURIComponent(reference)}/cancel`, {
+      await backend(GOCABXI_API.bookings.cancel(reference), {
         method: "POST",
         body: JSON.stringify(reason ? { reason } : {}),
       }),

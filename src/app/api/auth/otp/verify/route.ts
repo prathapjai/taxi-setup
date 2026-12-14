@@ -1,6 +1,8 @@
+import { GOCABXI_API } from "@/config/endpoints";
+import { PATTERNS } from "@/config/validation";
 import { backend } from "@/lib/api/server-client";
 import { setSession, pickTokens } from "@/lib/auth/session";
-import { GENERIC, MOBILE, handle, readBody, relay, reply, shape } from "@/lib/api/relay";
+import { GENERIC, handle, readBody, relay, reply, shape } from "@/lib/api/relay";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -13,14 +15,14 @@ export async function POST(req: Request) {
     const code = typeof body?.code === "string" ? body.code.trim() : "";
     const fullName = typeof body?.fullName === "string" ? body.fullName.trim().slice(0, 80) : "";
 
-    if (!MOBILE.test(mobile) || !/^\d{4,8}$/.test(code)) {
+    if (!PATTERNS.mobileIntl.test(mobile) || !PATTERNS.otpCode.test(code)) {
       return reply("Enter a valid mobile number and the code you received.", 400);
     }
 
     const payload: Record<string, string> = { mobile, code };
     if (fullName) payload.fullName = fullName; // only used for a brand-new customer
 
-    const res = await backend("/auth/otp/verify", { method: "POST", body: JSON.stringify(payload) }, { auth: false });
+    const res = await backend(GOCABXI_API.auth.verifyOtp, { method: "POST", body: JSON.stringify(payload) }, { auth: false });
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) return relay(res, data);
 

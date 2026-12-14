@@ -8,14 +8,14 @@ import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/lib/api/api-error";
 import { useBookings } from "../hooks/use-bookings";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
-import { formatWhen, readBooking, readList, rupees, statusText } from "../utils/read-booking";
+import { formatWhen, rupees, statusText } from "../utils/read-booking";
 
 const LABELS: Record<TripFilter, string> = { upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled" };
 
 export default function TripList() {
   const [tab, setTab] = useState<TripFilter>("upcoming");
   const q = useBookings(tab);
-  const trips = readList(q.data).map(readBooking);
+  const trips = q.data ?? [];
 
   return (
     <div className="space-y-4">

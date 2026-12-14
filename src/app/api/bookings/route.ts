@@ -1,7 +1,8 @@
+import { GOCABXI_API } from "@/config/endpoints";
+import { TRIP_FILTERS } from "@/config/statuses";
 import { backend } from "@/lib/api/server-client";
 import { handle, readBody, relay, reply, requireSession } from "@/lib/api/relay";
 
-const FILTERS = ["upcoming", "completed", "cancelled"];
 
 // My trips -> GET /api/v1/bookings?filter=upcoming|completed|cancelled
 export async function GET(req: Request) {
@@ -10,8 +11,8 @@ export async function GET(req: Request) {
     if (blocked) return blocked;
 
     const filter = new URL(req.url).searchParams.get("filter");
-    const query = filter && FILTERS.includes(filter) ? `?filter=${filter}` : "";
-    return relay(await backend(`/bookings${query}`));
+    const query = filter && (TRIP_FILTERS as readonly string[]).includes(filter) ? `?filter=${filter}` : "";
+    return relay(await backend(`${GOCABXI_API.bookings.list}${query}`));
   });
 }
 
@@ -40,6 +41,6 @@ export async function POST(req: Request) {
     const key = req.headers.get("idempotency-key");
     const headers: Record<string, string> = key ? { "Idempotency-Key": key.slice(0, 100) } : {};
 
-    return relay(await backend("/bookings", { method: "POST", body: JSON.stringify(payload), headers }));
+    return relay(await backend(GOCABXI_API.bookings.create, { method: "POST", body: JSON.stringify(payload), headers }));
   });
 }

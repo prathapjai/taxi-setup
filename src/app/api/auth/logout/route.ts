@@ -1,3 +1,4 @@
+import { GOCABXI_API } from "@/config/endpoints";
 import { backend } from "@/lib/api/server-client";
 import { clearSession, readRefreshToken } from "@/lib/auth/session";
 import { handle } from "@/lib/api/relay";
@@ -8,7 +9,7 @@ export async function POST() {
     const refreshToken = await readRefreshToken();
     if (refreshToken) {
       try {
-        await backend("/auth/logout", { method: "POST", body: JSON.stringify({ refreshToken }) }, { auth: false });
+        await backend(GOCABXI_API.auth.logout, { method: "POST", body: JSON.stringify({ refreshToken }) }, { auth: false });
       } catch {
         /* even if the API cannot be reached, the customer is logged out on this device */
       }

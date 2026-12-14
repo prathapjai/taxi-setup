@@ -1,26 +1,11 @@
 // features/admin/specs.ts: the forms of the admin panel, written from your API's request shapes
 // (CreateCityDto, CreateVehicleCategoryDto, CreatePricingRuleDto ...). If the API changes a
 // field, change it here once and every create/edit form follows.
+import { BOOKING_STATUSES, FUEL_TYPES, SERVICE_TYPES } from "@/config/statuses";
 import type { FieldSpec } from "@/features/admin/schemas/form";
 
-const opts = (...values: string[]) => values.map((v) => ({ value: v, label: v.replace(/_/g, " ") }));
+const opts = (...values: readonly string[]) => values.map((v) => ({ value: v, label: v.replace(/_/g, " ") }));
 
-export const SERVICE_TYPES = ["one_way", "round_trip", "airport", "local_rental"];
-export const BOOKING_STATUSES = [
-  "pending_payment",
-  "payment_confirmed",
-  "confirmed",
-  "vendor_offered",
-  "vendor_accepted",
-  "driver_assigned",
-  "driver_reached",
-  "trip_started",
-  "trip_completed",
-  "invoice_generated",
-  "settled",
-  "cancelled",
-];
-export const PAYMENT_STATUSES = ["initiated", "paid", "failed", "refunded", "partially_refunded"];
 
 export const cityFields: FieldSpec[] = [
   { name: "name", label: "City name", type: "text", required: true },
@@ -37,7 +22,7 @@ export const vehicleFields: FieldSpec[] = [
   { name: "examples", label: "Example cars", type: "text", hint: "e.g. Swift Dzire, Toyota Etios" },
   { name: "seatingCapacity", label: "Seats", type: "number", required: true },
   { name: "luggageCapacity", label: "Luggage (bags)", type: "number" },
-  { name: "fuelTypes", label: "Fuel types", type: "multi", options: opts("petrol", "diesel", "cng", "electric", "hybrid") },
+  { name: "fuelTypes", label: "Fuel types", type: "multi", options: opts(...FUEL_TYPES) },
   { name: "hasAc", label: "Air conditioned", type: "bool", defaultValue: true },
   { name: "imageUrl", label: "Image address", type: "text" },
   { name: "sortOrder", label: "Sort order", type: "number", defaultValue: "0" },

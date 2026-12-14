@@ -16,4 +16,18 @@ export type ApiRequest = {
   /** Passed by TanStack Query so a cancelled screen cancels its request. */
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Uploads only: called with 0–100 as the file is sent. */
+  onUploadProgress?: (percent: number) => void;
+};
+
+/** Options for the api.get / api.post / ... helpers: everything except the method and body, which they set. */
+export type RequestOptions = Omit<ApiRequest, "method" | "body">;
+
+/** One form field: text, a number/boolean (sent as text), a file, or a list of these (sent as repeated fields). */
+export type FormValue = string | number | boolean | Blob | null | undefined;
+export type FormFields = Record<string, FormValue | FormValue[]>;
+
+export type UploadOptions = RequestOptions & {
+  /** Default POST. Some endpoints replace a file with PUT or PATCH. */
+  method?: Extract<HttpMethod, "POST" | "PUT" | "PATCH">;
 };

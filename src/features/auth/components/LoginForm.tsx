@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_COUNTRY_CODE, OTP_CONFIG } from "@/config/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { Smartphone } from "lucide-react";
@@ -8,10 +9,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { isApiError } from "@/lib/api/api-error";
 import { completeLogin, safeNext, useSession } from "@/lib/auth";
-import { OTP_LENGTH, RESEND_SECONDS } from "@/lib/otp";
 import { readProfile, saveProfile } from "@/lib/profile";
 import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "../schemas/login.schema";
-import { getMe } from "../services/auth.service";
+import { authQueries } from "../api/auth.queries";
 import { useResendTimer, useSendOtp, useVerifyOtp, userName } from "../hooks/use-otp-login";
 
 export default function LoginForm() {
@@ -33,7 +33,7 @@ export default function LoginForm() {
   const codeForm = useForm<CodeValues>({ resolver: zodResolver(codeSchema), defaultValues: { code: "", fullName: "" } });
 
   // Already logged in? Ask the server (the real login lives in its cookie), then skip the form.
-  const me = useQuery({ queryKey: ["auth", "me"], queryFn: ({ signal }) => getMe(signal), enabled: Boolean(session), retry: false });
+  const me = useQuery({ ...authQueries.me(), enabled: Boolean(session) });
   useEffect(() => {
     if (me.isSuccess && !justLoggedIn.current) router.replace(next);
   }, [me.isSuccess, next, router]);
@@ -45,9 +45,9 @@ export default function LoginForm() {
       setMobile(number);
       setStage("code");
       codeForm.reset({ code: "", fullName: "" });
-      timer.start(RESEND_SECONDS);
+      timer.start(OTP_CONFIG.resendSeconds);
     } catch (e) {
-      if (isApiError(e) && e.status === 429) timer.start(e.retryAfter || RESEND_SECONDS);
+      if (isApiError(e) && e.status === 429) timer.start(e.retryAfter || OTP_CONFIG.resendSeconds);
       setServerError(isApiError(e) ? (e.status === 429 && e.retryAfter ? `Too many requests. Try again in ${e.retryAfter} seconds.` : e.message) : "We could not send the code. Please try again.");
     }
   }
@@ -77,7 +77,7 @@ export default function LoginForm() {
       </div>
       <h1 className="mt-5 text-center text-2xl font-extrabold tracking-tight">Login or register</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        {stage === "code" ? `Enter the ${OTP_LENGTH}-digit code sent to +91 ${mobile}.` : "Enter your mobile number to get a one-time code."}
+        {stage === "code" ? `Enter the ${OTP_CONFIG.length}-digit code sent to ${DEFAULT_COUNTRY_CODE} ${mobile}.` : "Enter your mobile number to get a one-time code."}
       </p>
 
       {stage === "number" ? (
@@ -99,7 +99,7 @@ export default function LoginForm() {
           <div>
             <label htmlFor={`${uid}-o`} className="field-label">One-time code</label>
             <div className="field-control" data-invalid={codeError ? "" : undefined}>
-              <input id={`${uid}-o`} inputMode="numeric" autoComplete="one-time-code" maxLength={OTP_LENGTH} placeholder="123456"
+              <input id={`${uid}-o`} inputMode="numeric" autoComplete="one-time-code" maxLength={OTP_CONFIG.length} placeholder="123456"
                 {...codeForm.register("code", { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, ""); setServerError(""); } })} />
             </div>
             {codeError && <span role="alert" className="field-error">{codeError}</span>}
