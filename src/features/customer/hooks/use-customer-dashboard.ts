@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { logout, useSession } from "@/shared/auth";
+import { logout } from "@/shared/auth";
+import { useRequireSession } from "@/features/auth/hooks/use-require-session";
 import { useProfile } from "@/shared/auth/profile";
 import { findBooking, normalizeReference, paymentStatusOf } from "@/features/trips/utils/bookings";
 import { countByTab, getFareBreakup, getTripStatus, needsPayment, pickupMs, tabOf } from "@/features/trips/utils/trips";
@@ -16,11 +16,7 @@ import { buildNotifications } from "../utils/notifications";
 export function useCustomerArea() {
   const path = usePathname();
   const router = useRouter();
-  const session = useSession();
-
-  useEffect(() => {
-    if (session === null) router.replace(`/login?next=${encodeURIComponent(path)}`);
-  }, [session, path, router]);
+  const session = useRequireSession();
 
   const signOut = () => {
     logout();

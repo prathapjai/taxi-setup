@@ -16,7 +16,7 @@ export const SESSION_COOKIES = {
 export const LOGIN_PATHS = { customer: "/login", admin: "/admin/login" } as const;
 
 /** After login, only redirect back into these signed-in areas (blocks open redirects). */
-export const SAFE_REDIRECT_PREFIXES = ["/customer", "/book", "/pay"] as const;
+export const SAFE_REDIRECT_PREFIXES = ["/customer", "/book", "/pay", "/payment"] as const;
 export const DEFAULT_AFTER_LOGIN = "/customer";
 
 /** Country code added to a 10-digit Indian mobile before it is sent to the API. */
