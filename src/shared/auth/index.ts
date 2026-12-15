@@ -66,3 +66,6 @@ export function completeLogin(id: string) {
 /** Only allow redirects back into our own signed-in pages. */
 export const safeNext = (next: string | null) =>
   next && SAFE_REDIRECT_PREFIXES.some((p) => next === p || next.startsWith(`${p}/`) || next.startsWith(`${p}?`)) ? next : DEFAULT_AFTER_LOGIN;
+
+/** The same for the admin panel. */
+export const safeAdminNext = (next: string | null) => (next && /^\/admin(?:[/?]|$)/.test(next) ? next : "/admin");

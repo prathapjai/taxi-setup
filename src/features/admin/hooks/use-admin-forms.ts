@@ -8,6 +8,8 @@ import { adminLoginSchema, type AdminLoginValues } from "../schemas/admin-login.
 import type { Row } from "../utils/rows";
 import { adminLogout } from "../api/admin.service";
 import { useAdminLogin } from "./use-admin";
+import { useResumeLogin } from "@/features/auth/hooks/use-resume-login";
+import { safeAdminNext } from "@/shared/auth";
 
 type EntityFormOptions = {
   spec: FieldSpec[];
@@ -45,8 +47,9 @@ export function useEntityForm({ spec, row, onSubmit, onDone }: EntityFormOptions
   };
 }
 
-/** Admin sign-in (react-hook-form + zod): credentials, the login call and the error to show. Opens /admin on success. */
+/** Admin sign-in (react-hook-form + zod): credentials, the login call and the error to show. Opens ?next= (or /admin) on success. */
 export function useAdminLoginForm() {
+  useResumeLogin("admin");
   const login = useAdminLogin();
   const form = useForm<AdminLoginValues>({
     resolver: zodResolver(adminLoginSchema),
@@ -57,7 +60,7 @@ export function useAdminLoginForm() {
   const submit = form.handleSubmit(async (values) => {
     try {
       await login.mutateAsync(values);
-      window.location.assign("/admin");
+      window.location.assign(safeAdminNext(new URLSearchParams(window.location.search).get("next")));
     } catch {
       /* the message is returned below as `error` */
     }

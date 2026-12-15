@@ -12,6 +12,16 @@ export const SESSION_COOKIES = {
   admin: { access: "gcx_admin_access", refresh: "gcx_admin_refresh", refreshMaxAge: 60 * 60 * 24 * 7 }, // 7 days
 } as const;
 
+/**
+ * "Signed in" marker cookies (value "1", never a token). The login itself is in localStorage, which the server
+ * cannot read; src/proxy.ts uses these to redirect before a private page loads. Written by shared/auth/login-cookie.ts.
+ */
+export const SIGNED_IN_COOKIES = { customer: "gcx_signed_in", admin: "gcx_admin_signed_in" } as const;
+/** Seconds. Renewed on every visit; 400 days is the longest browsers allow. */
+export const SIGNED_IN_MAX_AGE = 60 * 60 * 24 * 400;
+/** Added to the login address by src/proxy.ts (see useResumeLogin). */
+export const RESUME_PARAM = "resume";
+
 /** Where each login sends the visitor when the session has ended (HTTP 401). */
 export const LOGIN_PATHS = { customer: "/login", admin: "/admin/login" } as const;
 

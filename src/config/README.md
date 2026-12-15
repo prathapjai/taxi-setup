@@ -7,7 +7,7 @@ Code elsewhere imports these; it never repeats the value.
 | File | What it holds |
 | --- | --- |
 | `app.config.ts` | Timeouts, upload size limit, TanStack Query cache times |
-| `auth.ts` | Login cookie names, admin header, login pages, safe redirect paths, default country code, OTP rules |
+| `auth.ts` | Login cookie names, "signed in" marker cookies, admin header, login pages, safe redirect paths, default country code, OTP rules |
 | `validation.ts` | Patterns (email, mobile, references, ids, GSTIN) and input limits, shared by forms and `/api` routes |
 | `statuses.ts` | Fixed API values: trip filters, service types, booking and payment statuses, fuel types |
 | `storage.ts` | Browser `localStorage` key names (including the login tokens) and change events |

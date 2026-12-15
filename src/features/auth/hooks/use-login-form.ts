@@ -12,6 +12,7 @@ import { useAuthStatus } from "@/shared/auth/token-store";
 import { readProfile, saveProfile } from "@/shared/auth/profile";
 import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "../schemas/login.schema";
 import { authQueries } from "../api/auth.queries";
+import { useResumeLogin } from "./use-resume-login";
 import { useResendTimer, useSendOtp, useVerifyOtp, userName } from "./use-otp-login";
 
 /**
@@ -22,6 +23,7 @@ export function useLoginForm() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const auth = useAuthStatus("customer");
+  useResumeLogin("customer");
   const justLoggedIn = useRef(false); // stops the redirect below from running after a fresh login
 
   const [stage, setStage] = useState<"number" | "code">("number");

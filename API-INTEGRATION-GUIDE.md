@@ -79,7 +79,7 @@ TanStack Query rules:
                     api-error.ts, query-client.ts, query-keys.ts
         server/     server-client.ts, relay.ts (server only; for the old /api routes until they are removed)
       endpoints/    gocabxi.ts (GOCABXI_API: direct API paths), app-routes.ts (API_ROUTES: old /api routes), index.ts
-      auth/         token-store (API tokens), end-session, tokens, session (cookies), index (demo session), profile
+      auth/         token-store (API tokens), login-cookie ("signed in" marker for src/proxy.ts), end-session, tokens, session (cookies), index (demo session), profile
       utils/        helpers, one file per topic: format-currency (rupees, formatINR), format-date (dates, times,
                     toLocalISO), format-text (initials, humanize, labelFromKey), local-store (localStorage + events),
                     pick (isObj, str, num, reading API objects), search-params (firstParam), focus-first-invalid, cn. Check here before writing a helper.
@@ -105,6 +105,9 @@ Checkbox; they take `control` + `name` and show the schema's error). `shared/uti
 Icons rule: draw every icon with `<Icon icon={Phone} size="xl" />` or `<IconTile icon={Phone} />` from `components/icons`,
 not `<Phone size={20} aria-hidden="true" />`. Give `label` only when no text says what the icon means. A glyph lucide lacks
 goes in `components/icons/custom-icons.tsx` via `createIcon`.
+Login rule: `src/proxy.ts` redirects signed-out visitors on the server for /customer, /payment, /pay, /book (with a quote)
+and /admin. A new private area needs its path in that file's `matcher`, plus `RequireAuth` or `useRequireSession` on the page.
+The cookie is only a marker; the API's token check is the real protection.
 API-backed features have an `index.ts`; import from it, e.g. `import { useAdminQuery } from "@/features/admin"`.
 
 ## 4. Error handling (guideline error table)
