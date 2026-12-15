@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Invoice from "@/components/customer/Invoice";
+import Invoice from "@/features/customer/components/Invoice";
 
 type PageProps = { params: Promise<{ reference: string }> };
 

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Breadcrumb from "@/components/common/Breadcrumb";
-import BlogShell from "@/components/blog/BlogShell";
-import PostListing, { ListingSkeleton } from "@/components/blog/PostListing";
+import BlogShell from "@/features/blog/components/BlogShell";
+import PostListing, { ListingSkeleton } from "@/features/blog/components/PostListing";
 import { categories, type CategorySlug } from "@/content/blog";
-import { categoryUrl, getCategory } from "@/lib/blog";
+import { categoryUrl, getCategory } from "@/features/blog/utils/blog";
 
 type PageProps = {
   params: Promise<{ category: string }>;

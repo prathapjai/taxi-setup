@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import Breadcrumb from "@/components/common/Breadcrumb";
-import CheckoutForm from "@/components/booking/CheckoutForm";
-import InclusionsCard from "@/components/booking/InclusionsCard";
-import TripSummary from "@/components/booking/TripSummary";
-import { getQuotes, parseSearch, type RawParams } from "@/lib/search";
+import CheckoutForm from "@/features/checkout/components/CheckoutForm";
+import InclusionsCard from "@/features/checkout/components/InclusionsCard";
+import TripSummary from "@/features/checkout/components/TripSummary";
+import { getQuotes, parseSearch, type RawParams } from "@/features/search/utils/search";
+import { ButtonLink } from "@/components/common/Button";
 
 export const metadata: Metadata = {
   title: "Review Your Booking | GoCabxi",
@@ -47,9 +47,9 @@ async function Review({ searchParams }: PageProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Please search again and pick a car.
         </p>
-        <Link href="/#booking" className="btn btn-solid btn-pill mt-6 h-11">
+        <ButtonLink href="/#booking" className="mt-6 h-11">
           Back to booking
-        </Link>
+        </ButtonLink>
       </div>
     );
   }

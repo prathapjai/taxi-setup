@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import AboutContent from "@/components/about/AboutContent";
-import AboutCta from "@/components/about/AboutCta";
-import AboutValues from "@/components/about/AboutValues";
+import AboutContent from "@/features/marketing/components/about/AboutContent";
+import AboutCta from "@/features/marketing/components/about/AboutCta";
+import AboutValues from "@/features/marketing/components/about/AboutValues";
 import PageIntro from "@/components/common/PageIntro";
 
 export const metadata: Metadata = {

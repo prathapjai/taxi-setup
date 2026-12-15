@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { routeFacts } from "@/content/routes";
-import { buildRoutePage, getRouteFacts, routeUrl } from "@/lib/routes";
-import { FareCards, FareTable } from "@/components/routes/FareSection";
-import { BookInfo, RouteStops, TripTypes } from "@/components/routes/RouteInfo";
-import { Customise, OtherServices, Perks, WhyUs } from "@/components/routes/RouteExtras";
-import { Destinations, RouteCta, RouteFaq } from "@/components/routes/RouteFaq";
-import RouteHero from "@/components/routes/RouteHero";
-import RouteStats from "@/components/routes/RouteStats";
+import { buildRoutePage, getRouteFacts, routeUrl } from "@/features/routes/utils/routes";
+import { FareCards, FareTable } from "@/features/routes/components/FareSection";
+import { BookInfo, RouteStops, TripTypes } from "@/features/routes/components/RouteInfo";
+import { Customise, OtherServices, Perks, WhyUs } from "@/features/routes/components/RouteExtras";
+import { Destinations, RouteCta, RouteFaq } from "@/features/routes/components/RouteFaq";
+import RouteHero from "@/features/routes/components/RouteHero";
+import RouteStats from "@/features/routes/components/RouteStats";
 
 type PageProps = { params: Promise<{ slug: string }> };
 

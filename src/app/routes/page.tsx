@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { routeFacts } from "@/content/routes";
-import { buildRoutePage, routeUrl } from "@/lib/routes";
-import { formatINR } from "@/lib/search";
+import { buildRoutePage, routeUrl } from "@/features/routes/utils/routes";
+import { formatINR } from "@/shared/utils/format-currency";
+import { Icon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Popular Cab Routes | GoCabxi",
@@ -37,7 +38,7 @@ export default function RoutesIndexPage() {
                       From <strong className="text-lg font-extrabold">{formatINR(page.startingFrom)}</strong>
                     </p>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-text">
-                      View fares <ArrowRight size={14} aria-hidden="true" />
+                      View fares <Icon icon={ArrowRight} size="sm" />
                     </span>
                   </Link>
                 </li>

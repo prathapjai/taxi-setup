@@ -1,6 +1,7 @@
-// features/admin/form.ts: describes a form as DATA, then builds the request body from it.
+// features/admin/schemas/form.ts: describes a form as DATA; entitySchema() turns it into a zod schema that checks it and builds the request body.
 // One small spec per API request shape (city, vehicle, pricing rule ...) gives us
 // create AND edit forms without hand-writing each one. Pure code, no React.
+import { z } from "zod";
 import type { Row } from "@/features/admin/utils/rows";
 
 export type FieldSpec = {
@@ -34,48 +35,35 @@ export function initialValues(spec: FieldSpec[], row?: Row | null): Values {
   return out;
 }
 
-/** Checks the values and builds the JSON body. Empty optional fields are left out. */
-export function buildPayload(
-  spec: FieldSpec[],
-  values: Values,
-): { payload: Record<string, unknown>; errors: Record<string, string> } {
-  const payload: Record<string, unknown> = {};
-  const errors: Record<string, string> = {};
+const TIME = /^\d{2}:\d{2}$/;
+const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
-  for (const f of spec) {
-    const v = values[f.name];
+/** "" (or only spaces) counts as not filled in. */
+const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 
-    if (f.type === "bool") {
-      payload[f.name] = Boolean(v);
-      continue;
-    }
-    if (f.type === "multi") {
-      const list = Array.isArray(v) ? v : [];
-      if (f.required && list.length === 0) errors[f.name] = "Choose at least one";
-      payload[f.name] = list;
-      continue;
-    }
+function fieldSchema(f: FieldSpec): z.ZodType {
+  if (f.type === "bool") return z.boolean();
+  if (f.type === "multi") return f.required ? z.array(z.string()).min(1, "Choose at least one") : z.array(z.string());
 
-    const text = typeof v === "string" ? v.trim() : "";
-    if (!text) {
-      if (f.required) errors[f.name] = "Required";
-      continue;
-    }
+  const text = z.string({ error: "Required" }).trim();
+  const filled =
+    f.type === "number"
+      ? text.refine((v) => Number.isFinite(Number(v)), "Enter a number").transform(Number)
+      : f.type === "time"
+        ? text.regex(TIME, "Use HH:MM, e.g. 22:00")
+        : f.type === "datetime"
+          ? // The box gives "2026-12-24T07:00". The API wants India time with an offset.
+            text.regex(LOCAL_DATETIME, "Choose a date and time").transform((v) => `${v}:00+05:30`)
+          : text;
 
-    if (f.type === "number") {
-      const n = Number(text);
-      if (!Number.isFinite(n)) errors[f.name] = "Enter a number";
-      else payload[f.name] = n;
-    } else if (f.type === "time") {
-      if (/^\d{2}:\d{2}$/.test(text)) payload[f.name] = text;
-      else errors[f.name] = "Use HH:MM, e.g. 22:00";
-    } else if (f.type === "datetime") {
-      // The box gives "2026-12-24T07:00". The API wants India time with an offset.
-      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) payload[f.name] = `${text}:00+05:30`;
-      else errors[f.name] = "Choose a date and time";
-    } else {
-      payload[f.name] = text;
-    }
-  }
-  return { payload, errors };
+  return z.preprocess(blankToUndefined, f.required ? filled : filled.optional());
+}
+
+/**
+ * The zod schema for a spec. It checks the values AND turns them into the JSON body:
+ * numbers become numbers, date-times get the India offset, empty optional fields are left out.
+ */
+export function entitySchema(spec: FieldSpec[]): z.ZodType<Record<string, unknown>, Values> {
+  // The shape is only known at run time, so the static type is given here: form Values in, request body out.
+  return z.object(Object.fromEntries(spec.map((f) => [f.name, fieldSchema(f)]))) as unknown as z.ZodType<Record<string, unknown>, Values>;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import TrackForm from "@/components/track/TrackForm";
+import TrackForm from "@/features/tracking/components/TrackForm";
 
 export const metadata: Metadata = {
   title: "Track your booking | GoCabxi",

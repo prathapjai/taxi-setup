@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { cell, humanize, pickColumns, type Row } from "@/features/admin/utils/rows";
+import { cell, pickColumns, type Row } from "@/features/admin/utils/rows";
+import { labelFromKey } from "@/shared/utils/format-text";
 
 type Props = {
   rows: Row[];
@@ -19,7 +20,7 @@ export function DataTable({ rows, preferred, actions, empty = "Nothing here yet.
           <tr className="border-b">
             {columns.map((c) => (
               <th key={c} className="whitespace-nowrap px-3 py-2 font-semibold">
-                {humanize(c)}
+                {labelFromKey(c)}
               </th>
             ))}
             {actions && <th className="px-3 py-2" />}

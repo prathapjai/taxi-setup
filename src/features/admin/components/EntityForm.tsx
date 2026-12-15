@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { errorMessage } from "@/lib/api/api-error";
-import { buildPayload, initialValues, type FieldSpec, type Values } from "@/features/admin/schemas/form";
-import { cell, type Row } from "@/features/admin/utils/rows";
+import type { FieldSpec, Values } from "@/features/admin/schemas/form";
+import { cell } from "@/features/admin/utils/rows";
 import { useAdminQuery } from "../hooks/use-admin";
+import { useEntityForm } from "../hooks/use-admin-forms";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
+import { Checkbox, CheckboxGroup, DatePicker, Select, TextArea, TextInput, type ControlProps } from "@/components/form";
+import type { Row } from "@/features/admin/utils/rows";
 
 type Props = {
   spec: FieldSpec[];
@@ -16,131 +19,74 @@ type Props = {
   onCancel?: () => void;
 };
 
-function RefSelect({ f, value, onChange }: { f: FieldSpec; value: string; onChange: (v: string) => void }) {
+type FieldProps = { f: FieldSpec; control: ControlProps<Values>["control"] };
+
+/** A dropdown whose choices come from another admin list (e.g. cities). */
+function RefSelect({ f, control }: FieldProps) {
   const { rows, loading, error } = useAdminQuery(f.refPath ?? null);
   const valueKey = f.refValue ?? "id";
   const labelKey = f.refLabel ?? "name";
   return (
-    <>
-      <select className="field-control" value={value} onChange={(e) => onChange(e.target.value)} disabled={loading}>
-        <option value="">{loading ? "Loading..." : f.required ? "Choose..." : "Any / none"}</option>
-        {rows.map((r) => (
-          <option key={String(r[valueKey])} value={String(r[valueKey])}>
-            {cell(r[labelKey])}
-          </option>
-        ))}
-      </select>
-      {error && <span className="field-error">{error}</span>}
-    </>
+    <Select
+      control={control}
+      name={f.name}
+      label={f.label}
+      required={f.required}
+      hint={f.hint}
+      error={error || undefined}
+      disabled={loading}
+      placeholder={loading ? "Loading..." : f.required ? "Choose..." : "Any / none"}
+      options={rows.map((r) => ({ value: String(r[valueKey]), label: cell(r[labelKey]) }))}
+    />
   );
 }
 
-export function EntityForm({ spec, row, submitLabel, onSubmit, onDone, onCancel }: Props) {
-  const [values, setValues] = useState<Values>(() => initialValues(spec, row));
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [apiError, setApiError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const set = (name: string, v: Values[string]) => setValues((cur) => ({ ...cur, [name]: v }));
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const built = buildPayload(spec, values);
-    setErrors(built.errors);
-    setApiError("");
-    if (Object.keys(built.errors).length > 0) return;
-
-    setBusy(true);
-    try {
-      const data = await onSubmit(built.payload);
-      setBusy(false);
-      onDone?.(data);
-    } catch (err) {
-      setBusy(false);
-      setApiError(errorMessage(err));
-    }
+/** One spec field -> the matching shared input. */
+function SpecField({ f, control }: FieldProps) {
+  const common = { control, name: f.name, label: f.label, required: f.required, hint: f.hint };
+  switch (f.type) {
+    case "bool":
+      return <Checkbox {...common} />;
+    case "multi":
+      return <CheckboxGroup {...common} options={f.options ?? []} />;
+    case "select":
+      return <Select {...common} placeholder={f.required ? "Choose..." : "Default"} options={f.options ?? []} />;
+    case "ref":
+      return <RefSelect f={f} control={control} />;
+    case "textarea":
+      return <TextArea {...common} rows={3} />;
+    case "datetime":
+      return <DatePicker {...common} mode="datetime" />;
+    case "number":
+      return <TextInput {...common} type="number" step="any" />;
+    case "time":
+      return <TextInput {...common} placeholder="HH:MM" inputMode="numeric" />;
+    default:
+      return <TextInput {...common} />;
   }
+}
+
+export function EntityForm({ spec, row, submitLabel, onSubmit, onDone, onCancel }: Props) {
+  const { control, apiError, busy, submit } = useEntityForm({ spec, row, onSubmit, onDone });
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-      {spec.map((f) => {
-        const v = values[f.name];
-        return (
-          <div key={f.name} className={f.type === "textarea" || f.type === "multi" ? "sm:col-span-2" : ""}>
-            {f.group && <h3 className="mb-2 mt-2 text-sm font-semibold sm:col-span-2">{f.group}</h3>}
-            {f.type === "bool" ? (
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={Boolean(v)} onChange={(e) => set(f.name, e.target.checked)} />
-                {f.label}
-              </label>
-            ) : (
-              <>
-                <label className="field-label" htmlFor={`f-${f.name}`}>
-                  {f.label}
-                  {f.required && " *"}
-                </label>
-                {f.type === "select" ? (
-                  <select id={`f-${f.name}`} className="field-control" value={String(v)} onChange={(e) => set(f.name, e.target.value)}>
-                    <option value="">{f.required ? "Choose..." : "Default"}</option>
-                    {f.options?.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : f.type === "ref" ? (
-                  <RefSelect f={f} value={String(v)} onChange={(x) => set(f.name, x)} />
-                ) : f.type === "multi" ? (
-                  <div className="flex flex-wrap gap-3">
-                    {f.options?.map((o) => {
-                      const list = Array.isArray(v) ? v : [];
-                      const on = list.includes(o.value);
-                      return (
-                        <label key={o.value} className="flex items-center gap-1.5 text-sm">
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            onChange={() => set(f.name, on ? list.filter((x) => x !== o.value) : [...list, o.value])}
-                          />
-                          {o.label}
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : f.type === "textarea" ? (
-                  <textarea id={`f-${f.name}`} className="field-control" rows={3} value={String(v)} onChange={(e) => set(f.name, e.target.value)} />
-                ) : (
-                  <input
-                    id={`f-${f.name}`}
-                    className="field-control"
-                    type={f.type === "number" ? "number" : f.type === "time" ? "text" : f.type === "datetime" ? "datetime-local" : "text"}
-                    step={f.type === "number" ? "any" : undefined}
-                    placeholder={f.type === "time" ? "HH:MM" : undefined}
-                    value={String(v)}
-                    onChange={(e) => set(f.name, e.target.value)}
-                  />
-                )}
-              </>
-            )}
-            {f.hint && <p className="mt-1 text-xs text-muted-foreground">{f.hint}</p>}
-            {errors[f.name] && <p className="field-error">{errors[f.name]}</p>}
-          </div>
-        );
-      })}
+      {spec.map((f) => (
+        <div key={f.name} className={f.type === "textarea" || f.type === "multi" ? "sm:col-span-2" : ""}>
+          {f.group && <h3 className="mb-2 mt-2 text-sm font-semibold">{f.group}</h3>}
+          <SpecField f={f} control={control} />
+        </div>
+      ))}
 
-      {apiError && (
-        <p className="field-error sm:col-span-2" role="alert">
-          {apiError}
-        </p>
-      )}
+      <FormError className="sm:col-span-2">{apiError}</FormError>
       <div className="flex gap-2 sm:col-span-2">
-        <button type="submit" className="btn btn-solid" disabled={busy}>
+        <Button type="submit" size="none" disabled={busy}>
           {busy ? "Saving..." : submitLabel}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" className="btn btn-outline" onClick={onCancel}>
+          <Button variant="outline" size="none" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>

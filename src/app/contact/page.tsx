@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ContactForm from "@/components/contact/ContactForm";
-import ContactInfo from "@/components/contact/ContactInfo";
+import ContactForm from "@/features/contact/components/ContactForm";
+import ContactInfo from "@/features/contact/components/ContactInfo";
 import PageIntro from "@/components/common/PageIntro";
 
 export const metadata: Metadata = {

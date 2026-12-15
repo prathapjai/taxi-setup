@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { sitemapGroups } from "@/components/sitemap/sitemapData";
+import { sitemapGroups } from "@/features/marketing/components/sitemap/sitemapData";
 
 export const metadata: Metadata = {
   title: "Sitemap | GoCabxi",

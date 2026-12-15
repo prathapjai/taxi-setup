@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/icons";
 
 type Crumb = { label: string; href?: string };
 
@@ -10,7 +11,7 @@ export default function Breadcrumb({ items }: { items: Crumb[] }) {
       <ol className="flex items-center gap-1 text-xs text-muted-foreground">
         {items.map(({ label, href }, i) => (
           <li key={label} className="flex items-center gap-1">
-            {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
+            {i > 0 && <Icon icon={ChevronRight} size="xs" />}
             {href ? (
               <Link href={href} className="link-muted">
                 {label}

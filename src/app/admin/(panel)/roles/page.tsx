@@ -1,6 +1,7 @@
 "use client";
 import { DataTable } from "@/features/admin/components/DataTable";
 import { useAdminQuery } from "@/features/admin";
+import { FormError } from "@/components/common/FormError";
 
 export default function Page() {
   const roles = useAdminQuery("roles");
@@ -11,11 +12,11 @@ export default function Page() {
       <p className="text-sm text-muted-foreground">Read only. Roles are managed in the API.</p>
       <div className="panel p-4">
         <h2 className="mb-3 font-semibold">Roles</h2>
-        {roles.loading ? <p className="text-sm">Loading...</p> : roles.error ? <p className="field-error">{roles.error}</p> : <DataTable rows={roles.rows} preferred={["key", "name", "description"]} />}
+        {roles.loading ? <p className="text-sm">Loading...</p> : roles.error ? <FormError>{roles.error}</FormError> : <DataTable rows={roles.rows} preferred={["key", "name", "description"]} />}
       </div>
       <div className="panel p-4">
         <h2 className="mb-3 font-semibold">Permissions</h2>
-        {perms.loading ? <p className="text-sm">Loading...</p> : perms.error ? <p className="field-error">{perms.error}</p> : <DataTable rows={perms.rows} preferred={["key", "name", "description"]} />}
+        {perms.loading ? <p className="text-sm">Loading...</p> : perms.error ? <FormError>{perms.error}</FormError> : <DataTable rows={perms.rows} preferred={["key", "name", "description"]} />}
       </div>
     </div>
   );

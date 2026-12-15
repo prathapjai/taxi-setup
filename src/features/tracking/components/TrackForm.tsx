@@ -1,0 +1,164 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, MapPin, Search } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { DEMO_REFERENCE, type StoredBooking } from "@/features/trips/utils/bookings";
+import Detail from "@/components/common/Detail";
+import { getTrackingState } from "@/features/tracking/utils/tracking";
+import { formatPickup } from "@/features/trips/utils/trips";
+import { useTrackBooking } from "@/features/tracking/hooks/use-track-booking";
+import DriverCard from "./DriverCard";
+import StatusTimeline from "./StatusTimeline";
+import { formatINR } from "@/shared/utils/format-currency";
+import { Button, ButtonLink } from "@/components/common/Button";
+import { TextInput } from "@/components/form";
+import { Icon, IconTile } from "@/components/icons";
+
+export default function TrackForm() {
+  const { control, submit, trySample, queried, booking, notFound, now } = useTrackBooking();
+
+
+  return (
+    <div>
+      <section className="panel p-6 text-center sm:p-8">
+        <IconTile icon={MapPin} size="lg" className="mx-auto" />
+
+        <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
+          Track your booking
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Enter your GoCabxi booking reference to see live status.
+        </p>
+
+        <form
+          onSubmit={submit}
+          noValidate
+          className="mt-6 flex items-start gap-3 text-left"
+        >
+          <TextInput
+            control={control}
+            name="reference"
+            label="Booking reference"
+            hideLabel
+            className="flex-1"
+            placeholder={`e.g. ${DEMO_REFERENCE}`}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            inputClassName="font-mono uppercase placeholder:normal-case"
+          />
+          <Button
+            type="submit"
+            aria-label="Track booking"
+            size="none" className="size-12 shrink-0 rounded-xl"
+          >
+            <Icon icon={Search} size="lg" />
+          </Button>
+        </form>
+
+        <div className="mt-6 flex items-center justify-center gap-8 text-sm font-semibold">
+          <Link
+            href={siteConfig.routes.booking}
+            className="link-body inline-flex items-center gap-2"
+          >
+            Book a new cab
+            <Icon icon={ArrowRight} />
+          </Link>
+          <Link href={siteConfig.routes.myTrips} className="link-body">
+            My Trips
+          </Link>
+        </div>
+      </section>
+
+      {notFound && (
+        <p
+          role="status"
+          className="panel mt-5 p-5 text-sm text-muted-foreground"
+        >
+          We couldn’t find{" "}
+          <strong className="font-mono text-foreground">{queried}</strong> on
+          this device. Bookings made in this demo are saved in the browser you
+          booked from. You can also try the sample reference{" "}
+          <button
+            type="button"
+            onClick={trySample}
+            className="font-mono font-semibold text-brand-text hover:underline focus-ring"
+          >
+            {DEMO_REFERENCE}
+          </button>
+          .
+        </p>
+      )}
+
+      {booking && <TrackResult booking={booking} now={now} />}
+    </div>
+  );
+}
+
+function TrackResult({
+  booking,
+  now,
+}: {
+  booking: StoredBooking;
+  now: number;
+}) {
+  const { current, headline, cancelled, unpaid, expired } = getTrackingState(booking, now);
+  // Vendor-led rule: driver details only once the backend supplies them.
+  const driver = current >= 3 ? booking.driver : undefined;
+
+  const pickupText = formatPickup(booking.pickupAt);
+
+  return (
+    <div className="mt-5 space-y-5" aria-live="polite">
+      <section className="panel p-6">
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-text">
+          {headline}
+        </p>
+        <h2 className="mt-2 text-xl font-extrabold tracking-tight">
+          {booking.routeTitle}{" "}
+          <span className="text-base font-normal text-muted-foreground">
+            ({booking.tripLabel})
+          </span>
+        </h2>
+
+        <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+          <Detail label="Reference" value={booking.reference} mono />
+          <Detail label="Car" value={`${booking.carName} (or similar)`} />
+          <Detail label="Pickup" value={pickupText} />
+          <Detail label="Pickup location" value={booking.pickupLocation} />
+          {booking.dropLocation && (
+            <Detail label="Drop location" value={booking.dropLocation} />
+          )}
+          <Detail label="Trip total" value={formatINR(booking.total)} />
+        </dl>
+      </section>
+
+      {unpaid && (
+        <p role="status" className="panel flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
+          <span>Complete your payment to confirm this booking.</span>
+          <ButtonLink href={`/payment/${booking.reference}`}>
+            Pay now
+          </ButtonLink>
+        </p>
+      )}
+
+      {cancelled || expired ? (
+        <p role="status" className="panel p-5 text-sm text-muted-foreground">
+          {cancelled ? (
+            <>
+              This booking was cancelled. Refund:{" "}
+              <strong className="text-foreground">{formatINR(booking.refund ?? 0)}</strong>
+            </>
+          ) : (
+            "This booking expired because the payment was not completed before the pickup time. No money was taken."
+          )}
+        </p>
+      ) : (
+        <StatusTimeline current={current} />
+      )}
+
+      {!cancelled && !expired && <DriverCard driver={driver} />}
+    </div>
+  );
+}

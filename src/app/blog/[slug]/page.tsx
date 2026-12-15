@@ -3,23 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Clock3 } from "lucide-react";
 import Breadcrumb from "@/components/common/Breadcrumb";
-import AuthorBox from "@/components/blog/AuthorBox";
-import BlogSidebar from "@/components/blog/BlogSidebar";
-import PostBody from "@/components/blog/PostBody";
-import PostCard from "@/components/blog/PostCard";
-import PostCover from "@/components/blog/PostCover";
-import PostFaq from "@/components/blog/PostFaq";
-import {
-  categoryUrl,
-  formatPostDate,
-  getAllPosts,
-  getAuthor,
-  getCategoryName,
-  getPost,
-  getRelatedPosts,
-  postUrl,
-  readingMinutes,
-} from "@/lib/blog";
+import AuthorBox from "@/features/blog/components/AuthorBox";
+import BlogSidebar from "@/features/blog/components/BlogSidebar";
+import PostBody from "@/features/blog/components/PostBody";
+import PostCard from "@/features/blog/components/PostCard";
+import PostCover from "@/features/blog/components/PostCover";
+import PostFaq from "@/features/blog/components/PostFaq";
+import { formatPostDate } from "@/shared/utils/format-date";
+import { categoryUrl, getAllPosts, getAuthor, getCategoryName, getPost, getRelatedPosts, postUrl, readingMinutes } from "@/features/blog/utils/blog";
+import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -117,7 +110,7 @@ export default async function PostPage({ params }: PageProps) {
                     </span>
                   )}
                   <span className="flex items-center gap-1.5">
-                    <Clock3 size={14} aria-hidden="true" />
+                    <Icon icon={Clock3} size="sm" />
                     {readingMinutes(post)} min read
                   </span>
                 </p>
@@ -138,10 +131,10 @@ export default async function PostPage({ params }: PageProps) {
                       Get a guaranteed all-inclusive fare in seconds.
                     </p>
                   </div>
-                  <Link href="/#booking" className="btn btn-accent btn-pill h-12 w-fit px-6">
+                  <ButtonLink href="/#booking" variant="accent" className="h-12 w-fit px-6">
                     Book a cab
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
+                    <Icon icon={ArrowRight} />
+                  </ButtonLink>
                 </div>
               </div>
             </div>

@@ -1,10 +1,30 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { MapPin, Phone } from "lucide-react";
+import { MapPin, Menu, Phone } from "lucide-react";
 import Logo from "@/components/common/Logo";
-import { siteConfig } from "@/config/site";
+import { navItems, siteConfig } from "@/config/site";
 import AccountLink from "./AccountLink";
 import MobileMenu from "./MobileMenu";
 import NavLinks from "./NavLinks";
+import { ButtonLink } from "@/components/common/Button";
+import { Icon } from "@/components/icons";
+
+/** The same links as NavLinks, without the selected tab. */
+function NavLinksFallback() {
+  return navItems.map((item) => (
+    <Link key={item.trip} href={siteConfig.routes.booking} className="nav-link">
+      {item.label}
+    </Link>
+  ));
+}
+
+function MobileMenuFallback() {
+  return (
+    <button type="button" disabled aria-label="Open navigation menu" className="icon-btn">
+      <Icon icon={Menu} size={25} />
+    </button>
+  );
+}
 
 export default function Header() {
   const { phone, routes } = siteConfig;
@@ -17,7 +37,11 @@ export default function Header() {
           aria-label="Booking categories"
           className="hidden items-center gap-1 md:flex"
         >
-          <NavLinks />
+          {/* NavLinks and MobileMenu read the page address, which is not known while a [reference] page is
+              prerendered, so each needs <Suspense>. The fallbacks look the same, so nothing jumps. */}
+          <Suspense fallback={<NavLinksFallback />}>
+            <NavLinks />
+          </Suspense>
         </nav>
 
         <div className="hidden items-center gap-5 lg:flex">
@@ -34,18 +58,20 @@ export default function Header() {
             href={phone.href}
             className="link-muted flex items-center gap-2 whitespace-nowrap text-sm"
           >
-            <Phone size={16} aria-hidden="true" />
+            <Icon icon={Phone} />
             {phone.label}
           </a>
 
-          <Link href={routes.trackRide} className="btn btn-outline btn-pill">
-            <MapPin size={16} aria-hidden="true" />
+          <ButtonLink href={routes.trackRide} variant="outline">
+            <Icon icon={MapPin} />
             Track Ride
-          </Link>
+          </ButtonLink>
         </div>
 
         <div className="lg:hidden">
-          <MobileMenu />
+          <Suspense fallback={<MobileMenuFallback />}>
+            <MobileMenu />
+          </Suspense>
         </div>
       </div>
     </header>

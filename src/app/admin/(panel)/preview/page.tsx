@@ -1,13 +1,11 @@
 "use client";
-import { useState } from "react";
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { KeyValues } from "@/components/common/KeyValues";
-import { useAdminAction } from "@/features/admin";
+import { useFarePreview } from "@/features/admin";
 import { previewFields } from "@/features/admin/schemas/specs";
 
 export default function Page() {
-  const run = useAdminAction();
-  const [result, setResult] = useState<unknown>(null);
+  const { result, calculate, showResult } = useFarePreview();
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Fare preview</h1>
@@ -16,8 +14,8 @@ export default function Page() {
         <EntityForm
           spec={previewFields}
           submitLabel="Calculate"
-          onSubmit={(payload) => run.mutateAsync({ path: "admin/pricing-rules/preview", body: payload })}
-          onDone={(data) => setResult(data)}
+          onSubmit={calculate}
+          onDone={showResult}
         />
       </div>
       {result !== null && (

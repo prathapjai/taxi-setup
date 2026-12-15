@@ -1,32 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import ErrorState from "@/components/common/ErrorState";
 import KeyValues from "@/components/common/KeyValues";
 import LoadingState from "@/components/common/LoadingState";
-import { errorMessage } from "@/lib/api/api-error";
-import { useBooking, useCancelBooking } from "../hooks/use-bookings";
-import { canCancel, canPay, formatWhen, readBooking, rupees, statusText } from "../utils/read-booking";
+import { errorMessage } from "@/shared/api/api-error";
+import { useBooking } from "../hooks/use-bookings";
+import { useCancelTrip } from "../hooks/use-cancel-trip";
+import { canCancel, canPay, formatWhen, rupees, statusText } from "../utils/read-booking";
+import { Button, ButtonLink } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
+import { Chip } from "@/components/common/Chip";
 
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
-  const cancel = useCancelBooking(reference);
-  const [confirming, setConfirming] = useState(false);
-  const [reason, setReason] = useState("");
+  const cancel = useCancelTrip(reference);
 
   if (q.isPending) return <LoadingState height="h-64" />;
   if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
-  const b = readBooking(q.data);
-
-  async function doCancel() {
-    try {
-      await cancel.mutateAsync(reason);
-      setConfirming(false);
-    } catch {
-      /* the message is shown below from cancel.error */
-    }
-  }
+  const b = q.data;
 
   return (
     <div className="space-y-4">
@@ -39,29 +31,29 @@ export default function TripDetail({ reference }: { reference: string }) {
             <p className="text-sm text-muted-foreground">{formatWhen(b.pickupAt)}{b.vehicle ? ` · ${b.vehicle}` : ""}</p>
           </div>
           <div className="text-right">
-            <span className="chip chip-soft">{statusText(b.status)}</span>
+            <Chip tone="soft">{statusText(b.status)}</Chip>
             <p className="mt-1 text-lg font-bold">{rupees(b.total)}</p>
           </div>
         </div>
 
         {/* Vendor-led rule: driver details are shown only when the API provides them. */}
         <div className="mt-4 flex flex-wrap gap-3">
-          {canPay(b.status) && <Link href={`/pay/${encodeURIComponent(reference)}`} className="btn btn-solid btn-pill">Pay now</Link>}
-          {canCancel(b.status) && !confirming && (
-            <button type="button" className="btn btn-outline btn-pill text-destructive" onClick={() => setConfirming(true)}>Cancel booking</button>
+          {canPay(b.status) && <ButtonLink href={`/pay/${encodeURIComponent(reference)}`}>Pay now</ButtonLink>}
+          {canCancel(b.status) && !cancel.confirming && (
+            <Button variant="outline" className="text-destructive" onClick={cancel.ask}>Cancel booking</Button>
           )}
         </div>
 
-        {confirming && (
+        {cancel.confirming && (
           <div className="mt-4 rounded-xl bg-muted p-4">
             <p className="text-sm font-semibold">Cancel this booking?</p>
             <p className="text-sm text-muted-foreground">Refunds follow the cancellation policy and are decided by the server.</p>
             <label htmlFor="cx-reason" className="field-label mt-3">Reason (optional)</label>
-            <input id="cx-reason" className="field-control" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} />
-            {cancel.isError && <p role="alert" className="field-error">{errorMessage(cancel.error)}</p>}
+            <input id="cx-reason" className="field-control" value={cancel.reason} maxLength={200} onChange={(e) => cancel.setReason(e.target.value)} />
+            <FormError>{cancel.error}</FormError>
             <div className="mt-3 flex gap-2">
-              <button type="button" className="btn btn-danger btn-pill" disabled={cancel.isPending} onClick={doCancel}>{cancel.isPending ? "Cancelling..." : "Yes, cancel"}</button>
-              <button type="button" className="btn btn-outline btn-pill" onClick={() => setConfirming(false)}>Keep booking</button>
+              <Button variant="danger" disabled={cancel.busy} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
+              <Button variant="outline" onClick={cancel.keep}>Keep booking</Button>
             </div>
           </div>
         )}
@@ -69,7 +61,7 @@ export default function TripDetail({ reference }: { reference: string }) {
 
       <div className="panel p-5">
         <h2 className="mb-3 font-semibold">Booking details</h2>
-        <KeyValues data={q.data} />
+        <KeyValues data={b.raw} />
       </div>
     </div>
   );

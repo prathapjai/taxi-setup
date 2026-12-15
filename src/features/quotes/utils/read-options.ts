@@ -3,8 +3,8 @@
 // Anything not found shows as "-" on the card, and the raw option is available under "Raw data".
 // Once you see the real field names, keep only the right ones in each list below.
 
-import { get, num, pick, str } from "@/lib/utils/pick";
-export { rupees } from "@/lib/utils/format-currency";
+import { get, num, pick, str } from "@/shared/utils/pick";
+export { rupees } from "@/shared/utils/format-currency";
 
 export type QuoteOption = {
   vehicleCategoryId: string | null;

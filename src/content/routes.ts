@@ -1,7 +1,7 @@
 /**
  * ROUTE FACTS. One object per route page.
  *
- * You only write the FACTS here (distance, stops, sights). lib/routes.ts turns
+ * You only write the FACTS here (distance, stops, sights). features/routes/utils/routes.ts turns
  * them into the whole page (headings, paragraphs, fares, FAQs). To add a route:
  * copy one object, change the facts, save — /routes/<slug> now exists.
  *

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CarFront } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { Icon } from "@/components/icons";
 
 type LogoProps = {
   onClick?: () => void;
@@ -16,7 +17,7 @@ export default function Logo({ onClick, className = "" }: LogoProps) {
       className={`inline-flex shrink-0 items-center gap-2.5 rounded-sm focus-ring ${className}`}
     >
       <span className="relative flex size-9 items-center justify-center rounded-xl bg-brand text-white">
-        <CarFront size={23} strokeWidth={2.2} aria-hidden="true" />
+        <Icon icon={CarFront} size={23} strokeWidth={2.2} />
         <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border border-background bg-highlight" />
       </span>
 

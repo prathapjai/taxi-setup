@@ -2,16 +2,16 @@
 //   Home form -> /search?type=...&from=...  -> POST /quotes -> one card per vehicle -> /book
 // The old demo-fare version is kept at /search-demo.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import BenefitsBar from "@/components/search/BenefitsBar";
+import BenefitsBar from "@/features/search/components/BenefitsBar";
 import LiveCarCard from "@/features/quotes/components/LiveCarCard";
-import SearchHeader from "@/components/search/SearchHeader";
-import { fetchCities } from "@/features/cities/services/city.server";
-import { requestQuote } from "@/features/quotes/services/quote.server";
+import SearchHeader from "@/features/search/components/SearchHeader";
+import { fetchCities } from "@/features/cities/api/cities.server";
+import { requestQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId } from "@/features/quotes/utils/read-options";
 import { buildQuoteRequest } from "@/features/quotes/utils/build-quote-request";
-import { parseSearch, type RawParams } from "@/lib/search";
+import { parseSearch, type RawParams } from "@/features/search/utils/search";
+import { ButtonLink } from "@/components/common/Button";
 
 export const metadata: Metadata = { title: "Select Car | GoCabxi", robots: { index: false } };
 
@@ -31,7 +31,7 @@ function Notice({ title, text, action }: { title: string; text: string; action?:
     <div className="site-container py-16 text-center">
       <h1 className="text-2xl font-extrabold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-      <Link href="/" className="btn btn-solid btn-pill mt-6 h-11">{action ?? "Change trip details"}</Link>
+      <ButtonLink href="/" className="mt-6 h-11">{action ?? "Change trip details"}</ButtonLink>
     </div>
   );
 }
@@ -71,7 +71,7 @@ async function Results({ searchParams }: PageProps) {
           <div className="panel p-8 text-center">
             <h2 className="text-lg font-bold">No cabs available for this trip</h2>
             <p className="mt-1 text-sm text-muted-foreground">We do not have a fare for this route yet. Try a different trip or call us.</p>
-            <Link href="/" className="btn btn-solid btn-pill mt-4 h-11">Change trip details</Link>
+            <ButtonLink href="/" className="mt-4 h-11">Change trip details</ButtonLink>
           </div>
         )}
 

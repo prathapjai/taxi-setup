@@ -1,4 +1,5 @@
-import { cell, humanize } from "@/features/admin/utils/rows";
+import { cell } from "@/shared/utils/format-value";
+import { labelFromKey } from "@/shared/utils/format-text";
 
 /** Shows one record as "Label: value" lines. Nested objects/lists are shown as text. */
 export function KeyValues({ data }: { data: unknown }) {
@@ -10,7 +11,7 @@ export function KeyValues({ data }: { data: unknown }) {
     <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
       {entries.map(([k, v]) => (
         <div key={k} className="min-w-0">
-          <dt className="text-muted-foreground">{humanize(k)}</dt>
+          <dt className="text-muted-foreground">{labelFromKey(k)}</dt>
           <dd className="break-words font-medium">
             {v && typeof v === "object" && !Array.isArray(v) ? (
               <pre className="whitespace-pre-wrap text-xs font-normal">{JSON.stringify(v, null, 2)}</pre>

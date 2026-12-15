@@ -21,7 +21,7 @@ import type { TripType } from "@/config/booking";
 
 /**
  * Wording that is the SAME on every route page.
- * (Wording that changes per route lives in content/routes.ts + lib/routes.ts.)
+ * (Wording that changes per route lives in content/routes.ts + features/routes/utils/routes.ts.)
  * {to} and {from} are replaced with the route's city names.
  */
 

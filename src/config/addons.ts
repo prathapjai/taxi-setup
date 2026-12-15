@@ -1,4 +1,4 @@
-import { paymentConfig } from "@/lib/config";
+import { paymentConfig } from "@/config/env";
 
 /** Demo pricing rules + extras for the booking page. */
 

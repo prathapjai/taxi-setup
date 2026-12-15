@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import PageHeading from "@/components/customer/PageHeading";
-import TripsList from "@/components/customer/TripsList";
+import PageHeading from "@/features/customer/components/PageHeading";
+import TripsList from "@/features/customer/components/TripsList";
 
 export const metadata: Metadata = { title: "My Trips | GoCabxi" };
 
