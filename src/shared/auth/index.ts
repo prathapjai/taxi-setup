@@ -11,14 +11,18 @@ import { readProfile, saveProfile } from "@/shared/auth/profile";
 const store = createLocalStore(STORAGE_KEYS.session, STORAGE_EVENTS.session);
 const PENDING = "__pending__"; // what the server (and first render) sees
 
+function parse(raw: string | null): { mobile: string } | null {
+  try { return raw ? (JSON.parse(raw) as { mobile: string }) : null; } catch { return null; }
+}
+
 /** `undefined` = still checking (first render), `null` = logged out, otherwise the session. */
 export function useSession(): { mobile: string } | null | undefined {
   const raw = useSyncExternalStore(store.subscribe, store.read, () => PENDING);
-  return useMemo(() => {
-    if (raw === PENDING) return undefined;
-    try { return raw ? (JSON.parse(raw) as { mobile: string }) : null; } catch { return null; }
-  }, [raw]);
+  return useMemo(() => (raw === PENDING ? undefined : parse(raw)), [raw]);
 }
+
+/** Reads the session outside rendering (for login code). */
+export const readSession = () => parse(store.read());
 
 export function login(mobile: string) {
   store.write(JSON.stringify({ mobile }));

@@ -6,7 +6,9 @@ import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCities } from "@/features/cities/hooks/use-cities";
 import { useTrip } from "@/components/providers/TripProvider";
-import { SEARCH_PATH, popularCities, tripTabs, type TripType } from "@/config/booking";
+import { useServiceTypes } from "@/features/service-types";
+import { SEARCH_PATH, popularCities, type TripType } from "@/config/booking";
+import { buildTripTabs } from "../utils/trip-tabs";
 import { initialState, toSearchParams } from "../utils/search-form";
 import { searchFormSchema, type SearchFormValues } from "../schemas/search-form.schema";
 
@@ -23,8 +25,13 @@ export function useSearchForm(defaults?: { from?: string; to?: string }) {
   const cityNames = served.length > 0 ? served : popularCities;
 
   // The selected tab is shared with the header menu (see TripProvider).
-  const { trip: tab, selectTrip } = useTrip();
-  const activeTab = tripTabs.find((t) => t.id === tab) ?? tripTabs[0];
+  const { trip: selected, selectTrip } = useTrip();
+  // The tabs come from the API. If it does not offer the selected type, its first tab is used.
+  // Until they arrive there is no active tab, but the form still works for the selected type.
+  const { serviceTypes, status, retry } = useServiceTypes();
+  const tabs = buildTripTabs(serviceTypes);
+  const activeTab = tabs.find((t) => t.id === selected) ?? tabs[0];
+  const tab = activeTab?.id ?? selected;
 
   // The schema is built for the current tab on every render, so only that tab's fields are checked.
   const form = useForm<SearchFormValues>({
@@ -48,6 +55,9 @@ export function useSearchForm(defaults?: { from?: string; to?: string }) {
   const submit = form.handleSubmit((values) => router.push(`${SEARCH_PATH}?${toSearchParams(tab, values).toString()}`));
 
   return {
+    tabs,
+    tabsLoading: status === "loading",
+    retryTabs: retry,
     tab,
     selectTab: (id: TripType) => selectTrip(id),
     activeTab,

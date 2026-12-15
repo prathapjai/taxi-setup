@@ -11,16 +11,6 @@ export const API_ROUTES = {
   cities: {
     list: "cities",
   },
-  bookings: {
-    list: "bookings", // ?filter=upcoming|completed|cancelled
-    create: "bookings", // needs an Idempotency-Key header
-    one: (reference: string) => `bookings/${enc(reference)}`,
-    cancel: (reference: string) => `bookings/${enc(reference)}/cancel`,
-  },
-  payments: {
-    start: (reference: string) => `bookings/${enc(reference)}/payments`, // creates the Razorpay order
-    verify: "payments/verify", // only the API's answer marks the booking paid
-  },
   contact: {
     send: "contact",
   },

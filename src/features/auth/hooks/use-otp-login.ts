@@ -3,7 +3,8 @@
 import { OTP_CONFIG } from "@/config/auth";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { isObj } from "@/shared/utils/pick";
+import { customerId, splitCustomerId } from "@/shared/auth";
+import { isObj, str } from "@/shared/utils/pick";
 import { authMutations } from "../api/auth.queries";
 
 export const useSendOtp = () => useMutation(authMutations.sendOtp());
@@ -13,6 +14,18 @@ export const useVerifyOtp = () => useMutation(authMutations.verifyOtp());
 export function userName(user: unknown): string {
   if (!isObj(user)) return "";
   for (const k of ["fullName", "name", "displayName"]) if (typeof user[k] === "string" && user[k]) return user[k] as string;
+  return "";
+}
+
+/** The customer's id (see customerId) from GET /auth/me, or "" (field names are tolerant). */
+export function userCustomerId(me: unknown): string {
+  for (const o of [me, isObj(me) ? me.user : null, isObj(me) ? me.data : null]) {
+    if (!isObj(o)) continue;
+    const mobile = str(o.mobile) ?? str(o.mobileNumber) ?? str(o.phone);
+    if (!mobile) continue;
+    const { countryCode, mobile: digits } = splitCustomerId(mobile);
+    return customerId(countryCode, digits);
+  }
   return "";
 }
 

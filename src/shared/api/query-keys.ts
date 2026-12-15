@@ -18,6 +18,11 @@ export const queryKeys = {
     list: () => [...queryKeys.cities.all, "list"] as const,
   },
 
+  serviceTypes: {
+    all: ["service-types"] as const,
+    list: () => [...queryKeys.serviceTypes.all, "list"] as const,
+  },
+
   bookings: {
     all: ["bookings"] as const,
     lists: () => [...queryKeys.bookings.all, "list"] as const,

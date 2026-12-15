@@ -124,13 +124,18 @@ export async function send<T>(
   if (res.ok) return data as T;
 
   // The server answered with an error status (400, 401, 404, 429, 500 ...).
-  throw new ApiError(res.status, messageFromBody(data) || defaultMessage(res.status), {
+  // A 5xx message may hold server details, so it is never shown.
+  const message = res.status < 500 ? messageFromBody(data) : "";
+  throw new ApiError(res.status, message || defaultMessage(res.status), {
     retryAfter: Number(res.headers.get("retry-after")) || 0,
     data,
   });
 }
 
-/** Calls OUR /api routes (features not yet moved to the direct GoCabxi API). */
+/** Calls OUR /api routes (features not yet moved to the direct GoCabxi API).
+ * Those routes cannot see the customer login (it is in the browser), so a customer 401 from them must not open
+ * /login: the login page would see a valid login and come straight back, forever.
+ */
 export async function apiClient<T = unknown>(path: string, req: ApiRequest = {}): Promise<T> {
   const scope = req.scope ?? "customer";
   const base = scope === "admin" ? "/api/console" : "/api";
@@ -140,8 +145,7 @@ export async function apiClient<T = unknown>(path: string, req: ApiRequest = {})
   try {
     return await send<T>(base, path, req, extra);
   } catch (e) {
-    const redirect = req.redirectOn401 ?? scope !== "none";
-    if (e instanceof ApiError && e.status === 401 && redirect && scope !== "none") goToLogin(scope);
+    if (e instanceof ApiError && e.status === 401 && scope === "admin" && (req.redirectOn401 ?? true)) goToLogin("admin");
     throw e;
   }
 }
@@ -200,8 +204,8 @@ export function createApi(request: RequestFn) {
 /**
  * Client for OUR /api routes. For the GoCabxi API itself use `gocabxi` from shared/api/gocabxi-client.ts.
  *
- *   api.get<Booking[]>("bookings", { query: { filter: "upcoming" }, signal })
- *   api.post<Booking>("bookings", input, { headers: { "Idempotency-Key": key } })
+ *   api.get<City[]>("cities", { scope: "none", signal })
+ *   api.post("contact", input, { scope: "none" })
  *   api.upload("documents", { type: "licence", file })
  *
  * Every method returns the parsed JSON (null for an empty answer) and throws an ApiError on failure.

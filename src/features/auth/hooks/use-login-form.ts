@@ -7,13 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { OTP_CONFIG } from "@/config/auth";
 import { isApiError } from "@/shared/api/api-error";
-import { completeLogin, safeNext } from "@/shared/auth";
+import { completeLogin, readSession, safeNext } from "@/shared/auth";
 import { useAuthStatus } from "@/shared/auth/token-store";
 import { readProfile, saveProfile } from "@/shared/auth/profile";
 import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "../schemas/login.schema";
 import { authQueries } from "../api/auth.queries";
 import { useResumeLogin } from "./use-resume-login";
-import { useResendTimer, useSendOtp, useVerifyOtp, userName } from "./use-otp-login";
+import { useResendTimer, useSendOtp, useVerifyOtp, userCustomerId, userName } from "./use-otp-login";
 
 /**
  * The customer OTP login: step 1 sends a code to the number, step 2 verifies it, then goes to `?next=`.
@@ -40,8 +40,16 @@ export function useLoginForm() {
   // Already signed in? Confirm the saved token with GET /auth/me, then skip the form.
   const me = useQuery({ ...authQueries.me(), enabled: auth === "in" });
   useEffect(() => {
-    if (me.isSuccess && !justLoggedIn.current) router.replace(next);
-  }, [me.isSuccess, next, router]);
+    if (!me.isSuccess || justLoggedIn.current) return;
+    // The customer pages also need the browser session. If only the tokens were saved, rebuild it first;
+    // without it those pages would send the customer straight back here, again and again.
+    if (!readSession()) {
+      const id = userCustomerId(me.data) || readProfile().mobile;
+      if (!id) return; // cannot tell who this is: show the form
+      completeLogin(id);
+    }
+    router.replace(next);
+  }, [me.isSuccess, me.data, next, router]);
 
   async function sendCode(number: string) {
     setServerError("");

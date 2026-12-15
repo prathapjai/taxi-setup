@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { ArrowLeftRight, ArrowRight, MapPin } from "lucide-react";
-import { airports, tripTabs } from "@/config/booking";
+import { airports } from "@/config/booking";
 import { useSearchForm } from "@/features/search/hooks/use-search-form";
 import { DatePicker, Select, TextInput } from "@/components/form";
 import { Button } from "@/components/common/Button";
@@ -18,19 +18,19 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
   const citiesId = `${uid}-cities`;
 
   const f = useSearchForm(defaults);
-  const { tab, control, activeTab, cityNames } = f;
+  const { tabs, tab, control, activeTab, cityNames } = f;
 
   /** Arrow keys move between tabs (WAI-ARIA tabs pattern). */
   const onTabKeyDown = (e: React.KeyboardEvent) => {
-    const index = tripTabs.findIndex((t) => t.id === tab);
+    const index = tabs.findIndex((t) => t.id === tab);
     let next = index;
-    if (e.key === "ArrowRight") next = (index + 1) % tripTabs.length;
-    else if (e.key === "ArrowLeft") next = (index - 1 + tripTabs.length) % tripTabs.length;
+    if (e.key === "ArrowRight") next = (index + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
     else return;
 
     e.preventDefault();
-    f.selectTab(tripTabs[next].id);
-    document.getElementById(`${uid}-tab-${tripTabs[next].id}`)?.focus();
+    f.selectTab(tabs[next].id);
+    document.getElementById(`${uid}-tab-${tabs[next].id}`)?.focus();
   };
 
   /* ---- reusable field blocks ---- */
@@ -53,38 +53,53 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
       id="booking"
       className="mt-10 scroll-mt-24 overflow-hidden rounded-[22px] bg-card shadow-xl"
     >
-      {/* Tab bar */}
-      <div
-        role="tablist"
-        aria-label="Trip type"
-        className="booking-tabs"
-        onKeyDown={onTabKeyDown}
-      >
-        {tripTabs.map(({ id, label, icon: ItemIcon }) => (
-          <button
-            key={id}
-            id={`${uid}-tab-${id}`}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            aria-controls={`${uid}-panel`}
-            tabIndex={tab === id ? 0 : -1}
-            onClick={() => f.selectTab(id)}
-            className="booking-tab"
-          >
-            <Icon icon={ItemIcon} />
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* Tab bar: the trip types from the API */}
+      {tabs.length > 0 ? (
+        <div role="tablist" aria-label="Trip type" className="booking-tabs" onKeyDown={onTabKeyDown}>
+          {tabs.map(({ id, label, icon }) => (
+            <button
+              key={id}
+              id={`${uid}-tab-${id}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              aria-controls={`${uid}-panel`}
+              tabIndex={tab === id ? 0 : -1}
+              onClick={() => f.selectTab(id)}
+              className="booking-tab"
+            >
+              <Icon icon={icon} />
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : f.tabsLoading ? (
+        <div className="booking-tabs" aria-busy="true" aria-label="Loading trip types">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="booking-tab">
+              <span className="h-5 w-32 animate-pulse rounded bg-border" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="booking-tabs" role="alert">
+          <p className="flex items-center gap-3 px-3 py-4 text-sm text-muted-foreground sm:px-4">
+            We could not load the trip types.
+            <button type="button" onClick={f.retryTabs} className="font-semibold text-brand-text hover:underline">
+              Try again
+            </button>
+          </p>
+        </div>
+      )}
 
       <div className="p-5 sm:p-7">
         <div
-          role="tabpanel"
+          role={activeTab && "tabpanel"}
           id={`${uid}-panel`}
-          aria-labelledby={`${uid}-tab-${tab}`}
+          aria-labelledby={activeTab && `${uid}-tab-${tab}`}
         >
-          <p className="text-sm text-muted-foreground">{activeTab.description}</p>
+          {/* min-h keeps the line's place while it loads */}
+          <p className="min-h-5 text-sm text-muted-foreground">{activeTab?.description}</p>
 
           <datalist id={citiesId}>
             {cityNames.map((city) => (

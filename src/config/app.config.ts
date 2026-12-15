@@ -10,4 +10,5 @@ export const APP_CONFIG = {
   staleTimeMs: 30_000,
   /** Cities rarely change, so they are kept longer. */
   citiesStaleTimeMs: 5 * 60_000,
+  serviceTypesStaleTimeMs: 5 * 60_000,
 } as const;

@@ -24,9 +24,11 @@ The browser calls it **directly**; this repo is moving away from its own `/api` 
 login, all call the API directly. The tokens are kept in the browser (`shared/auth/token-store.ts`, localStorage key
 `gocabxi:tokens`), one pair for the customer and one for the admin. Pages that need a login wrap their content in
 `<RequireAuth>` (`features/auth/components/RequireAuth.tsx`).
+The booking form's trip types (`features/service-types`) also come straight from the API, and so do
+the customer's bookings and payments.
 
 **Not moved yet** (still call this repo's `/api` routes with `api.*` from `shared/api/client.ts`, which rely on the old
-httpOnly cookies, so they do not work after a direct login until they move): bookings, payments, cities, quotes,
+httpOnly cookies, so they do not work after a direct login until they move): cities, quotes,
 contact and the admin panel's data. Move each one by switching its service from `api` to `gocabxi` and its paths from
 `API_ROUTES` to `GOCABXI_API`, then delete its `/api` route.
 
@@ -53,6 +55,7 @@ TanStack Query rules:
     features/
       auth/         OTP send/verify mutations, `me` query, resend timer, LoginForm, RequireAuth
       admin/        resource query + save/action/login mutations, schemas (form specs), server/allowlist, components
+      service-types/ trip types for the booking tabs (GET /service-types, direct API)
       cities/       list query (long staleTime) + server fetch for /search
       quotes/       server only: api/quotes.server.ts, utils (build request, read options), components/LiveCarCard
       bookings/     API bookings: list/detail queries, create (Idempotency-Key) and cancel mutations, components
@@ -117,7 +120,7 @@ API-backed features have an `index.ts`; import from it, e.g. `import { useAdminQ
 1. Endpoint: `shared/endpoints` (`import { API_ROUTES } from "@/shared/endpoints"`) -> `API_ROUTES.bookings.list` (and `GOCABXI_API.bookings.list` for the /api route)
 2. Types: `features/bookings/types/booking.types.ts` (fixed lists such as `TRIP_FILTERS` come from `config/statuses.ts`)
 3. Cache key: `shared/api/query-keys.ts` -> `queryKeys.bookings.list(filter)`
-4. Service: `features/bookings/api/bookings.service.ts` -> `listBookings` (uses `api.get`)
+4. Service: `features/bookings/api/bookings.service.ts` -> `listBookings` (uses `gocabxi.get`)
 5. Query: `features/bookings/api/bookings.queries.ts` -> `bookingQueries.list(filter)` (key + fetch + `select`)
 6. Hook: `features/bookings/hooks/use-bookings.ts` -> `useBookings(filter)` = `useQuery(bookingQueries.list(filter))`
 7. Component: `components/TripList.tsx` uses the hook, shows the three states

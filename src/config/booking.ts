@@ -1,37 +1,24 @@
-import { ArrowRight, Clock3, Plane, Repeat } from "lucide-react";
+import { ArrowRight, Clock3, Plane, Repeat, type LucideIcon } from "lucide-react";
+import type { ServiceType } from "./statuses";
 
 /** Static data + types for the hero booking form. */
 
 export const SEARCH_PATH = "/search";
 
-export const tripTabs = [
-  {
-    id: "one-way",
-    label: "One-Way Outstation",
-    description: "Point-to-point intercity drop. Pay only for one side.",
-    icon: ArrowRight,
-  },
-  {
-    id: "round-trip",
-    label: "Round-Trip Outstation",
-    description: "Return journey with the same cab & driver.",
-    icon: Repeat,
-  },
-  {
-    id: "airport",
-    label: "Airport Transfer",
-    description: "Fixed-fare airport pickups & drops.",
-    icon: Plane,
-  },
-  {
-    id: "local",
-    label: "Local / Hourly Rental",
-    description: "Hourly packages for local city travel.",
-    icon: Clock3,
-  },
-] as const;
+/** The trip types as written in our own addresses (/search?type=one-way). */
+export const TRIP_TYPES = ["one-way", "round-trip", "airport", "local"] as const;
+export type TripType = (typeof TRIP_TYPES)[number];
 
-export type TripType = (typeof tripTabs)[number]["id"];
+/**
+ * What the booking form needs for each trip type of the API (GET /service-types): our id, which picks the
+ * fields to show, and an icon. Which tabs exist, their order, names and descriptions all come from the API.
+ */
+export const tripTypeSetup: Record<ServiceType, { id: TripType; icon: LucideIcon }> = {
+  one_way: { id: "one-way", icon: ArrowRight },
+  round_trip: { id: "round-trip", icon: Repeat },
+  airport: { id: "airport", icon: Plane },
+  local_rental: { id: "local", icon: Clock3 },
+};
 
 export const popularCities = [
   "Chennai",

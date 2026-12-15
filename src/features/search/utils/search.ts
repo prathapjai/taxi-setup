@@ -1,4 +1,4 @@
-import { tripTabs, type TripType } from "@/config/booking";
+import { TRIP_TYPES, type TripType } from "@/config/booking";
 import { cars, type Car } from "@/config/cars";
 import { firstParam } from "@/shared/utils/search-params";
 
@@ -74,7 +74,7 @@ function routeDistance(a: string, b: string) {
 /** Returns null when the URL doesn't hold a complete, valid search. */
 export function parseSearch(raw: RawParams): SearchQuery | null {
   const type = firstParam(raw.type)?.trim() as TripType | undefined;
-  if (!type || !tripTabs.some((t) => t.id === type)) return null;
+  if (!type || !TRIP_TYPES.includes(type)) return null;
 
   if (type === "one-way" || type === "round-trip") {
     const from = firstParam(raw.from)?.trim();

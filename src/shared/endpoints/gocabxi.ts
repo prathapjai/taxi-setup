@@ -7,6 +7,7 @@ const enc = encodeURIComponent;
 export const GOCABXI_API = {
   health: "/health",
   cities: "/cities",
+  serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {
     create: "/quotes",
     one: (id: string) => `/quotes/${enc(id)}`,
@@ -21,14 +22,14 @@ export const GOCABXI_API = {
     me: "/auth/me",
   },
   bookings: {
-    list: "/bookings",
-    create: "/bookings",
+    list: "/bookings", // ?filter=upcoming|completed|cancelled
+    create: "/bookings", // send an Idempotency-Key header
     one: (reference: string) => `/bookings/${enc(reference)}`,
     cancel: (reference: string) => `/bookings/${enc(reference)}/cancel`,
-    payments: (reference: string) => `/bookings/${enc(reference)}/payments`,
+    payments: (reference: string) => `/bookings/${enc(reference)}/payments`, // POST creates the Razorpay order
   },
   payments: {
-    verify: "/payments/verify",
+    verify: "/payments/verify", // only the API's answer marks the booking paid
   },
   admin: {
     settings: "/admin/settings", // used to confirm an admin login really has admin rights
